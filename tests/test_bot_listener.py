@@ -92,3 +92,8 @@ def test_bot_listener_slash_commands(mock_auction):
         res_help = listener.handle_command("/help")
         assert "BOT DE CONTROL INTERACTIVO" in res_help
 
+        with patch.object(listener, "delete_message", return_value=True):
+            res_clean = listener.handle_command("/limpiar 10", last_message_id=500)
+            assert "Chat limpiado" in res_clean
+            assert "10" in res_clean
+

@@ -49,6 +49,31 @@ class TelegramBotListener:
             logger.error(f"Failed to send message: {e}")
             return False
 
+    def delete_message(self, message_id: int) -> bool:
+        """Deletes a specific message in the configured chat by ID."""
+        url = f"{self.api_url}/deleteMessage"
+        payload = {
+            "chat_id": self.chat_id,
+            "message_id": message_id
+        }
+        try:
+            with httpx.Client(timeout=5) as client:
+                r = client.post(url, json=payload)
+                return r.status_code == 200
+        except Exception as e:
+            logger.debug(f"Failed to delete message {message_id}: {e}")
+            return False
+
+    def clean_chat_history(self, last_message_id: Optional[int], count: int = 30) -> int:
+        """Attempts to delete the last N messages prior to and including last_message_id."""
+        if not last_message_id:
+            return 0
+        deleted_count = 0
+        for msg_id in range(last_message_id, max(0, last_message_id - count), -1):
+            if self.delete_message(msg_id):
+                deleted_count += 1
+        return deleted_count
+
     def format_market_breakdown(self, auction: Auction) -> str:
         """Formats detailed market prices breakdown for lot items."""
         lines = [f"📊 <b>DESGLOSE DE MERCADO SECUNDARIO</b>", f"📍 <b>Subasta:</b> <code>{auction.auction_id}</code>\n"]
@@ -154,7 +179,7 @@ class TelegramBotListener:
             f"🔗 <a href='{auction.url}'>Ver Ficha en {auction.portal_name}</a>\n"
         )
 
-    def handle_command(self, text: str) -> str:
+    def handle_command(self, text: str, last_message_id: Optional[int] = None) -> str:
         """Parses and executes an incoming slash command, returning the HTML response."""
         parts = text.strip().split()
         if not parts:
@@ -205,6 +230,17 @@ class TelegramBotListener:
                 lines.append(self.format_auction_summary_card(a))
             return "\n".join(lines)
 
+        elif cmd in ["/limpiar", "/clear"]:
+            count = 30
+            if args:
+                try:
+                    count = min(100, max(1, int(args[0])))
+                except ValueError:
+                    pass
+
+            deleted = self.clean_chat_history(last_message_id=last_message_id, count=count)
+            return f"🧹 <b>Chat limpiado con éxito.</b> ({deleted} mensajes eliminados)"
+
         elif cmd == "/stats":
             stats = _db.get_stats()
             lines = [
@@ -231,6 +267,7 @@ class TelegramBotListener:
             "▫️ /top - Muestra las 5 mejores subastas GOLD/SILVER por ROI.\n"
             "▫️ /buscar <i>&lt;palabra&gt;</i> - Busca subastas por concepto (ej. <code>/buscar electronica</code>).\n"
             "▫️ /presupuesto <i>&lt;euros&gt;</i> - Filtra oportunidades por presupuesto máximo (ej. <code>/presupuesto 1500</code>).\n"
+            "▫️ /limpiar <i>[cantidad]</i> - Elimina los últimos mensajes del chat (ej. <code>/limpiar 20</code>).\n"
             "▫️ /stats - Muestra estadísticas globales del sistema y portales.\n"
             "▫️ /help - Muestra este menú de ayuda."
         )
@@ -256,7 +293,7 @@ class TelegramBotListener:
                             text = msg.get("text", "")
                             if text.startswith("/"):
                                 msg_id = msg.get("message_id")
-                                response = self.handle_command(text)
+                                response = self.handle_command(text, last_message_id=msg_id)
                                 self.send_message(response, reply_to_message_id=msg_id)
         except Exception as e:
             logger.debug(f"Poll updates cycle: {e}")

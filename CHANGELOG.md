@@ -2,11 +2,12 @@
 
 ## [3.6.0] - 2026-08-27
 ### Release Summary
-Minor Feature Release `v3.6.0` implementing **Interactive Telegram Bot Slash Commands (`TelegramBotListener`)**. Enables real-time querying of the auction database directly via Telegram using `/top`, `/buscar <palabra>`, `/presupuesto <euros>`, `/stats`, and `/help`.
+Minor Feature Release `v3.6.0` implementing **Interactive Telegram Bot Slash Commands (`TelegramBotListener`)**. Enables real-time querying and chat management directly via Telegram using `/top`, `/buscar <palabra>`, `/presupuesto <euros>`, `/limpiar <cantidad>`, `/stats`, and `/help`.
 
 ### Added
 - Added interactive query methods (`query_top_opportunities`, `search_auctions`, `query_by_budget`, `get_stats`) to [`DatabaseStorage`](file:///C:/Users/antov/Developer/AuctionsScrapping/src/utils/database.py#L157).
-- Added command parsing and execution handlers (`handle_command`, `get_help_text`, `format_auction_summary_card`) to [`TelegramBotListener`](file:///C:/Users/antov/Developer/AuctionsScrapping/src/utils/bot_listener.py#L156).
+- Added chat cleanup helpers (`delete_message`, `clean_chat_history`) and `/limpiar` command handler to [`TelegramBotListener`](file:///C:/Users/antov/Developer/AuctionsScrapping/src/utils/bot_listener.py#L49).
+- Added command parsing and execution handlers (`handle_command`, `get_help_text`, `format_auction_summary_card`) to [`TelegramBotListener`](file:///C:/Users/antov/Developer/AuctionsScrapping/src/utils/bot_listener.py#L182).
 - Extended update polling in `TelegramBotListener.poll_updates` to process incoming text slash commands alongside inline button callback queries.
 - Updated unit test suite in [`tests/test_bot_listener.py`](file:///C:/Users/antov/Developer/AuctionsScrapping/tests/test_bot_listener.py#L68) (39/39 unit tests passing 100%).
 
