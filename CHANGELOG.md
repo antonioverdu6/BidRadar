@@ -1,5 +1,13 @@
 # Changelog
 
+## [3.5.0] - 2026-08-27
+### Release Summary
+Minor Feature Release `v3.5.0` adding zero-cost cloud automated execution via **GitHub Actions Workflow ([`.github/workflows/daily_tracker.yml`](file:///C:/Users/antov/Developer/AuctionsScrapping/.github/workflows/daily_tracker.yml))**. Runs the multi-portal pipeline on a daily scheduled cron at 07:30 AM CET without local PC dependency, persisting results and dispatching Telegram alerts directly.
+
+### Added
+- Created GitHub Actions Workflow in [`.github/workflows/daily_tracker.yml`](file:///C:/Users/antov/Developer/AuctionsScrapping/.github/workflows/daily_tracker.yml).
+- Configured secret injection (`GEMINI_API_KEY`, `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID`) and automated Git commit action for stored auction DB.
+
 ## [3.4.1] - 2026-08-27
 ### Release Summary
 Patch Release `v3.4.1` refactoring and cleaning production code across the multi-portal pipeline ([`main.py`](file:///C:/Users/antov/Developer/AuctionsScrapping/main.py#L22)). Consolidates all module imports to top-level, instantiates reusable pipeline singletons (`GeminiExtractor`, `MarketPricer`, `AlertEngine`), and enforces Tier 1 heuristic pre-screening (`is_promising_candidate`) directly within the ingestion loop.

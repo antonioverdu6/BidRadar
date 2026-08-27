@@ -1,0 +1,42 @@
+name: BOE Auction Tracker Daily Pipeline
+
+on:
+  schedule:
+    # Runs daily at 07:30 AM CET (05:30 UTC)
+    - cron: '30 5 * * *'
+  workflow_dispatch: # Allows manual execution from GitHub UI
+
+jobs:
+  run-pipeline:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: 'pip'
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          if [ -f requirements.txt ]; then pip install -r requirements.txt; fi
+
+      - name: Execute Auction Tracker Pipeline
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: python main.py
+
+      - name: Commit & Push processed auction database
+        uses: stefanzweifel/git-auto-commit-action@v5
+        with:
+          commit_message: "auto: update auction storage database [skip ci]"
+          file_pattern: "storage/*"
+          branch: main

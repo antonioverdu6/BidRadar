@@ -29,3 +29,10 @@
 - **Targeting**: Instant HTML notifications for `GOLD` and `SILVER` opportunity tiers.
 - **Content**: Includes direct BOE links, financial ROI metrics, lot item descriptions, and perito PDF defect summaries.
 - **Security**: Token and chat ID isolated in local `.env` environment configuration.
+
+## 6. Cloud Automation Pillar (GitHub Actions)
+- **Strategy**: Serverless daily scheduled cron execution (`.github/workflows/daily_tracker.yml`).
+- **Cost**: 100% Free (within 2,000 monthly workflow minutes quota).
+- **Persistence**: Auto-commits updated SQLite database and JSON partition files back to repository storage (`storage/*`).
+- **Security**: Sensitive credentials injected at runtime via encrypted GitHub Repository Secrets.
+
