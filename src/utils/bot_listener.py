@@ -299,3 +299,20 @@ class TelegramBotListener:
             logger.debug(f"Poll updates cycle: {e}")
         return count
 
+
+if __name__ == "__main__":
+    logging.basicConfig(level=logging.INFO, format="%(asctime)s - %(name)s - %(levelname)s - %(message)s")
+    logger.info("Starting 24/7 Telegram Bot Listener polling loop...")
+    listener = TelegramBotListener()
+    while True:
+        try:
+            listener.poll_updates()
+            time.sleep(1)
+        except KeyboardInterrupt:
+            logger.info("Bot listener stopped by user.")
+            break
+        except Exception as e:
+            logger.error(f"Error in listener loop: {e}")
+            time.sleep(5)
+
+
