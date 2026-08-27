@@ -1,7 +1,7 @@
 @echo off
 cd /d "%~dp0"
-if exist .venv\Scripts\pythonw.exe (
-    start "" .venv\Scripts\pythonw.exe -m src.utils.bot_listener
+if exist "%~dp0.venv\Scripts\python.exe" (
+    start /min "" "%~dp0.venv\Scripts\python.exe" -m src.utils.bot_listener
 ) else (
-    start "" pythonw -m src.utils.bot_listener
+    start /min "" python -m src.utils.bot_listener
 )
