@@ -2,11 +2,11 @@
 
 ## [3.5.0] - 2026-08-27
 ### Release Summary
-Minor Feature Release `v3.5.0` adding zero-cost cloud automated execution via **GitHub Actions Workflow ([`.github/workflows/daily_tracker.yml`](file:///C:/Users/antov/Developer/AuctionsScrapping/.github/workflows/daily_tracker.yml))**. Established two-branch Git workflow (`main` for production cloud execution, `test` for development and staging).
+Minor Feature Release `v3.5.0` adding zero-cost cloud automated execution via **GitHub Actions Workflow ([`.github/workflows/daily_tracker.yml`](file:///C:/Users/antov/Developer/AuctionsScrapping/.github/workflows/daily_tracker.yml))**. Established two-branch Git workflow (`pro` for production cloud execution, `test` for development and staging).
 
 ### Added
-- Created GitHub Actions Workflow in [`.github/workflows/daily_tracker.yml`](file:///C:/Users/antov/Developer/AuctionsScrapping/.github/workflows/daily_tracker.yml) locked to `main` execution.
-- Configured multi-branch architecture: `main` (production deployment) and `test` (development).
+- Created GitHub Actions Workflow in [`.github/workflows/daily_tracker.yml`](file:///C:/Users/antov/Developer/AuctionsScrapping/.github/workflows/daily_tracker.yml) locked to `pro` execution.
+- Configured multi-branch architecture: `pro` (production deployment) and `test` (development).
 - Configured secret injection (`GEMINI_API_KEY`, `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID`) and automated Git commit action for stored auction DB.
 
 ## [3.4.1] - 2026-08-27
