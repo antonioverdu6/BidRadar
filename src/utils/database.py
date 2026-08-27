@@ -153,3 +153,81 @@ class DatabaseStorage:
         except Exception as e:
             logger.error(f"Error querying opportunities from SQLite DB: {e}")
         return results
+
+    def query_top_opportunities(self, limit: int = 5) -> List[Auction]:
+        """Queries active top opportunities (GOLD and SILVER) ordered by ROI descending."""
+        results: List[Auction] = []
+        try:
+            with self._get_connection() as conn:
+                cursor = conn.execute(
+                    "SELECT payload_json FROM auctions WHERE tier IN ('GOLD', 'SILVER') ORDER BY roi DESC LIMIT ?;",
+                    (limit,)
+                )
+                for row in cursor.fetchall():
+                    data = json.loads(row["payload_json"])
+                    results.append(Auction.model_validate(data))
+        except Exception as e:
+            logger.error(f"Error querying top opportunities from SQLite DB: {e}")
+        return results
+
+    def search_auctions(self, keyword: str, limit: int = 5) -> List[Auction]:
+        """Searches active auctions by keyword in json payload ordered by ROI descending."""
+        results: List[Auction] = []
+        try:
+            with self._get_connection() as conn:
+                cursor = conn.execute(
+                    "SELECT payload_json FROM auctions WHERE LOWER(payload_json) LIKE ? AND tier != 'TRASH' ORDER BY roi DESC LIMIT ?;",
+                    (f"%{keyword.lower()}%", limit)
+                )
+                for row in cursor.fetchall():
+                    data = json.loads(row["payload_json"])
+                    results.append(Auction.model_validate(data))
+        except Exception as e:
+            logger.error(f"Error searching auctions in SQLite DB: {e}")
+        return results
+
+    def query_by_budget(self, max_budget: float, limit: int = 5) -> List[Auction]:
+        """Queries opportunities where expected_bid_price <= max_budget ordered by ROI descending."""
+        results: List[Auction] = []
+        try:
+            with self._get_connection() as conn:
+                cursor = conn.execute(
+                    "SELECT payload_json FROM auctions WHERE expected_bid_price <= ? AND tier != 'TRASH' ORDER BY roi DESC LIMIT ?;",
+                    (max_budget, limit)
+                )
+                for row in cursor.fetchall():
+                    data = json.loads(row["payload_json"])
+                    results.append(Auction.model_validate(data))
+        except Exception as e:
+            logger.error(f"Error querying auctions by budget in SQLite DB: {e}")
+        return results
+
+    def get_stats(self) -> Dict[str, Any]:
+        """Returns statistical counters of database entries."""
+        stats: Dict[str, Any] = {
+            "total": 0,
+            "gold": 0,
+            "silver": 0,
+            "trash": 0,
+            "portals": {}
+        }
+        try:
+            with self._get_connection() as conn:
+                cursor = conn.execute("SELECT COUNT(*) as cnt FROM auctions;")
+                row = cursor.fetchone()
+                if row:
+                    stats["total"] = row["cnt"]
+
+                cursor = conn.execute("SELECT tier, COUNT(*) as cnt FROM auctions GROUP BY tier;")
+                for row in cursor.fetchall():
+                    t_key = row["tier"].lower()
+                    if t_key in stats:
+                        stats[t_key] = row["cnt"]
+
+                cursor = conn.execute("SELECT portal_name, COUNT(*) as cnt FROM auctions GROUP BY portal_name;")
+                for row in cursor.fetchall():
+                    stats["portals"][row["portal_name"]] = row["cnt"]
+        except Exception as e:
+            logger.error(f"Error getting DB stats: {e}")
+        return stats
+

@@ -134,8 +134,109 @@ class TelegramBotListener:
 
         return self.send_message(reply_text, reply_to_message_id=msg_id)
 
+    def format_auction_summary_card(self, auction: Auction) -> str:
+        """Formats a compact summary card for query command results."""
+        val = auction.valuation
+        roi = val.roi if val else 0.0
+        ebp = val.expected_bid_price if val else 0.0
+        tier = val.tier.value if val else "UNKNOWN"
+        badge = "🥇 GOLD" if tier == "GOLD" else "🥈 SILVER" if tier == "SILVER" else "⚪ TRASH"
+
+        item_desc = "Lote de bienes"
+        if auction.items:
+            first = auction.items[0]
+            item_desc = f"{first.brand or ''} {first.model or first.category}".strip()
+
+        return (
+            f"<b>{badge}</b> | <code>{auction.auction_id}</code>\n"
+            f"📦 <b>{item_desc}</b> ({auction.portal_name})\n"
+            f"💰 <b>Puja Rec:</b> {ebp:,.2f} € | 📈 <b>ROI:</b> {roi:.1f}%\n"
+            f"🔗 <a href='{auction.url}'>Ver Ficha en {auction.portal_name}</a>\n"
+        )
+
+    def handle_command(self, text: str) -> str:
+        """Parses and executes an incoming slash command, returning the HTML response."""
+        parts = text.strip().split()
+        if not parts:
+            return self.get_help_text()
+
+        cmd = parts[0].lower()
+        if "@" in cmd:
+            cmd = cmd.split("@")[0]
+
+        args = parts[1:]
+
+        from src.utils.storage import _db
+
+        if cmd in ["/top", "/gold"]:
+            items = _db.query_top_opportunities(limit=5)
+            if not items:
+                return "<i>No se encontraron oportunidades GOLD/SILVER activas en la base de datos.</i>"
+            lines = ["🏆 <b>TOP OPORTUNIDADES ACTIVAS DE SUBASTA</b>\n"]
+            for a in items:
+                lines.append(self.format_auction_summary_card(a))
+            return "\n".join(lines)
+
+        elif cmd in ["/buscar", "/search"]:
+            if not args:
+                return "⚠️ <b>Uso correcto:</b> <code>/buscar <palabra></code>\n<i>Ejemplo: /buscar portatil</i>"
+            query = " ".join(args)
+            items = _db.search_auctions(query, limit=5)
+            if not items:
+                return f"🔍 No se encontraron subastas para <b>'{query}'</b>."
+            lines = [f"🔍 <b>RESULTADOS DE BÚSQUEDA PARA: '{query}'</b>\n"]
+            for a in items:
+                lines.append(self.format_auction_summary_card(a))
+            return "\n".join(lines)
+
+        elif cmd in ["/presupuesto", "/budget"]:
+            if not args:
+                return "⚠️ <b>Uso correcto:</b> <code>/presupuesto <euros></code>\n<i>Ejemplo: /presupuesto 1500</i>"
+            try:
+                max_b = float(args[0].replace("€", "").replace(",", "."))
+            except ValueError:
+                return "⚠️ Indica un número válido. <i>Ejemplo: /presupuesto 2000</i>"
+
+            items = _db.query_by_budget(max_b, limit=5)
+            if not items:
+                return f"💸 No hay oportunidades con puja recomendada menor o igual a <b>{max_b:,.2f} €</b>."
+            lines = [f"💸 <b>OPORTUNIDADES PARA PRESUPUESTO <= {max_b:,.2f} €</b>\n"]
+            for a in items:
+                lines.append(self.format_auction_summary_card(a))
+            return "\n".join(lines)
+
+        elif cmd == "/stats":
+            stats = _db.get_stats()
+            lines = [
+                "📊 <b>ESTADÍSTICAS DEL SISTEMA DE SUBASTAS</b>\n",
+                f"📂 <b>Total Subastas Registradas:</b> {stats['total']}",
+                f"🥇 <b>Oportunidades GOLD:</b> {stats['gold']}",
+                f"🥈 <b>Oportunidades SILVER:</b> {stats['silver']}",
+                f"🗑️ <b>Descartadas (TRASH):</b> {stats['trash']}\n",
+                "🌐 <b>Desglose por Portal Originario:</b>"
+            ]
+            for portal, count in stats.get("portals", {}).items():
+                lines.append(f"  • <b>{portal}:</b> {count} subastas")
+            return "\n".join(lines)
+
+        elif cmd in ["/start", "/help"]:
+            return self.get_help_text()
+
+        return f"❓ Comando no reconocido: <code>{cmd}</code>\nEscribe /help para ver la lista de comandos disponibles."
+
+    def get_help_text(self) -> str:
+        return (
+            "🤖 <b>BOT DE CONTROL INTERACTIVO - BOE AUCTION TRACKER</b>\n\n"
+            "Puedes enviar los siguientes comandos al bot:\n"
+            "▫️ /top - Muestra las 5 mejores subastas GOLD/SILVER por ROI.\n"
+            "▫️ /buscar <i>&lt;palabra&gt;</i> - Busca subastas por concepto (ej. <code>/buscar electronica</code>).\n"
+            "▫️ /presupuesto <i>&lt;euros&gt;</i> - Filtra oportunidades por presupuesto máximo (ej. <code>/presupuesto 1500</code>).\n"
+            "▫️ /stats - Muestra estadísticas globales del sistema y portales.\n"
+            "▫️ /help - Muestra este menú de ayuda."
+        )
+
     def poll_updates(self) -> int:
-        """Polls for new updates from Telegram Bot API."""
+        """Polls for new updates (callback queries and text commands) from Telegram Bot API."""
         url = f"{self.api_url}/getUpdates"
         params = {"offset": self.offset, "timeout": 2}
         count = 0
@@ -150,6 +251,14 @@ class TelegramBotListener:
                         count += 1
                         if "callback_query" in update:
                             self.handle_callback_query(update["callback_query"])
+                        elif "message" in update:
+                            msg = update["message"]
+                            text = msg.get("text", "")
+                            if text.startswith("/"):
+                                msg_id = msg.get("message_id")
+                                response = self.handle_command(text)
+                                self.send_message(response, reply_to_message_id=msg_id)
         except Exception as e:
             logger.debug(f"Poll updates cycle: {e}")
         return count
+

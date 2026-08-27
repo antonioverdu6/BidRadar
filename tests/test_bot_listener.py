@@ -64,3 +64,31 @@ def test_bot_listener_handle_callback_query(mock_auction):
         res = listener.handle_callback_query(cb_data)
         assert res is True
         listener.send_message.assert_called_once()
+
+def test_bot_listener_slash_commands(mock_auction):
+    listener = TelegramBotListener(bot_token="fake_token", chat_id="12345")
+    listener.send_message = MagicMock(return_value=True)
+
+    with patch("src.utils.database.DatabaseStorage.query_top_opportunities", return_value=[mock_auction]), \
+         patch("src.utils.database.DatabaseStorage.search_auctions", return_value=[mock_auction]), \
+         patch("src.utils.database.DatabaseStorage.query_by_budget", return_value=[mock_auction]), \
+         patch("src.utils.database.DatabaseStorage.get_stats", return_value={"total": 10, "gold": 2, "silver": 3, "trash": 5, "portals": {"BOE": 10}}):
+
+        res_top = listener.handle_command("/top")
+        assert "TOP OPORTUNIDADES" in res_top
+        assert "SUB-JV-2026-264374" in res_top
+
+        res_search = listener.handle_command("/buscar jongert")
+        assert "RESULTADOS DE BÚSQUEDA" in res_search
+
+        res_budget = listener.handle_command("/presupuesto 500000")
+        assert "OPORTUNIDADES PARA PRESUPUESTO" in res_budget
+
+        res_stats = listener.handle_command("/stats")
+        assert "ESTADÍSTICAS DEL SISTEMA" in res_stats
+        assert "Total Subastas Registradas:" in res_stats
+        assert "10" in res_stats
+
+        res_help = listener.handle_command("/help")
+        assert "BOT DE CONTROL INTERACTIVO" in res_help
+
