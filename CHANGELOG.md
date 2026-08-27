@@ -1,5 +1,15 @@
 # Changelog
 
+## [3.7.0] - 2026-08-27
+### Release Summary
+Minor Feature Release `v3.7.0` expanding the Multi-Portal Scraper Engine with **Seguridad Social (`TgssClient`)** and **Troostwijk Auctions (`TroostwijkClient`)**. Integrates seized asset auctions from TGSS and European industrial/commercial liquidation lots directly into the automated daily pipeline [`main.py`](file:///C:/Users/antov/Developer/AuctionsScrapping/main.py#L170).
+
+### Added
+- Created `TgssClient` in [`src/ingestion/tgss_client.py`](file:///C:/Users/antov/Developer/AuctionsScrapping/src/ingestion/tgss_client.py#L12) for ingesting seized movable asset auctions from Tesorería General de la Seguridad Social (TGSS).
+- Created `TroostwijkClient` in [`src/ingestion/troostwijk_client.py`](file:///C:/Users/antov/Developer/AuctionsScrapping/src/ingestion/troostwijk_client.py#L12) for ingesting European industrial, IT equipment, and commercial liquidation auctions.
+- Integrated `TgssClient` and `TroostwijkClient` into the unified ingestion loop in [`main.py`](file:///C:/Users/antov/Developer/AuctionsScrapping/main.py#L170).
+- Created unit test suite in [`tests/test_new_connectors.py`](file:///C:/Users/antov/Developer/AuctionsScrapping/tests/test_new_connectors.py#L1) (41/41 unit tests passing 100%).
+
 ## [3.6.0] - 2026-08-27
 ### Release Summary
 Minor Feature Release `v3.6.0` implementing **Interactive Telegram Bot Slash Commands (`TelegramBotListener`)**. Enables real-time querying and chat management directly via Telegram using `/top`, `/buscar <palabra>`, `/presupuesto <euros>`, `/limpiar <cantidad>`, `/stats`, and `/help`.

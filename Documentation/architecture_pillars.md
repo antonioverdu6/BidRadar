@@ -4,7 +4,7 @@
 - **Strategy**: Asynchronous HTTP fetching using `httpx` for high performance.
 - **Resilience**: Pattern-based HTML parsing with `selectolax` (Lexbor engine).
 - **PDF Extraction**: Automated download and text extraction of attached judicial edicts & perito valuation reports (`.pdf`) using `PdfParser` (`pypdf`).
-- **Multi-Portal Ingestion Architecture**: Supports both public judicial BOE auctions (`BoeClient`) and commercial B2B liquidation portals like Escrapalia (`EscrapaliaClient` via IdentityServer OAuth2 authentication at `https://api.escrapalia.com`).
+- **Multi-Portal Ingestion Architecture**: Supports public judicial BOE auctions (`BoeClient`), commercial B2B liquidations (`EscrapaliaClient`), bankruptcy portals (`EActivosClient`, `GobidClient`), Seguridad Social seized asset auctions (`TgssClient`), and European industrial liquidation portals (`TroostwijkClient`).
 - **Tangible Movable Lot Filtering**: Automatic filtering (`EscrapaliaParser.is_tangible_movable_lot`) excluding real estate (`estate == True`), vehicles, credits, and company shares to focus exclusively on machinery, office furniture, electronics, and commercial inventory.
 - **Idempotency**: Local file-based check (`Storage.exists`) prevents re-processing and API waste.
 - **Fail-safe**: Explicit handling of `HTTPError` and fallback values for missing metadata.

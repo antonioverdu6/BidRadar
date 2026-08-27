@@ -9,6 +9,8 @@ from src.ingestion.escrapalia_client import EscrapaliaClient
 from src.ingestion.escrapalia_parser import EscrapaliaParser
 from src.ingestion.eactivos_client import EActivosClient
 from src.ingestion.gobid_client import GobidClient
+from src.ingestion.tgss_client import TgssClient
+from src.ingestion.troostwijk_client import TroostwijkClient
 from src.ingestion.pdf_parser import PdfParser
 
 from src.processing.gemini_extractor import GeminiExtractor
@@ -166,6 +168,60 @@ async def main():
         finally:
             await gobid_client.close()
 
+        # 1e. Fetch TGSS active tangible movable lots
+        logger.info("Querying TGSS (Seguridad Social) active tangible movable lots...")
+        tgss_client = TgssClient()
+        try:
+            tgss_auctions = await tgss_client.fetch_active_auctions()
+            tgss_count = 0
+            for raw in tgss_auctions:
+                if raw.source_auction_id not in seen_auction_ids:
+                    seen_auction_ids.add(raw.source_auction_id)
+                    found_auctions.append({
+                        "source": "TGSS",
+                        "portal_id": "tgss",
+                        "portal_name": "TGSS (Seguridad Social)",
+                        "auction_id": raw.source_auction_id,
+                        "url": raw.url,
+                        "title": raw.title,
+                        "description": raw.description,
+                        "starting_bid": raw.starting_bid,
+                        "end_date": raw.end_date
+                    })
+                    tgss_count += 1
+            logger.info(f"Collected {tgss_count} active tangible movable lots from TGSS.")
+        except Exception as e:
+            logger.error(f"Failed to fetch TGSS lots: {e}")
+        finally:
+            await tgss_client.close()
+
+        # 1f. Fetch Troostwijk active tangible movable lots
+        logger.info("Querying Troostwijk Auctions active tangible movable lots...")
+        troost_client = TroostwijkClient()
+        try:
+            troost_auctions = await troost_client.fetch_active_auctions()
+            troost_count = 0
+            for raw in troost_auctions:
+                if raw.source_auction_id not in seen_auction_ids:
+                    seen_auction_ids.add(raw.source_auction_id)
+                    found_auctions.append({
+                        "source": "TROOSTWIJK",
+                        "portal_id": "troostwijk",
+                        "portal_name": "Troostwijk Auctions (UE)",
+                        "auction_id": raw.source_auction_id,
+                        "url": raw.url,
+                        "title": raw.title,
+                        "description": raw.description,
+                        "starting_bid": raw.starting_bid,
+                        "end_date": raw.end_date
+                    })
+                    troost_count += 1
+            logger.info(f"Collected {troost_count} active tangible movable lots from Troostwijk Auctions.")
+        except Exception as e:
+            logger.error(f"Failed to fetch Troostwijk lots: {e}")
+        finally:
+            await troost_client.close()
+
         logger.info(f"Total targeted tangible auctions collected across all portals: {len(found_auctions)}.")
 
         # 2. Main processing & evaluation loop
@@ -218,7 +274,7 @@ async def main():
                 finally:
                     await esc_client.close()
 
-            elif source in ["EACTIVOS", "GOBID"]:
+            elif source in ["EACTIVOS", "GOBID", "TGSS", "TROOSTWIJK"]:
                 portal_id = auction_data.get("portal_id", source.lower())
                 portal_name = auction_data.get("portal_name", source.title())
                 

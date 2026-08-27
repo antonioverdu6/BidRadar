@@ -3,11 +3,15 @@ from src.ingestion.client import BoeClient
 from src.ingestion.escrapalia_client import EscrapaliaClient
 from src.ingestion.eactivos_client import EActivosClient
 from src.ingestion.gobid_client import GobidClient
+from src.ingestion.tgss_client import TgssClient
+from src.ingestion.troostwijk_client import TroostwijkClient
 
 __all__ = [
     "BaseAuctionClient",
     "BoeClient",
     "EscrapaliaClient",
     "EActivosClient",
-    "GobidClient"
+    "GobidClient",
+    "TgssClient",
+    "TroostwijkClient"
 ]
