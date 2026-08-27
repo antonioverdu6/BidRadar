@@ -1,0 +1,43 @@
+{
+    "auction_id": "ESCRAPALIA-818e6ac1-e05d-4e3a-b7dc-e93f0647f79d",
+    "url": "https://www.escrapalia.com/es/lote/1-robot-limpiafondos-para-piscina-dolphin-active-family-maytronics-l251",
+    "status": "Active",
+    "start_date": "2026-07-23T12:38:00Z",
+    "end_date": "2026-08-06T09:40:00Z",
+    "valuation_amount": 0.0,
+    "claim_amount": 0.0,
+    "minimum_bid": 550.0,
+    "deposit_amount": 0.0,
+    "has_pdf_attachments": false,
+    "pdf_attachments_count": 0,
+    "pdf_extracted_text_length": 0,
+    "pdf_extracted_text_preview": null,
+    "pdf_analysis": null,
+    "items": [
+        {
+            "category": "Pool & Garden Equipment",
+            "brand": "Maytronics",
+            "model": "Dolphin Active Family",
+            "specifications": "Limpiador robótico automático para piscina, asa superior de transporte, cable de conexión y elementos frontales de cepillado",
+            "year_or_age": null,
+            "description": "Robot limpiafondos para piscina Dolphin Active Family de Maytronics. Producto en caja de cartón, procedente de stock/devolución comercial, no probado e inspección interna no realizada.",
+            "quantity": 1,
+            "condition": "Unknown",
+            "estimated_market_value": 240.0,
+            "market_price_min": 140.0,
+            "market_price_max": 350.0,
+            "liquidity": "MEDIUM",
+            "handling_type": "MANAGEABLE"
+        }
+    ],
+    "valuation": {
+        "expected_bid_price": 550.0,
+        "transaction_costs": 55.0,
+        "logistics_costs": 100.0,
+        "risk_contingency_costs": 0.0,
+        "expected_net_profit": -465.0,
+        "roi": -65.95744680851064,
+        "tier": "TRASH"
+    },
+    "processed_at": "2026-08-05T21:47:50.750138"
+}

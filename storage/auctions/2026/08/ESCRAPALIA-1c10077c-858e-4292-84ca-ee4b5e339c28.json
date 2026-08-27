@@ -1,0 +1,19 @@
+{
+    "auction_id": "ESCRAPALIA-1c10077c-858e-4292-84ca-ee4b5e339c28",
+    "url": "https://www.escrapalia.com/es/lote/logistica-manutencion-limpieza-y-taller",
+    "status": "Active",
+    "start_date": "2026-07-27T11:30:00Z",
+    "end_date": "2026-08-27T10:15:00Z",
+    "valuation_amount": 0.0,
+    "claim_amount": 0.0,
+    "minimum_bid": 150.0,
+    "deposit_amount": 350.0,
+    "has_pdf_attachments": false,
+    "pdf_attachments_count": 0,
+    "pdf_extracted_text_length": 0,
+    "pdf_extracted_text_preview": null,
+    "pdf_analysis": null,
+    "items": [],
+    "valuation": null,
+    "processed_at": "2026-08-22T12:11:12.771200"
+}

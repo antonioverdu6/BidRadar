@@ -1,0 +1,19 @@
+{
+    "auction_id": "ESCRAPALIA-0f54cf7e-8369-43e5-8485-956dc744141a",
+    "url": "https://www.escrapalia.com/es/lote/mitsubishi-asx-160-mpi-motion-2903kdd-202608191246583406",
+    "status": "Active",
+    "start_date": "2026-08-20T10:00:00Z",
+    "end_date": "2026-08-27T10:30:00Z",
+    "valuation_amount": 0.0,
+    "claim_amount": 0.0,
+    "minimum_bid": 150.0,
+    "deposit_amount": 300.0,
+    "has_pdf_attachments": false,
+    "pdf_attachments_count": 0,
+    "pdf_extracted_text_length": 0,
+    "pdf_extracted_text_preview": null,
+    "pdf_analysis": null,
+    "items": [],
+    "valuation": null,
+    "processed_at": "2026-08-22T12:17:24.276915"
+}

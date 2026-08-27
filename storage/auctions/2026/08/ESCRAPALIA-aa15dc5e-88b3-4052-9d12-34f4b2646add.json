@@ -1,0 +1,43 @@
+{
+    "auction_id": "ESCRAPALIA-aa15dc5e-88b3-4052-9d12-34f4b2646add",
+    "url": "https://www.escrapalia.com/es/lote/gran-lote-anoraks-surtidos-42-cajas-3-pales-l008",
+    "status": "Active",
+    "start_date": "2026-07-21T14:30:00Z",
+    "end_date": "2026-08-06T10:10:00Z",
+    "valuation_amount": 0.0,
+    "claim_amount": 0.0,
+    "minimum_bid": 600.0,
+    "deposit_amount": 0.0,
+    "has_pdf_attachments": false,
+    "pdf_attachments_count": 0,
+    "pdf_extracted_text_length": 0,
+    "pdf_extracted_text_preview": null,
+    "pdf_analysis": null,
+    "items": [
+        {
+            "category": "Commercial Stock",
+            "brand": null,
+            "model": null,
+            "specifications": "Colores surtidos (azul, gris, burdeos, verde, marrón), cierre frontal con cremallera, cuello alto, bolsillos laterales, distribuidos en 42 cajas sobre 3 palés",
+            "year_or_age": null,
+            "description": "Lote de aproximadamente 330 anoraks de abrigo surtidos para vestuario laboral y corporativo",
+            "quantity": 330,
+            "condition": "New",
+            "estimated_market_value": 8.0,
+            "market_price_min": 5.0,
+            "market_price_max": 15.0,
+            "liquidity": "MEDIUM",
+            "handling_type": "BULK_WAREHOUSE"
+        }
+    ],
+    "valuation": {
+        "expected_bid_price": 600.0,
+        "transaction_costs": 60.0,
+        "logistics_costs": 100.0,
+        "risk_contingency_costs": 0.0,
+        "expected_net_profit": 1880.0,
+        "roi": 247.3684210526316,
+        "tier": "GOLD"
+    },
+    "processed_at": "2026-08-05T21:48:39.117552"
+}

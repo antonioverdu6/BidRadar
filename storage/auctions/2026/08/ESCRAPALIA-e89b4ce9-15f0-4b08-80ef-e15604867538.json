@@ -1,0 +1,19 @@
+{
+    "auction_id": "ESCRAPALIA-e89b4ce9-15f0-4b08-80ef-e15604867538",
+    "url": "https://www.escrapalia.com/es/lote/strink-lv-i-want-you-202608191850492901",
+    "status": "Active",
+    "start_date": "2026-08-20T08:45:00Z",
+    "end_date": "2026-08-26T11:08:00Z",
+    "valuation_amount": 0.0,
+    "claim_amount": 0.0,
+    "minimum_bid": 150.0,
+    "deposit_amount": 0.0,
+    "has_pdf_attachments": false,
+    "pdf_attachments_count": 0,
+    "pdf_extracted_text_length": 0,
+    "pdf_extracted_text_preview": null,
+    "pdf_analysis": null,
+    "items": [],
+    "valuation": null,
+    "processed_at": "2026-08-22T12:02:57.924210"
+}

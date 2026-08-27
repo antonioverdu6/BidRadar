@@ -1,0 +1,177 @@
+{
+    "auction_id": "SUB-JV-2026-264767",
+    "url": "https://subastas.boe.es./detalleSubasta.php?idSub=SUB-JV-2026-264767&idBus=MWVkUTlrUGQwTjRtaTNPNXVKWEJyV1NzQVFKMS9SaEpoZFJReWg0ZlBpTjNNZTJRdXRic0xHQVZIR3hpaWV5QkVJSGlMSEJzRzBuUkRDbXd3dzU2MnZocWkwRHF6cStEUjZvRkZCRGhaSkNmOVJBZEE2UkhVL1RaWTJrenl2Z296R0VDQXlmODcwK0RiS3J1dzYzS0xKQTlnSjBzdzJwUWRqU3lCM1Z2bHVtUHlaOGdqeVdaMm9qR0piblJQaVJ0dU5PZzJlZ3gwZDBxK3NBblJ2V2pmSUxUR2JDdUpxaXJJUmQ5MVlvUzg2cGsyZTd5K2ltZnYxZWZnM2JZN0JuNmRaMXFSRzFhS1dmc0tUMjdQV0ZpdDF2RGVPSHdxTDR6cVQ2bCtYL0xrVy9LZWZjNUFpeTNEc1dqQTZ1UVMvVk5YRmJjMEpCK2dLemlXOFdpb2NNazlBPT0,--50",
+    "status": "Active",
+    "start_date": "2026-07-21T18:00:00",
+    "end_date": "2026-08-10T18:00:00",
+    "valuation_amount": 1930.0,
+    "claim_amount": 1930.0,
+    "minimum_bid": 0.0,
+    "deposit_amount": 96.5,
+    "has_pdf_attachments": true,
+    "pdf_attachments_count": 1,
+    "pdf_extracted_text_length": 8195,
+    "pdf_extracted_text_preview": "Página 1 Depósito de Piezas \n     \n \n  \n________________________________________________________________ \n \nTRIBUNAL DE INSTANCIA DE VALENCIA \nSERVICIO COMÚN GENERAL \n___________________________________________________________ \n \nSECCIÓN DE PERITOS JUDICIALES \n_______________________________________________________________ \n \nA LA SECCIÓN DE ASUNTOS GENERALES  \nDEPÓSITO DE PIEZAS DE CONVICCIÓN \n \nExpd. Gub. Subasta nº 4/2026 \n______________________________________________________________________",
+    "pdf_analysis": {
+        "document_type": "Pericial Valuation Report",
+        "appraiser_valuation_amount": 1930.0,
+        "asset_condition_score": "FAIR",
+        "operational_status": "Requires Repairs",
+        "identified_defects_and_liabilities": [
+            "Lote 1 items present severe wear, dirt, and lack of commercial value, recommended for destruction",
+            "Unknown internal functional condition of laptops, desktop PC, and external batteries",
+            "Inability to verify if computer hard drives and internal memories contain personal data subject to GDPR restrictions",
+            "Deterioration derived from over 5 years of impoundment and storage in court facilities"
+        ],
+        "key_risk_factors": [
+            "Legal and compliance risk: Auction of IT equipment may be prohibited if personal data cannot be certified wiped",
+            "Lack of technical means by court peritos to test hardware operation or internal storage contents",
+            "Authenticity unverified for branded clothing items stored since 2021"
+        ],
+        "quantitative_metrics": [
+            {
+                "name": "total_valuation_eur",
+                "value": 1930.0,
+                "unit": "EUR"
+            },
+            {
+                "name": "external_batteries_count",
+                "value": 20.0,
+                "unit": "units"
+            },
+            {
+                "name": "laptop_computers_count",
+                "value": 2.0,
+                "unit": "units"
+            },
+            {
+                "name": "desktop_computers_count",
+                "value": 1.0,
+                "unit": "units"
+            },
+            {
+                "name": "years_in_storage",
+                "value": 5.0,
+                "unit": "years"
+            }
+        ],
+        "executive_summary": "Judicial appraisal report No. 439/2026 evaluates seized goods deposited under file 4/2026 at the Valencia Court. Lot 1 consists of degraded sunglasses and wallets valued at 0 EUR and designated for destruction, while Lot 2 comprising 20 power banks, Stone Island clothing, two laptops, and one desktop PC is valued at 1,930 EUR. Internal operation of electronic devices remains unverified and subject to data privacy restrictions prior to any potential auction."
+    },
+    "items": [
+        {
+            "category": "Clothing Accessories",
+            "brand": null,
+            "model": null,
+            "specifications": "Incluye gafas KitKat, Orao, Natural Bamboo, tarjetero Louis Vuitton y monedero Tous",
+            "year_or_age": null,
+            "description": "Lote de gafas de sol, monederos y tarjetero variados con deterioro y suciedad, destinados a destrucción",
+            "quantity": 6,
+            "condition": "Broken",
+            "estimated_market_value": 15.0,
+            "market_price_min": 5.0,
+            "market_price_max": 30.0,
+            "liquidity": "LOW",
+            "handling_type": "MANAGEABLE"
+        },
+        {
+            "category": "Electronics",
+            "brand": "ALE-HOP",
+            "model": null,
+            "specifications": "Powerbanks en blísteres de origen sin desprecintar",
+            "year_or_age": null,
+            "description": "Baterías externas marca ALE-HOP en perfecto estado de conservación precintadas",
+            "quantity": 20,
+            "condition": "New",
+            "estimated_market_value": 5.0,
+            "market_price_min": 3.0,
+            "market_price_max": 8.0,
+            "liquidity": "HIGH",
+            "handling_type": "MANAGEABLE"
+        },
+        {
+            "category": "Electronics",
+            "brand": "Acer",
+            "model": null,
+            "specifications": "Incluye un cargador de ordenador",
+            "year_or_age": "Depositado desde 2021",
+            "description": "Ordenador portátil marca Acer con su cargador",
+            "quantity": 1,
+            "condition": "Used",
+            "estimated_market_value": 90.0,
+            "market_price_min": 45.0,
+            "market_price_max": 150.0,
+            "liquidity": "HIGH",
+            "handling_type": "MANAGEABLE"
+        },
+        {
+            "category": "Electronics",
+            "brand": "HP",
+            "model": null,
+            "specifications": null,
+            "year_or_age": "Depositado desde 2021",
+            "description": "Ordenador portátil marca HP",
+            "quantity": 1,
+            "condition": "Used",
+            "estimated_market_value": 120.0,
+            "market_price_min": 60.0,
+            "market_price_max": 200.0,
+            "liquidity": "HIGH",
+            "handling_type": "MANAGEABLE"
+        },
+        {
+            "category": "Electronics",
+            "brand": "HP",
+            "model": null,
+            "specifications": null,
+            "year_or_age": "Depositado desde 2021",
+            "description": "Ordenador de sobremesa marca HP",
+            "quantity": 1,
+            "condition": "Used",
+            "estimated_market_value": 80.0,
+            "market_price_min": 40.0,
+            "market_price_max": 150.0,
+            "liquidity": "MEDIUM",
+            "handling_type": "MANAGEABLE"
+        },
+        {
+            "category": "Clothing Accessories",
+            "brand": "Stone Island",
+            "model": null,
+            "specifications": "Incluye 3 camisetas, 1 jersey, 1 chaqueta, 3 pantalones, 1 camisa, 2 gorras y 1 par de zapatos de color azul marino con etiquetas de origen",
+            "year_or_age": "Almacenados hace más de 5 años",
+            "description": "Lote de prendas de vestir, gorras y calzado marca Stone Island nuevos con etiquetas",
+            "quantity": 13,
+            "condition": "New",
+            "estimated_market_value": 95.0,
+            "market_price_min": 60.0,
+            "market_price_max": 140.0,
+            "liquidity": "MEDIUM",
+            "handling_type": "MANAGEABLE"
+        },
+        {
+            "category": "Clothing Accessories",
+            "brand": "Purificación García",
+            "model": null,
+            "specifications": "1 pañuelo Purificación García y 2 pañuelos sin marca especificada (rosa y marrón)",
+            "year_or_age": null,
+            "description": "Lote de 3 pañuelos y fulares de vestir sin usar",
+            "quantity": 3,
+            "condition": "New",
+            "estimated_market_value": 18.0,
+            "market_price_min": 10.0,
+            "market_price_max": 25.0,
+            "liquidity": "MEDIUM",
+            "handling_type": "MANAGEABLE"
+        }
+    ],
+    "valuation": {
+        "expected_bid_price": 965.0,
+        "transaction_costs": 96.5,
+        "logistics_costs": 710.0,
+        "risk_contingency_costs": 0.0,
+        "expected_net_profit": -2.5,
+        "roi": -0.14112334180073383,
+        "tier": "TRASH"
+    },
+    "processed_at": "2026-07-31T15:55:23.778611"
+}

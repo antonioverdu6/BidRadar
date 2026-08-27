@@ -1,0 +1,152 @@
+{
+    "auction_id": "SUB-JV-2026-264374",
+    "url": "https://subastas.boe.es/detalleSubasta.php?idSub=SUB-JV-2026-264374",
+    "status": "Active",
+    "start_date": null,
+    "end_date": null,
+    "valuation_amount": 300255.4,
+    "claim_amount": 0.0,
+    "minimum_bid": 150127.7,
+    "deposit_amount": 15012.77,
+    "has_pdf_attachments": true,
+    "pdf_attachments_count": 3,
+    "pdf_extracted_text_length": 34239,
+    "pdf_extracted_text_preview": "MINISTERIO  \nDE LA PRESIDENCIA, JUSTICIA \nY RELACIONES CON LAS CORTES \n \n  SECRETARÍA GENERAL PARA LA \nINNOVACIÓN Y CALIDAD DEL \nSERVICIO PÚBLICO DE JUSTICIA \n     DIRECCIÓN GENERAL DE SEGURIDAD \nJURÍDICA Y FE PÚBLICA \n \nSubdirección General de Conservación, \nAdministración y Realización de Bienes \n   \n \n  \nadministracionbienes.orga@mjusticia.es \nCódigo DIR3: E04982801 \n Gestion.orga-algeciras@mjusticia.es \nCódigo DIR3: EA0041035 \n \nORGA-ALGECIRAS \nTEL: 956 79 85 06 \nPLIEGO DE CONDICIONES PARTIC",
+    "pdf_analysis": {
+        "document_type": "Tender Conditions",
+        "appraiser_valuation_amount": 353241.65,
+        "asset_condition_score": "GOOD",
+        "operational_status": "Requires Repairs",
+        "identified_defects_and_liabilities": [
+            "Falta la vela de mesana",
+            "Toda la instrumentación electrónica náutica del puente y puesto de mando se encuentra extraviada/ausente",
+            "Pérdidas de aceite identificadas en el bloque del motor propulsor principal",
+            "Baterías descargadas e imposibilidad de probar aire acondicionado, iluminación interior y electrodomésticos",
+            "Equipo de salvamento y contraincendios extraviado o sin mantenimiento",
+            "Sentinas con suciedad y acumulación de aguas oleaginosas pendendientes de achique",
+            "Equipos auxiliares (generadores, desaladora, calefacción y aire acondicionado) requieren puesta a punto o mantenimiento"
+        ],
+        "key_risk_factors": [
+            "Cargas y gravámenes del bien actualmente desconocidos",
+            "Los datos e información de la subasta son exclusivamente indicativos sin opción a reclamación",
+            "Todos los costes de abanderamiento, matriculación, regularización documental, impuestos y transporte son a cargo del adjudicatario",
+            "Coste de depósito de 300 EUR si no se retira en el plazo de 10 días hábiles",
+            "Imposibilidad de realizar pruebas de funcionamiento del equipo de fondeo, winches eléctricos y velas previa a la subasta"
+        ],
+        "quantitative_metrics": [
+            {
+                "name": "appraiser_valuation_eur",
+                "value": 353241.65,
+                "unit": "EUR"
+            },
+            {
+                "name": "auction_base_value_eur",
+                "value": 300255.4,
+                "unit": "EUR"
+            },
+            {
+                "name": "minimum_bid_eur",
+                "value": 150127.7,
+                "unit": "EUR"
+            },
+            {
+                "name": "length_m",
+                "value": 23.2,
+                "unit": "m"
+            },
+            {
+                "name": "beam_m",
+                "value": 5.8,
+                "unit": "m"
+            },
+            {
+                "name": "draft_m",
+                "value": 2.8,
+                "unit": "m"
+            },
+            {
+                "name": "depth_m",
+                "value": 3.59,
+                "unit": "m"
+            },
+            {
+                "name": "gross_tonnage_tons",
+                "value": 80.79,
+                "unit": "Tons"
+            },
+            {
+                "name": "net_tonnage_tons",
+                "value": 54.71,
+                "unit": "Tons"
+            },
+            {
+                "name": "year_built",
+                "value": 1981.0,
+                "unit": null
+            },
+            {
+                "name": "engine_hp",
+                "value": 245.0,
+                "unit": "HP"
+            },
+            {
+                "name": "engine_kw",
+                "value": 190.0,
+                "unit": "KW"
+            },
+            {
+                "name": "hours_used",
+                "value": 5751.0,
+                "unit": "hours"
+            },
+            {
+                "name": "fuel_tank_capacity_l",
+                "value": 4000.0,
+                "unit": "l"
+            },
+            {
+                "name": "fresh_water_tank_capacity_l",
+                "value": 3800.0,
+                "unit": "l"
+            },
+            {
+                "name": "black_water_tank_capacity_l",
+                "value": 1500.0,
+                "unit": "l"
+            },
+            {
+                "name": "max_capacity_persons",
+                "value": 11.0,
+                "unit": null
+            }
+        ],
+        "executive_summary": "Pliego de condiciones y valoración pericial de la embarcación de acero SYBARITE (Jongert 22D, año 1981), tasada en 353.241,65 € con una puja mínima de salida de 150.127,70 €. El barco presenta un estado general bueno y su motor principal diésel Mercedes Benz arranca (5.751 horas de servicio), aunque requiere mantenimiento por fugas de aceite, reposición de la electrónica de navegación sustraída y la vela de mesana. El adjudicatario asume los impuestos, trámites de abanderamiento, gastos de traslado y costes de custodia tras 10 días."
+    },
+    "items": [
+        {
+            "category": "Vehicles",
+            "brand": "JONGERT YACHTS",
+            "model": "JONGERT 22D",
+            "specifications": "Eslora: 23.20 m, Manga: 5.80 m, Calado: 2.80 m, Puntal: 3.59 m, Casco de acero, Motor diésel Mercedes Benz OM402 de 245 HP, Reductora Twin Disc MG-507, Generador AVK Mercedes Benz OM314 31 kVA, Generador Cummins Onan 19 kW, Capacidad combustible 4000L, Agua dulce 3800L, Arqueo bruto 80.79 GT",
+            "year_or_age": "1981",
+            "description": "Embarcación velero de recreo de acero SYBARITE, matrícula polaca POL000659, número de construcción del astillero Jongert 301. Distribución con 4 camarotes dobles con baño, salón central, caseta de gobierno y amplia cocina.",
+            "quantity": 1,
+            "condition": "Used",
+            "estimated_market_value": 380000.0,
+            "market_price_min": 250000.0,
+            "market_price_max": 520000.0,
+            "liquidity": "LOW",
+            "handling_type": "BULK_WAREHOUSE"
+        }
+    ],
+    "valuation": {
+        "expected_bid_price": 150127.7,
+        "transaction_costs": 15012.770000000002,
+        "logistics_costs": 350.0,
+        "risk_contingency_costs": 0.0,
+        "expected_net_profit": 214509.53,
+        "roi": 129.6204730097147,
+        "tier": "GOLD"
+    },
+    "processed_at": "2026-07-30T20:12:02.565121"
+}

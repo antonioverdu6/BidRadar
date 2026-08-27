@@ -1,0 +1,19 @@
+{
+    "auction_id": "ESCRAPALIA-a38acd57-6496-40d2-a565-b95f1e22067c",
+    "url": "https://www.escrapalia.com/es/lote/dacia-duster-1-5-dci-matricula-4037ldj",
+    "status": "Active",
+    "start_date": "2026-07-22T16:00:00Z",
+    "end_date": "2026-08-27T10:27:00Z",
+    "valuation_amount": 0.0,
+    "claim_amount": 0.0,
+    "minimum_bid": 150.0,
+    "deposit_amount": 501.0,
+    "has_pdf_attachments": false,
+    "pdf_attachments_count": 0,
+    "pdf_extracted_text_length": 0,
+    "pdf_extracted_text_preview": null,
+    "pdf_analysis": null,
+    "items": [],
+    "valuation": null,
+    "processed_at": "2026-08-22T12:15:51.183115"
+}

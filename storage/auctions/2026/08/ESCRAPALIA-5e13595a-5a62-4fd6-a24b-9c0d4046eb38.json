@@ -1,0 +1,19 @@
+{
+    "auction_id": "ESCRAPALIA-5e13595a-5a62-4fd6-a24b-9c0d4046eb38",
+    "url": "https://www.escrapalia.com/es/lote/lote-de-batas-sanitarias-y-de-limpieza-color-azul-uso-profesional-l005",
+    "status": "Active",
+    "start_date": "2026-07-21T14:30:00Z",
+    "end_date": "2026-08-06T10:18:00Z",
+    "valuation_amount": 0.0,
+    "claim_amount": 0.0,
+    "minimum_bid": 23.0,
+    "deposit_amount": 0.0,
+    "has_pdf_attachments": false,
+    "pdf_attachments_count": 0,
+    "pdf_extracted_text_length": 0,
+    "pdf_extracted_text_preview": null,
+    "pdf_analysis": null,
+    "items": [],
+    "valuation": null,
+    "processed_at": "2026-08-05T21:51:38.021238"
+}

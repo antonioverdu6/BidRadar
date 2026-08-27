@@ -1,0 +1,323 @@
+# Changelog
+
+## [3.4.1] - 2026-08-27
+### Release Summary
+Patch Release `v3.4.1` refactoring and cleaning production code across the multi-portal pipeline ([`main.py`](file:///C:/Users/antov/Developer/AuctionsScrapping/main.py#L22)). Consolidates all module imports to top-level, instantiates reusable pipeline singletons (`GeminiExtractor`, `MarketPricer`, `AlertEngine`), and enforces Tier 1 heuristic pre-screening (`is_promising_candidate`) directly within the ingestion loop.
+
+### Fixed & Refactored
+- Cleaned up inline imports in [`main.py`](file:///C:/Users/antov/Developer/AuctionsScrapping/main.py#L5).
+- Integrated `Appraiser.is_promising_candidate` pre-screening for `ESCRAPALIA`, `EACTIVOS`, `GOBID`, and `BOE` sources to discard non-viable lots at 0-token cost.
+- Verified zero regression with 38/38 unit tests passing.
+
+## [3.4.0] - 2026-08-27
+### Release Summary
+Minor Feature Release `v3.4.0` migrating storage to a relational **SQLite Database Engine (`DatabaseStorage`)** with WAL journal mode. Provides 0-ms idempotency checks (`exists`), indexed queries by portal, tier, and ROI, and automatic sync backup to JSON file paths.
+
+### Added
+- Created `DatabaseStorage` in [`src/utils/database.py`](file:///C:/Users/antov/Developer/AuctionsScrapping/src/utils/database.py#L12) with SQLite schema, WAL journal mode, and indexed queries.
+- Integrated `DatabaseStorage` into [`Storage`](file:///C:/Users/antov/Developer/AuctionsScrapping/src/utils/storage.py#L12) for primary persistence and 0-ms existence checks.
+- Created unit test suite [`tests/test_database.py`](file:///C:/Users/antov/Developer/AuctionsScrapping/tests/test_database.py#L1) (38/38 tests passing 100%).
+
+## [3.3.0] - 2026-08-27
+### Release Summary
+Minor Feature Release `v3.3.0` implementing the **Hybrid Multi-Tier Valuation & Local Price Cache Strategy (`PriceCache`)**. Eliminates up to 90% of Gemini LLM API calls by combining deterministic category discount curves (Tier 1), local file-based price database lookups (Tier 2), and selective candidate-only LLM evaluations (Tier 3).
+
+### Added
+- Created `PriceCache` in [`src/processing/price_cache.py`](file:///C:/Users/antov/Developer/AuctionsScrapping/src/processing/price_cache.py#L9) with TTL expiration and 0-token cache lookups.
+- Added `estimate_heuristic_market_value` and `is_promising_candidate` pre-screening filters to [`Appraiser`](file:///C:/Users/antov/Developer/AuctionsScrapping/src/processing/appraiser.py#L21).
+- Integrated `PriceCache` lookup into [`MarketPricer`](file:///C:/Users/antov/Developer/AuctionsScrapping/src/processing/market_pricer.py#L58).
+- Created unit test suite [`tests/test_price_cache.py`](file:///C:/Users/antov/Developer/AuctionsScrapping/tests/test_price_cache.py#L1) (37/37 tests passing 100%).
+
+## [3.2.2] - 2026-08-27
+### Release Summary
+Patch Release `v3.2.2` enhancing Telegram Card UX layout. Implements a clean 1-sentence executive overview snippet in the Telegram message card (`max_length=140`) while reserving full, un-truncated descriptions and specifications for the Instant View desplegable page.
+
+### Fixed
+- Fixed redundant title duplication in [`EscrapaliaParser.parse_batch_detail`](file:///C:/Users/antov/Developer/AuctionsScrapping/src/ingestion/escrapalia_parser.py#L59).
+- Set clean 140-character executive snippet for Telegram message card in [`AlertEngine`](file:///C:/Users/antov/Developer/AuctionsScrapping/src/utils/alert_engine.py#L149).
+
+## [3.2.1] - 2026-08-27
+### Release Summary
+Patch Release `v3.2.1` implementing automated HTML tag stripping and smart word-boundary truncation [`clean_html_text`](file:///C:/Users/antov/Developer/AuctionsScrapping/src/utils/text_cleaner.py#L4). Ensures item descriptions in Telegram notifications are 100% free of raw HTML tags (`<p>`, `<br>`) and never cut off mid-word.
+
+### Fixed
+- Created [`src/utils/text_cleaner.py`](file:///C:/Users/antov/Developer/AuctionsScrapping/src/utils/text_cleaner.py#L4) with regex tag stripping and space-boundary truncation.
+- Integrated `clean_html_text` into [`EscrapaliaParser`](file:///C:/Users/antov/Developer/AuctionsScrapping/src/ingestion/escrapalia_parser.py#L53) and [`AlertEngine`](file:///C:/Users/antov/Developer/AuctionsScrapping/src/utils/alert_engine.py#L148).
+
+## [3.2.0] - 2026-08-27
+### Release Summary
+Minor Feature Release `v3.2.0` integrating all multi-portal connectors (`EActivosClient`, `GobidClient`, `EscrapaliaClient`, `BoeClient`) directly into the automated daily pipeline [`main.py`](file:///C:/Users/antov/Developer/AuctionsScrapping/main.py#L22). Adds strict HTML entity sanitization (`html.escape`) in `AlertEngine` to guarantee zero Telegram `400 Bad Request` parsing failures.
+
+### Added & Fixed
+- Integrated `EActivosClient` and `GobidClient` into [`main.py`](file:///C:/Users/antov/Developer/AuctionsScrapping/main.py#L106) collection & appraisal loop.
+- Added `html.escape` sanitization to all item description text blocks in [`AlertEngine`](file:///C:/Users/antov/Developer/AuctionsScrapping/src/utils/alert_engine.py#L130).
+- Verified full pipeline idempotency, storage saving, and real-time Telegram alert delivery.
+
+## [3.1.1] - 2026-08-27
+### Release Summary
+Patch Release `v3.1.1` dynamicizing Telegram notifications for Multi-Portal Ingestion. Automatically labels the exact origin portal (`portal_name`, e.g. `e-Activos (Concursal)`, `Escrapalia`, `BOE (Judicial)`) in the alert header, inline buttons, and Telegraph Instant View pages.
+
+### Fixed
+- Replaced hardcoded "BOE" references in [`AlertEngine`](file:///C:/Users/antov/Developer/AuctionsScrapping/src/utils/alert_engine.py#L30) with dynamic `portal_name` origin indicators and button labels.
+- Updated [`TelegraphPublisher`](file:///C:/Users/antov/Developer/AuctionsScrapping/src/utils/telegraph_publisher.py#L90) page titles and author metadata to reflect the active origin portal.
+- Added `portal_id` and `portal_name` fields to [`Auction`](file:///C:/Users/antov/Developer/AuctionsScrapping/src/core/models.py#L60) schema.
+
+## [3.1.0] - 2026-08-27
+### Release Summary
+Minor Feature Release `v3.1.0` implementing **Multi-Portal Architecture Core & Concursales Connectors (`EActivosClient` and `GobidClient`)**. Introduces the `BaseAuctionClient` abstract interface and standardized `RawAuction` data contract, with automatic filtering of real estate assets to isolate tangible movable goods (machinery, IT, tools, commercial stock).
+
+### Added
+- Created `RawAuction` schema in [`src/core/models.py`](file:///C:/Users/antov/Developer/AuctionsScrapping/src/core/models.py#L85).
+- Created `BaseAuctionClient` abstract interface in [`src/ingestion/base_client.py`](file:///C:/Users/antov/Developer/AuctionsScrapping/src/ingestion/base_client.py#L8).
+- Implemented `EActivosClient` in [`src/ingestion/eactivos_client.py`](file:///C:/Users/antov/Developer/AuctionsScrapping/src/ingestion/eactivos_client.py#L11) for parsing e-Activos bankruptcy auctions.
+- Implemented `GobidClient` in [`src/ingestion/gobid_client.py`](file:///C:/Users/antov/Developer/AuctionsScrapping/src/ingestion/gobid_client.py#L11) for parsing Gobid industrial auctions.
+- Exported connector modules in [`src/ingestion/__init__.py`](file:///C:/Users/antov/Developer/AuctionsScrapping/src/ingestion/__init__.py#L1).
+- Added unit test suite [`tests/test_multi_portal.py`](file:///C:/Users/antov/Developer/AuctionsScrapping/tests/test_multi_portal.py#L1) (47/47 tests passing 100%).
+
+
+## [3.0.1] - 2026-08-06
+### Release Summary
+Patch Release `v3.0.1` fixing Windows Task Scheduler job `BOE_Auction_Tracker_Daily`. Configured `StartWhenAvailable = True` and disabled battery restrictions so missed 07:30 AM execution windows (e.g. PC sleep/power off) automatically trigger catch-up runs immediately upon system boot or wakeup.
+
+### Fixed
+- Fixed missed task executions in Task Scheduler task `BOE_Auction_Tracker_Daily` by setting `StartWhenAvailable = True`, `DisallowStartIfOnBatteries = False`, and `StopIfGoingOnBatteries = False`.
+
+## [3.0.0] - 2026-08-05
+### Release Summary
+Major Release `v3.0.0` expanding the platform to **Multi-Portal Auction Tracking (BOE + Escrapalia)**. Integrates automated REST API ingestion for active tangible movable lots from Escrapalia (`escrapalia.com`), filtering out real estate and non-tangible assets while processing all lots through the native Gemini extractor, secondary market pricer, appraiser, and Telegram alert engines.
+
+### Added
+- Created `EscrapaliaClient` in [`src/ingestion/escrapalia_client.py`](file:///C:/Users/antov/Developer/AuctionsScrapping/src/ingestion/escrapalia_client.py#L9) with OAuth2 IdentityServer client credentials authentication.
+- Created `EscrapaliaParser` in [`src/ingestion/escrapalia_parser.py`](file:///C:/Users/antov/Developer/AuctionsScrapping/src/ingestion/escrapalia_parser.py#L8) with tangible movable lot filtering and normalization logic.
+- Integrated Escrapalia batch ingestion into [`main.py`](file:///C:/Users/antov/Developer/AuctionsScrapping/main.py#L70).
+- Added unit test suite [`tests/test_escrapalia.py`](file:///C:/Users/antov/Developer/AuctionsScrapping/tests/test_escrapalia.py#L1) (32/32 unit tests passing 100%).
+
+## [2.1.0] - 2026-08-05
+### Release Summary
+Minor Feature Release `v2.1.0` introducing **Automated Native mTLS Client Certificate Authentication (`BOE_CERT_PATH` and `BOE_CERT_PASSWORD`)** in `BoeClient`. Enables persistent, automated TLS client certificate authentication using PKCS12 (`.pfx`/`.p12`) files without manual session cookie management or expiration issues.
+
+### Added
+- Added PKCS12 `.pfx`/`.p12` certificate loader `_create_ssl_context` in [`BoeClient`](file:///C:/Users/antov/Developer/AuctionsScrapping/src/ingestion/client.py#L42).
+- Supported `BOE_CERT_PATH` and `BOE_CERT_PASSWORD` environment variables in `BoeClient.__init__`.
+
+## [1.8.0] - 2026-07-31
+### Release Summary
+Minor Feature Release `v1.8.0` introducing **Authenticated Cl@ve Session Cookie Support (`BOE_SESSION_COOKIE`)** in `BoeClient`. Allows the scraper to bypass public document restrictions by reusing valid authenticated browser session cookies to download protected PDF edicts directly.
+
+### Added
+- Added `BOE_SESSION_COOKIE` environment variable detection in [`BoeClient.__init__`](file:///C:/Users/antov/Developer/AuctionsScrapping/src/ingestion/client.py#L14).
+
+## [1.7.1] - 2026-07-31
+### Release Summary
+Documentation Patch Release `v1.7.1` analyzing and documenting the **Cl@ve Authentication Boundary for Judicial Edict Documents**. Identifies that certain judicial procedure auctions (`SUB-JV-...`) restrict attached PDF edicts to authenticated Cl@ve sessions on the BOE portal, leaving generic placeholders (`"LOTE 1 DESCRITO EN EL EDICTO"`) on the public web tier.
+
+### Added
+- Documented Cl@ve authentication boundaries in [`Documentation/architecture_pillars.md`](file:///C:/Users/antov/Developer/AuctionsScrapping/Documentation/architecture_pillars.md#L7).
+
+## [1.7.0] - 2026-07-31
+### Release Summary
+Minor Feature Release `v1.7.0` expanding **Target Subcategories (`Config.TARGET_SUBCATEGORIES`)** to include subcategories `17` (*Joyas, obras de arte y antigüedades*) and `99` (*Otros bienes y derechos*). Ensures full coverage for liquidation stocks, textiles/clothing, and high-value movable assets.
+
+### Changed
+- Updated [`Config.TARGET_SUBCATEGORIES`](file:///C:/Users/antov/Developer/AuctionsScrapping/src/core/config.py#L19) in `src/core/config.py` to `["7", "6", "5", "2", "8", "17", "99"]`.
+
+### Fixed
+- Fixed missing `OpportunityTier` import in `main.py`.
+
+## [1.6.0] - 2026-07-30
+### Release Summary
+Minor Feature Release `v1.6.0` introducing **Auction End Time Countdown (`format_time_remaining`)**. Automatically calculates human-readable countdowns of days/hours before auction bidding closes and displays them prominently at the top of Telegram alert cards and Instant View pages.
+
+### Added
+- Added `AlertEngine.format_time_remaining()` in `src/utils/alert_engine.py`.
+- Integrated countdown string into Telegram message cards and `TelegraphPublisher` Instant View pages.
+- Added unit test suite `tests/test_time_remaining.py` (29/29 unit tests passing 100%).
+
+## [1.5.1] - 2026-07-30
+### Release Summary
+Patch Release `v1.5.1` enforcing explicit **Vehicle Exclusion Filter** in `AlertFilter`. Excludes all vehicle lots (cars, motorcycles, trucks) from Telegram notifications per user preference while maintaining 100% clean, minimal formatting without visual noise.
+
+### Added
+- Added explicit vehicle category exclusion in `AlertFilter` (`src/utils/alert_filter.py`).
+- Added unit test suite `test_alert_filter_excludes_vehicles` (26/26 unit tests passing 100%).
+
+## [1.5.0] - 2026-07-30
+### Release Summary
+Minor Feature Release `v1.5.0` introducing **Daily Execution Digest Notifications (`send_daily_summary`)**. Delivers a friendly morning execution summary to Telegram every day at 07:30 AM (total auctions scanned, gold/silver opportunity counts, processing time), confirming system execution even on days when no gold deals are found.
+
+### Added
+- Added `AlertEngine.send_daily_summary()` in `src/utils/alert_engine.py`.
+- Integrated daily execution metrics tracking and summary dispatch at pipeline completion in `main.py`.
+- Added unit test suite `tests/test_daily_summary.py` (25/25 unit tests passing 100%).
+
+## [1.4.0] - 2026-07-30
+### Release Summary
+Minor Feature Release `v1.4.0` introducing **Zero-Latency Telegram Instant View Publishing (`TelegraphPublisher`)**. Generates a native Telegram Instant View page for every alerted auction lot containing the full market breakdown, price ranges, and court edict perito PDF audits, eliminating the need for any local listener process running on the user's PC.
+
+### Added
+- Implemented `TelegraphPublisher` in `src/utils/telegraph_publisher.py`.
+- Integrated Instant View URL button (`⚡ Instant View Desplegable`) in `AlertEngine`.
+- Added unit test suite `tests/test_telegraph_publisher.py` (24/24 unit tests passing 100%).
+
+## [1.3.0] - 2026-07-30
+### Release Summary
+Minor Feature Release `v1.3.0` introducing **Interactive Telegram Bot Buttons & Listener (`TelegramBotListener`)**. Adds inline keyboard callback buttons (`📊 Desglose Mercado`, `📄 Auditoría PDF`, `🌐 Ficha BOE`) to every Telegram alert card, allowing users to interactively expand detailed secondary market prices or PDF court edict audits directly inside Telegram.
+
+### Added
+- Implemented `TelegramBotListener` in `src/utils/bot_listener.py`.
+- Added `Storage.load_auction(auction_id)` helper method in `src/utils/storage.py`.
+- Updated `AlertEngine` in `src/utils/alert_engine.py` with inline callback buttons.
+- Added unit test suite `tests/test_bot_listener.py` (23/23 unit tests passing 100%).
+
+## [1.2.0] - 2026-07-30
+### Release Summary
+Minor Feature Release `v1.2.0` introducing the **Personalized Alert Filter System (`AlertFilter`)**. Allows users to customize Telegram notification rules based on maximum expected bid budget (`ALERT_MAX_BID`), allowed lot categories (`ALERT_ALLOWED_CATEGORIES`), and logistics storage constraints (`ALERT_ONLY_MANAGEABLE`).
+
+### Added
+- Implemented `AlertFilter` in `src/utils/alert_filter.py`.
+- Configured user preference parameters in `src/core/config.py` and `.env.example`.
+- Integrated `AlertFilter.should_alert()` into `AlertEngine`.
+- Added unit test suite `tests/test_alert_filter.py` (21/21 unit tests passing 100%).
+
+## [1.1.0] - 2026-07-30
+### Release Summary
+Minor Feature Release `v1.1.0` introducing the **`MarketPricer` Engine**. Integrated automated secondary market price estimation engine (`src/processing/market_pricer.py`) to evaluate real median re-sale market prices (`estimated_market_value`, `market_price_min`, `market_price_max`) for all auction lots.
+
+### Added
+- Created `MarketPricer` engine in `src/processing/market_pricer.py` with 3-attempt retry loop for secondary market re-commerce valuations (Wallapop, eBay, Milanuncios, AutoScout24 benchmarks).
+- Integrated `MarketPricer.enrich_auction_items()` into `main.py` pipeline.
+- Added unit test suite in `tests/test_market_pricer.py` (16/16 test suite passing 100%).
+
+## [1.0.1] - 2026-07-30
+### Added
+- Created `HandlingCategory` Enum (`MANAGEABLE` vs `BULK_WAREHOUSE`) in `src/core/models.py` to classify logistics storage requirements.
+- Updated `GeminiExtractor` prompt instructions to evaluate if lot assets fit in a standard home/car trunk or require a warehouse/van.
+- Updated `AlertEngine` in `src/utils/alert_engine.py` to display visual handling badges (`🚗 [Manejable en Coche/Casa]` vs `🚚 [REQUIERE ALMACÉN/FURGONETA]`) on Telegram alerts.
+
+## [1.0.0] - 2026-07-30
+### Release Summary
+Official Production Release `v1.0.0` of the BOE Auction Tracker pipeline. Fully automated pipeline for ingesting, filtering, PDF parsing, Gemini Structured NLP extraction, deterministic financial appraisal, idempotent storage, and real-time Telegram Bot alerting.
+
+### Added
+- Real-time BOE Movable Asset Ingestion Engine (`src/ingestion/client.py`, `src/ingestion/parser.py`).
+- PDF Attachment Extraction Engine (`src/ingestion/pdf_parser.py`) powered by `pypdf`.
+- Gemini Structured Output Lot & PDF Quantitative Extractor (`src/processing/gemini_extractor.py`) using `google-genai` SDK and `gemini-flash-latest`.
+- Deterministic Financial Appraiser (`src/processing/appraiser.py`) calculating $EBP$, $ETC$, $ELC$, $ENP$, $ROI$, and Opportunity Tiers (`GOLD`, `SILVER`, `TRASH`).
+- Automated Telegram Bot Alert Engine (`src/utils/alert_engine.py`) notifying `GOLD` and `SILVER` deals with HTML formatting.
+- Strict Pydantic v2 schemas (`src/core/models.py`) and Idempotent Storage system (`src/utils/storage.py`).
+- Complete Pytest suite (14/14 tests passing).
+
+## [1.0.0-alpha.18] - 2026-07-30
+### Added
+- Created `AlertEngine` in `src/utils/alert_engine.py` for automated Telegram Bot API notifications on `GOLD` and `SILVER` opportunity alerts.
+- Added `TELEGRAM_BOT_TOKEN` and `TELEGRAM_CHAT_ID` environment configuration in `src/core/config.py` and `.env.example`.
+- Added unit test suite in `tests/test_alert_engine.py` (14/14 test suite passing).
+
+### Changed
+- Integrated real-time Telegram alerting into the `main.py` pipeline.
+
+## [1.0.0-alpha.17] - 2026-07-30
+### Added
+- Created `PdfParser` in `src/ingestion/pdf_parser.py` using `pypdf` for extracting plain text from judicial edicts and perito valuation PDF attachments.
+- Enriched `ItemDetails` schema in `src/core/models.py` with `category`, `specifications`, `year_or_age`, `market_price_min`, and `market_price_max`.
+- Extended `BoeParser` in `src/ingestion/parser.py` and `BoeClient` in `src/ingestion/client.py` to discover and fetch PDF document links (`ver=4` tab).
+- Added unit tests in `tests/test_pdf_parser.py` (12/12 test suite passing).
+
+### Changed
+- Updated `GeminiExtractor` prompt guidelines and `main.py` pipeline to concatenate extracted PDF attachment text for enriched lot appraisal.
+
+## [1.0.0-alpha.16] - 2026-07-30
+### Added
+- Implemented `GeminiExtractor` in `src/processing/gemini_extractor.py` using official `google-genai` SDK with native Structured Outputs (`response_schema=ItemDetailsList`).
+- Added unit test suite in `tests/test_extractor.py` with mock and empty text validations.
+- Updated `src/core/config.py` to support `GEMINI_API_KEY` configuration.
+
+### Removed
+- Removed legacy `QwenExtractor` (`src/processing/qwen_extractor.py`) and HuggingFace API reliance.
+
+### Changed
+- Refactored `main.py` pipeline to utilize `GeminiExtractor` for semantic lot extraction.
+
+## [1.0.0-alpha.15] - 2026-07-23
+### Added
+- Registered persistent Antigravity CLI workspace agent profile at `.agents/agents/boe_auction_expert/agent.md` for native `/agents` command selection.
+
+## [1.0.0-alpha.14] - 2026-07-23
+### Documentation
+- Created persistent agent definition file `Documentation/AGENT.md` containing full prompt instructions and session initialization protocol.
+
+## [1.0.0-alpha.13] - 2026-07-23
+### Added
+- Defined specialized subagent `boe_auction_expert` with mandatory first-step documentation inspection protocol.
+- Enforced mandatory documentation inspection protocol rule (Step 0) in `GEMINI.md`.
+
+## [1.0.0-alpha.12] - 2026-07-23
+### Documentation
+- Generated comprehensive project overview and strategic roadmap document `Documentation/project_overview_and_direction.md`.
+- Updated `Documentation/pending_tasks.md` with multi-provider LLM fallback and PDF parsing roadmap.
+
+## [1.0.0-alpha.11] - 2026-07-23
+### Documentation
+- Documented PDF attachment ingestion strategy and GenAI judicial appraisal text extraction capabilities.
+
+## [1.0.0-alpha.10] - 2026-07-23
+### Documentation
+- Defined multi-layer valuation architecture: NLP structuring (LLM) -> Market Price Engine (Historical/Scrapers) -> Deterministic Financial Appraisal (`Appraiser`).
+
+## [1.0.0-alpha.9] - 2026-07-23
+### Documentation
+- Updated project core purpose specification: Automated BOE auction arbitrage pipeline with GenAI structured extraction, financial appraisal, and real-time alerts.
+
+## [1.0.0-alpha.8] - 2026-07-23
+### Documentation
+- Documented total BOE active movable auction metrics: 479 total active listings (356 intangible/corporate shares, 123 physical assets).
+
+## [1.0.0-alpha.7] - 2026-07-23
+### Changed
+- Purged legacy storage directory (`storage/auctions/`) containing non-physical asset records (corporate share capital code `99`).
+- Re-executed pipeline targeting only physical goods subcategories (codes `7`, `6`, `5`, `2`, `8`), ingesting verified tangible auctions.
+
+## [1.0.0-alpha.6] - 2026-07-23
+### Fixed
+- Fixed Pydantic `ItemDetails` schema validation error on optional LLM extraction attributes.
+- Added default values for `condition` ("Unknown") and fallback dictionary sanitization in `QwenExtractor`.
+
+## [1.0.0-alpha.5] - 2026-07-23
+### Added
+- Date validation (`end_date > datetime.now()`) to discard historical/concluded auctions from 2015-2025.
+- Multi-state query support (`["PU", "EJ", "PC"]`) for real-time active auctions.
+- Multi-page pagination support (`BoeParser.extract_next_page_url`) with page limit expanded to 20 (`Config.MAX_SEARCH_PAGES`).
+- Subcategory filtering (`Config.TARGET_SUBCATEGORIES`) targeting physical assets: Mobiliario (`7`), Utensilios/Electrónica (`6`), Maquinaria (`5`), Instalaciones (`2`), and Mercaderías (`8`), filtering out corporate share capital (`99`).
+### Fixed
+- Fixed BOE search query redirect by migrating from GET params to HTTP POST payload (`accion=Buscar`).
+- Corrected auction listing selector in `BoeParser.parse_auction_list` to `.resultado-busqueda`.
+- Added `BoeParser.extract_bienes_url` to capture the `ver=3` item description tab link dynamically.
+
+
+## [1.0.0-alpha.4] - 2026-07-11
+### Changed
+- Implemented session management in `BoeClient` to handle cookie persistence and bypass BOE access restrictions.
+- Added `initialize_session` to establish a valid session before fetching data.
+
+## [1.0.0-alpha.3] - 2026-07-11
+### Changed
+- Switched from local `transformers` model inference (Qwen) to `huggingface_hub` Inference API to eliminate massive local downloads and GPU constraints.
+- Removed `transformers`, `accelerate`, `bitsandbytes`, and `torch` dependencies.
+- Updated `QwenExtractor` to use `InferenceClient`.
+
+## [1.0.0-alpha.2] - 2026-07-11
+### Changed
+- Refactored extraction engine to be model-agnostic using `BaseExtractor` interface.
+- Removed `google-genai` dependency.
+- Integrated `Qwen/Qwen2.5-7B-Instruct` for local structured data extraction on consumer hardware (requires GPU).
+- Optimized local model for VRAM using 4-bit quantization (`bitsandbytes`).
+
+## [1.0.0-alpha.1] - 2026-07-11
+### Added
+- Core implementation of the BOE Auction Tracker (Phase 1).
+- **Ingestion**: `BoeClient` and `BoeParser` for automated crawling.
+- **Processing**: `GeminiEngine` (removed) for structured data extraction and `Appraiser` for financial analysis.
+- **Storage**: JSON file-based local storage with date-based partitioning.
+- **Models**: Strict Pydantic v2 models for data integrity.
+- **Documentation**: Project phases, valuation strategy, and architecture pillars.
+- **Naming**: Strict adherence to `snake_case` (PEP 8).

@@ -1,0 +1,19 @@
+{
+    "auction_id": "ESCRAPALIA-9b3ebff6-9253-4a6c-89de-3f8dd30b1e02",
+    "url": "https://www.escrapalia.com/es/lote/maxime-blachere-vandal-is-color-condomus-202608192048525546",
+    "status": "Active",
+    "start_date": "2026-08-20T08:45:00Z",
+    "end_date": "2026-08-26T10:30:00Z",
+    "valuation_amount": 0.0,
+    "claim_amount": 0.0,
+    "minimum_bid": 150.0,
+    "deposit_amount": 0.0,
+    "has_pdf_attachments": false,
+    "pdf_attachments_count": 0,
+    "pdf_extracted_text_length": 0,
+    "pdf_extracted_text_preview": null,
+    "pdf_analysis": null,
+    "items": [],
+    "valuation": null,
+    "processed_at": "2026-08-22T11:52:08.797889"
+}

@@ -1,0 +1,84 @@
+{
+    "auction_id": "SUB-JA-2026-263683",
+    "url": "https://subastas.boe.es./detalleSubasta.php?idSub=SUB-JA-2026-263683&idBus=MWVkUTlrUGQwTjRtaTNPNXVKWEJyV1NzQVFKMS9SaEpoZFJReWg0ZlBpTjNNZTJRdXRic0xHQVZIR3hpaWV5QkVJSGlMSEJzRzBuUkRDbXd3dzU2MnZocWkwRHF6cStEUjZvRkZCRGhaSkNmOVJBZEE2UkhVL1RaWTJrenl2Z296R0VDQXlmODcwK0RiS3J1dzYzS0xKQTlnSjBzdzJwUWRqU3lCM1Z2bHVtUHlaOGdqeVdaMm9qR0piblJQaVJ0dU5PZzJlZ3gwZDBxK3NBblJ2V2pmSUxUR2JDdUpxaXJJUmQ5MVlvUzg2cGsyZTd5K2ltZnYxZWZnM2JZN0JuNmRaMXFSRzFhS1dmc0tUMjdQV0ZpdDF2RGVPSHdxTDR6cVQ2bCtYL0xrVy9LZWZjNUFpeTNEc1dqQTZ1UVMvVk5YRmJjMEpCK2dLemlXOFdpb2NNazlBPT0,--50",
+    "status": "Active",
+    "start_date": "2026-07-16T18:00:00",
+    "end_date": "2026-08-05T18:00:00",
+    "valuation_amount": 82472.0,
+    "claim_amount": 93000.0,
+    "minimum_bid": 0.0,
+    "deposit_amount": 4123.6,
+    "has_pdf_attachments": true,
+    "pdf_attachments_count": 2,
+    "pdf_extracted_text_length": 22727,
+    "pdf_extracted_text_preview": "TRIBUNAL DE INSTANCIA \nSECCION CIVIL Y DE INSTRUCCION \nPLAZA Nº 2 DE ASTORGA \n \n- \nPZ MARQUESES DE ASTORGA 5-8 \nTeléfono: 987617553, Fax: 987616289 \nCorreo electrónico: sct.astorga@justicia.es \n \nEquipo/usuario: T1 \nModelo: A304A0  DECRETO VALORACION DEFINITIVA ART 639.4 LEC  \n \nN.I.G.: 24008 41 1 2014 0001023 \nETJ EJECUCION DE TITULOS JUDICIALES 0000034 /2015 \nProcedimiento origen: JVD JUICIO VERBAL DE DESAHUCIO 0000474 /2014 \nSobre OTRAS MATERIAS  \n EJECUTANTE  D/ña. ANA ELENA ARTEAGA GARCIA \n",
+    "pdf_analysis": {
+        "document_type": "Judicial Edict and Valuation Decree",
+        "appraiser_valuation_amount": 82472.0,
+        "asset_condition_score": "FAIR",
+        "operational_status": "Operational",
+        "identified_defects_and_liabilities": [
+            "Embargo/judicial seizure of 301 company shares of NAILSIS S.L.",
+            "Outstanding judicial claim of 93,000 EUR principal plus 27,000 EUR allocated for interest and legal costs"
+        ],
+        "key_risk_factors": [
+            "Ownership transfer subject to corporate law and company share restrictions",
+            "Non-completion of payment by the winning bidder leading to forfeiture of deposit"
+        ],
+        "quantitative_metrics": [
+            {
+                "name": "shares_count",
+                "value": 301.0,
+                "unit": "units"
+            },
+            {
+                "name": "claim_principal",
+                "value": 93000.0,
+                "unit": "EUR"
+            },
+            {
+                "name": "costs_and_interest_budget",
+                "value": 27000.0,
+                "unit": "EUR"
+            },
+            {
+                "name": "valuation_amount",
+                "value": 82472.0,
+                "unit": "EUR"
+            },
+            {
+                "name": "deposit_required_percentage",
+                "value": 5.0,
+                "unit": "%"
+            }
+        ],
+        "executive_summary": "Judicial decree and auction edict from the Astorga court establishing the final appraisal of 301 social shares of NAILSIS S.L. at 82,472 euros. The electronic auction is conducted to enforce a court ruling with an underlying principal claim of 93,000 euros plus 27,000 euros budgeted for interests and costs. Participating bidders are required to deposit 5% of the total asset valuation."
+    },
+    "items": [
+        {
+            "category": null,
+            "brand": null,
+            "model": null,
+            "specifications": "CIF: B-24415887, Domicilio: Ctra. León-Astorga km. 18, Villadangos del Páramo",
+            "year_or_age": null,
+            "description": "301 participaciones sociales de la sociedad NAILSIS S.L.",
+            "quantity": 301,
+            "condition": "Unknown",
+            "estimated_market_value": 0.0,
+            "market_price_min": 0.0,
+            "market_price_max": 301.0,
+            "liquidity": "LOW",
+            "handling_type": "MANAGEABLE"
+        }
+    ],
+    "valuation": {
+        "expected_bid_price": 41236.0,
+        "transaction_costs": 4123.6,
+        "logistics_costs": 350.0,
+        "risk_contingency_costs": 0.0,
+        "expected_net_profit": -45709.6,
+        "roi": -100.0,
+        "tier": "TRASH"
+    },
+    "processed_at": "2026-07-31T15:54:36.451360"
+}

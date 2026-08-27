@@ -1,0 +1,58 @@
+{
+    "auction_id": "ESCRAPALIA-9b3697b9-697f-47bb-a3fd-5b24abb1cf94",
+    "url": "https://www.escrapalia.com/es/lote/1-pack-de-2-reposacabezas-1-cubierta-tipo-carpa-para-spa-lay-z-spa-xtras-best-202607221409539400",
+    "status": "Active",
+    "start_date": "2026-07-23T12:38:00Z",
+    "end_date": "2026-08-06T10:14:00Z",
+    "valuation_amount": 0.0,
+    "claim_amount": 0.0,
+    "minimum_bid": 1.0,
+    "deposit_amount": 0.0,
+    "has_pdf_attachments": false,
+    "pdf_attachments_count": 0,
+    "pdf_extracted_text_length": 0,
+    "pdf_extracted_text_preview": null,
+    "pdf_analysis": null,
+    "items": [
+        {
+            "category": "Pool & Spa Accessories",
+            "brand": "Bestway",
+            "model": "Lay-Z-Spa Xtras",
+            "specifications": "Pack de 2 reposacabezas curvos, color gris claro",
+            "year_or_age": null,
+            "description": "Pack de 2 reposacabezas para spa Bestway Lay-Z-Spa Xtras",
+            "quantity": 1,
+            "condition": "Unknown",
+            "estimated_market_value": 10.0,
+            "market_price_min": 5.0,
+            "market_price_max": 15.0,
+            "liquidity": "MEDIUM",
+            "handling_type": "MANAGEABLE"
+        },
+        {
+            "category": "Pool & Spa Accessories",
+            "brand": "Bestway",
+            "model": "Lay-Z-Spa Xtras",
+            "specifications": "Estructura tipo carpa/cubierta con acceso frontal para spa portátil",
+            "year_or_age": null,
+            "description": "Cubierta o estructura tipo carpa para spa portátil Bestway Lay-Z-Spa Xtras",
+            "quantity": 1,
+            "condition": "Unknown",
+            "estimated_market_value": 50.0,
+            "market_price_min": 30.0,
+            "market_price_max": 80.0,
+            "liquidity": "MEDIUM",
+            "handling_type": "MANAGEABLE"
+        }
+    ],
+    "valuation": {
+        "expected_bid_price": 1.0,
+        "transaction_costs": 0.1,
+        "logistics_costs": 200.0,
+        "risk_contingency_costs": 0.0,
+        "expected_net_profit": -141.1,
+        "roi": -70.16409746394828,
+        "tier": "TRASH"
+    },
+    "processed_at": "2026-08-05T21:50:24.659023"
+}

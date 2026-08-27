@@ -1,0 +1,31 @@
+# Architecture Pillars: BOE Auction Tracker
+
+## 1. Ingestion Pillar
+- **Strategy**: Asynchronous HTTP fetching using `httpx` for high performance.
+- **Resilience**: Pattern-based HTML parsing with `selectolax` (Lexbor engine).
+- **PDF Extraction**: Automated download and text extraction of attached judicial edicts & perito valuation reports (`.pdf`) using `PdfParser` (`pypdf`).
+- **Multi-Portal Ingestion Architecture**: Supports both public judicial BOE auctions (`BoeClient`) and commercial B2B liquidation portals like Escrapalia (`EscrapaliaClient` via IdentityServer OAuth2 authentication at `https://api.escrapalia.com`).
+- **Tangible Movable Lot Filtering**: Automatic filtering (`EscrapaliaParser.is_tangible_movable_lot`) excluding real estate (`estate == True`), vehicles, credits, and company shares to focus exclusively on machinery, office furniture, electronics, and commercial inventory.
+- **Idempotency**: Local file-based check (`Storage.exists`) prevents re-processing and API waste.
+- **Fail-safe**: Explicit handling of `HTTPError` and fallback values for missing metadata.
+
+## 2. Extraction Pillar (Gemini Structured Outputs)
+- **Strategy**: Semantic parsing via `gemini-2.5-flash` using the official `google-genai` SDK.
+- **Optimization**: Modular design implementing `BaseExtractor` interface for clean decoupling.
+- **Guaranteed Structure**: Native `response_schema` enforcement using Pydantic v2 schemas (`ItemDetailsList`), eliminating JSON parsing regex and formatting errors.
+- **Reliability**: Sub-second response times and 1M token context window capable of ingesting full edicts and perito PDF attachments without truncation.
+
+## 3. Valuation Pillar
+- **Strategy**: Deterministic financial formulas based on Spanish judicial auction law (50% valuation target).
+- **Heuristics**: Logistics costs are weighted by liquidity categories (e.g., small electronics vs. heavy furniture).
+- **Classification**: Three-tier system (GOLD, SILVER, TRASH) allows for focused alerting.
+
+## 4. Storage Pillar
+- **Strategy**: Minimalist, human-readable JSON files structured by date.
+- **Scalability**: Sub-directory partitioning (`YYYY/MM/`) prevents directory performance degradation and facilitates batch processing for future Phase 3 model training.
+
+## 5. Alerting Pillar (Telegram Bot API)
+- **Strategy**: Real-time asynchronous alerting engine (`AlertEngine`) using `httpx`.
+- **Targeting**: Instant HTML notifications for `GOLD` and `SILVER` opportunity tiers.
+- **Content**: Includes direct BOE links, financial ROI metrics, lot item descriptions, and perito PDF defect summaries.
+- **Security**: Token and chat ID isolated in local `.env` environment configuration.

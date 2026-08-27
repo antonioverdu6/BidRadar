@@ -1,0 +1,43 @@
+{
+    "auction_id": "ESCRAPALIA-c50ed4bd-271d-45af-a0ca-f3655f618ce8",
+    "url": "https://www.escrapalia.com/es/lote/pares-de-calzado-de-mujer-y-calzado-tipo-ortopedico-l014",
+    "status": "Active",
+    "start_date": "2026-07-21T14:30:00Z",
+    "end_date": "2026-08-06T10:12:00Z",
+    "valuation_amount": 0.0,
+    "claim_amount": 0.0,
+    "minimum_bid": 56.0,
+    "deposit_amount": 0.0,
+    "has_pdf_attachments": false,
+    "pdf_attachments_count": 0,
+    "pdf_extracted_text_length": 0,
+    "pdf_extracted_text_preview": null,
+    "pdf_analysis": null,
+    "items": [
+        {
+            "category": "Commercial Stock",
+            "brand": null,
+            "model": null,
+            "specifications": "Calzado surtido de mujer, confort y tipo ortopédico/sanitario. Incluye zapatos de salón negros, mocasines y calzado blanco perforado.",
+            "year_or_age": null,
+            "description": "Lote de aproximadamente 250 pares de calzado surtido de mujer y calzado de confort o sanitario",
+            "quantity": 250,
+            "condition": "New",
+            "estimated_market_value": 7.0,
+            "market_price_min": 4.0,
+            "market_price_max": 12.0,
+            "liquidity": "MEDIUM",
+            "handling_type": "BULK_WAREHOUSE"
+        }
+    ],
+    "valuation": {
+        "expected_bid_price": 56.0,
+        "transaction_costs": 5.6000000000000005,
+        "logistics_costs": 100.0,
+        "risk_contingency_costs": 0.0,
+        "expected_net_profit": 1588.4,
+        "roi": 982.9207920792079,
+        "tier": "GOLD"
+    },
+    "processed_at": "2026-08-05T21:50:12.119656"
+}

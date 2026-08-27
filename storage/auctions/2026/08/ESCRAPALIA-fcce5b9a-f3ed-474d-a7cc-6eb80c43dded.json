@@ -1,0 +1,19 @@
+{
+    "auction_id": "ESCRAPALIA-fcce5b9a-f3ed-474d-a7cc-6eb80c43dded",
+    "url": "https://www.escrapalia.com/es/lote/1-pack-de-2-reposacabezas-1-cubierta-tipo-carpa-para-spa-lay-z-spa-xtras-best",
+    "status": "Active",
+    "start_date": "2026-07-23T12:38:00Z",
+    "end_date": "2026-08-06T10:16:00Z",
+    "valuation_amount": 0.0,
+    "claim_amount": 0.0,
+    "minimum_bid": 1.0,
+    "deposit_amount": 0.0,
+    "has_pdf_attachments": false,
+    "pdf_attachments_count": 0,
+    "pdf_extracted_text_length": 0,
+    "pdf_extracted_text_preview": null,
+    "pdf_analysis": null,
+    "items": [],
+    "valuation": null,
+    "processed_at": "2026-08-05T21:51:37.300647"
+}

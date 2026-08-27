@@ -1,0 +1,19 @@
+{
+    "auction_id": "ESCRAPALIA-74697ff0-fdfb-4aa3-9ca8-1a924d70cee3",
+    "url": "https://www.escrapalia.com/es/lote/linea-de-envasado-y-fin-de-linea-202607270800234012",
+    "status": "Active",
+    "start_date": "2026-07-27T11:30:00Z",
+    "end_date": "2026-08-27T10:17:00Z",
+    "valuation_amount": 0.0,
+    "claim_amount": 0.0,
+    "minimum_bid": 150.0,
+    "deposit_amount": 350.0,
+    "has_pdf_attachments": false,
+    "pdf_attachments_count": 0,
+    "pdf_extracted_text_length": 0,
+    "pdf_extracted_text_preview": null,
+    "pdf_analysis": null,
+    "items": [],
+    "valuation": null,
+    "processed_at": "2026-08-22T12:11:44.066557"
+}

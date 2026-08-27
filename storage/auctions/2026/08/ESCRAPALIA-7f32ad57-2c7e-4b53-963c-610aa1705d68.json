@@ -1,0 +1,43 @@
+{
+    "auction_id": "ESCRAPALIA-7f32ad57-2c7e-4b53-963c-610aa1705d68",
+    "url": "https://www.escrapalia.com/es/lote/lote-de-uniformes-sanitarios-blancos-casacas-y-pantalones-para-uso-profesional-202607210748345270",
+    "status": "Active",
+    "start_date": "2026-07-21T14:30:00Z",
+    "end_date": "2026-08-06T10:14:00Z",
+    "valuation_amount": 0.0,
+    "claim_amount": 0.0,
+    "minimum_bid": 43.0,
+    "deposit_amount": 0.0,
+    "has_pdf_attachments": false,
+    "pdf_attachments_count": 0,
+    "pdf_extracted_text_length": 0,
+    "pdf_extracted_text_preview": null,
+    "pdf_analysis": null,
+    "items": [
+        {
+            "category": "Commercial Stock",
+            "brand": null,
+            "model": null,
+            "specifications": "Color blanco, casacas de manga larga y pantalones, embolsados individualmente",
+            "year_or_age": null,
+            "description": "Lote de aproximadamente 50 unidades (2 cajas) de uniformes sanitarios blancos compuestos por casacas de manga larga y pantalones.",
+            "quantity": 50,
+            "condition": "New",
+            "estimated_market_value": 8.0,
+            "market_price_min": 5.0,
+            "market_price_max": 12.0,
+            "liquidity": "MEDIUM",
+            "handling_type": "MANAGEABLE"
+        }
+    ],
+    "valuation": {
+        "expected_bid_price": 43.0,
+        "transaction_costs": 4.3,
+        "logistics_costs": 100.0,
+        "risk_contingency_costs": 0.0,
+        "expected_net_profit": 252.7,
+        "roi": 171.55465037338763,
+        "tier": "SILVER"
+    },
+    "processed_at": "2026-08-05T21:51:05.523905"
+}

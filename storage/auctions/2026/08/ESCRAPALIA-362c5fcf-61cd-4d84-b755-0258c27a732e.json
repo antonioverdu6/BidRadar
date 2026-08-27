@@ -1,0 +1,58 @@
+{
+    "auction_id": "ESCRAPALIA-362c5fcf-61cd-4d84-b755-0258c27a732e",
+    "url": "https://www.escrapalia.com/es/lote/1-pack-de-2-reposacabezas-1-cubierta-tipo-carpa-para-spa-lay-z-spa-xtras-best-202607221410063884",
+    "status": "Active",
+    "start_date": "2026-07-23T12:38:00Z",
+    "end_date": "2026-08-06T10:12:00Z",
+    "valuation_amount": 0.0,
+    "claim_amount": 0.0,
+    "minimum_bid": 2.0,
+    "deposit_amount": 0.0,
+    "has_pdf_attachments": false,
+    "pdf_attachments_count": 0,
+    "pdf_extracted_text_length": 0,
+    "pdf_extracted_text_preview": null,
+    "pdf_analysis": null,
+    "items": [
+        {
+            "category": "Pool & Spa Accessories",
+            "brand": "Bestway",
+            "model": "Lay-Z-Spa Xtras - Reposacabezas",
+            "specifications": "Pack de 2 reposacabezas curvos para spa, color gris claro",
+            "year_or_age": null,
+            "description": "Pack de 2 reposacabezas curvos Bestway Lay-Z-Spa Xtras en caja de cartón sin abrir ni probar.",
+            "quantity": 1,
+            "condition": "Unknown",
+            "estimated_market_value": 10.0,
+            "market_price_min": 5.0,
+            "market_price_max": 15.0,
+            "liquidity": "MEDIUM",
+            "handling_type": "MANAGEABLE"
+        },
+        {
+            "category": "Pool & Spa Accessories",
+            "brand": "Bestway",
+            "model": "Lay-Z-Spa Xtras - Carpa / Cubierta",
+            "specifications": "Estructura tipo domo/carpa cerrada con acceso frontal para spa portátil",
+            "year_or_age": null,
+            "description": "Cubierta o estructura tipo carpa Bestway Lay-Z-Spa Xtras para spa portátil, en caja de cartón no revisada físicamente.",
+            "quantity": 1,
+            "condition": "Unknown",
+            "estimated_market_value": 60.0,
+            "market_price_min": 35.0,
+            "market_price_max": 95.0,
+            "liquidity": "MEDIUM",
+            "handling_type": "MANAGEABLE"
+        }
+    ],
+    "valuation": {
+        "expected_bid_price": 2.0,
+        "transaction_costs": 0.2,
+        "logistics_costs": 200.0,
+        "risk_contingency_costs": 0.0,
+        "expected_net_profit": -132.2,
+        "roi": -65.38081107814045,
+        "tier": "TRASH"
+    },
+    "processed_at": "2026-08-05T21:49:43.511268"
+}

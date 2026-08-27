@@ -1,0 +1,19 @@
+{
+    "auction_id": "ESCRAPALIA-00af104c-4571-47fa-8234-cd69a26f2eb3",
+    "url": "https://www.escrapalia.com/es/lote/conjunto-de-8-diamantes-naturales-1-08-ct-en-total-corte-cojin-certificados",
+    "status": "Active",
+    "start_date": "2026-08-12T15:00:00Z",
+    "end_date": "2026-08-26T10:30:00Z",
+    "valuation_amount": 0.0,
+    "claim_amount": 0.0,
+    "minimum_bid": 150.0,
+    "deposit_amount": 0.0,
+    "has_pdf_attachments": false,
+    "pdf_attachments_count": 0,
+    "pdf_extracted_text_length": 0,
+    "pdf_extracted_text_preview": null,
+    "pdf_analysis": null,
+    "items": [],
+    "valuation": null,
+    "processed_at": "2026-08-22T11:52:40.040385"
+}

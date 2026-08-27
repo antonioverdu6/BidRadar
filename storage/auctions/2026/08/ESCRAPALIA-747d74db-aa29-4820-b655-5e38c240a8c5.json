@@ -1,0 +1,43 @@
+{
+    "auction_id": "ESCRAPALIA-747d74db-aa29-4820-b655-5e38c240a8c5",
+    "url": "https://www.escrapalia.com/es/lote/lote-de-perchas-para-tienda-de-ropa-aproximadamente-8-cajas-surtidas-l013",
+    "status": "Active",
+    "start_date": "2026-07-21T14:30:00Z",
+    "end_date": "2026-08-06T10:16:00Z",
+    "valuation_amount": 0.0,
+    "claim_amount": 0.0,
+    "minimum_bid": 1.0,
+    "deposit_amount": 0.0,
+    "has_pdf_attachments": false,
+    "pdf_attachments_count": 0,
+    "pdf_extracted_text_length": 0,
+    "pdf_extracted_text_preview": null,
+    "pdf_analysis": null,
+    "items": [
+        {
+            "category": "Commercial Stock",
+            "brand": null,
+            "model": null,
+            "specifications": "Plástico negro con distintos formatos y modelos con pinzas metálicas para prendas inferiores. Distribuido en aproximadamente 8 cajas de cartón.",
+            "year_or_age": null,
+            "description": "Lote de aproximadamente 8 cajas de perchas surtidas para tienda de ropa",
+            "quantity": 8,
+            "condition": "Used",
+            "estimated_market_value": 60.0,
+            "market_price_min": 30.0,
+            "market_price_max": 90.0,
+            "liquidity": "LOW",
+            "handling_type": "BULK_WAREHOUSE"
+        }
+    ],
+    "valuation": {
+        "expected_bid_price": 1.0,
+        "transaction_costs": 0.1,
+        "logistics_costs": 350.0,
+        "risk_contingency_costs": 0.0,
+        "expected_net_profit": 128.89999999999998,
+        "roi": 36.713187126174866,
+        "tier": "TRASH"
+    },
+    "processed_at": "2026-08-05T21:51:19.528293"
+}

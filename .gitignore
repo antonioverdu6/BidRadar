@@ -1,0 +1,30 @@
+# Environment variables and API keys (CRITICAL - DO NOT COMMIT)
+.env
+*.env
+.env.*
+
+# Python virtual environment & bytecode
+.venv/
+venv/
+env/
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Local SQLite databases & cache storage
+storage/*.db
+storage/*.db-wal
+storage/*.db-shm
+storage/*.json
+!storage/.gitkeep
+
+# IDE & Editor files
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Logs & temp files
+*.log
+scratch/
+.pytest_cache/

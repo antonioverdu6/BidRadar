@@ -1,0 +1,19 @@
+{
+    "auction_id": "ESCRAPALIA-b53b7d0e-4470-4a2d-80b5-4be998fc0345",
+    "url": "https://www.escrapalia.com/es/lote/ipr-graph-kratos-god-of-war-el-fantasma-de-esparta-202608191844221659",
+    "status": "Active",
+    "start_date": "2026-08-20T08:45:00Z",
+    "end_date": "2026-08-26T11:26:00Z",
+    "valuation_amount": 0.0,
+    "claim_amount": 0.0,
+    "minimum_bid": 150.0,
+    "deposit_amount": 0.0,
+    "has_pdf_attachments": false,
+    "pdf_attachments_count": 0,
+    "pdf_extracted_text_length": 0,
+    "pdf_extracted_text_preview": null,
+    "pdf_analysis": null,
+    "items": [],
+    "valuation": null,
+    "processed_at": "2026-08-22T12:07:36.586081"
+}

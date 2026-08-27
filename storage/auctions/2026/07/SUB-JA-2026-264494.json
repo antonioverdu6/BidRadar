@@ -1,0 +1,40 @@
+{
+    "auction_id": "SUB-JA-2026-264494",
+    "url": "https://subastas.boe.es/detalleSubasta.php?idSub=SUB-JA-2026-264494",
+    "status": "Active",
+    "start_date": null,
+    "end_date": null,
+    "valuation_amount": 5042.4,
+    "claim_amount": 14785.71,
+    "minimum_bid": 0.0,
+    "deposit_amount": 1000.0,
+    "has_pdf_attachments": false,
+    "pdf_attachments_count": 0,
+    "pdf_extracted_text_length": 0,
+    "pdf_extracted_text_preview": null,
+    "items": [
+        {
+            "category": "Licenses & Rights",
+            "brand": null,
+            "model": null,
+            "specifications": "Expediente nº 2935/2019, Servicio de Licencias de Actividad (Negociado de Establecimientos Públicos), Zona Saturada N., Excmo. Ayuntamiento de Zaragoza",
+            "year_or_age": null,
+            "description": "Derechos de la licencia de explotación de actividad de BAR sita en C/ Diego Dormer nº 17 (entrada por C/ Jordán de Urriés 8), Zaragoza",
+            "quantity": 1,
+            "condition": "Unknown",
+            "estimated_market_value": 0.0,
+            "market_price_min": 0.0,
+            "market_price_max": 0.0,
+            "liquidity": "LOW"
+        }
+    ],
+    "valuation": {
+        "expected_bid_price": 2521.2,
+        "transaction_costs": 252.12,
+        "logistics_costs": 350.0,
+        "expected_net_profit": -3123.3199999999997,
+        "roi": -100.0,
+        "tier": "TRASH"
+    },
+    "processed_at": "2026-07-30T18:46:55.144990"
+}

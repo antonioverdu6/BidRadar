@@ -1,0 +1,43 @@
+{
+    "auction_id": "ESCRAPALIA-7741c5d5-1fb9-4ede-9f96-d3526a47dab3",
+    "url": "https://www.escrapalia.com/es/lote/1-portamangueras-mural-automatico-gardena-comfort-15-roll-up-automatic-ref-802-202607221509345190",
+    "status": "Active",
+    "start_date": "2026-07-23T12:38:00Z",
+    "end_date": "2026-08-06T09:42:00Z",
+    "valuation_amount": 0.0,
+    "claim_amount": 0.0,
+    "minimum_bid": 76.0,
+    "deposit_amount": 0.0,
+    "has_pdf_attachments": false,
+    "pdf_attachments_count": 0,
+    "pdf_extracted_text_length": 0,
+    "pdf_extracted_text_preview": null,
+    "pdf_analysis": null,
+    "items": [
+        {
+            "category": "Tools",
+            "brand": "GARDENA",
+            "model": "Comfort 15 Roll-Up Automatic (Ref. 8022-20)",
+            "specifications": "Manguera principal de 15m, manguera de conexión de 2m, soporte para instalación mural, enrollado automático",
+            "year_or_age": null,
+            "description": "Portamangueras mural automático GARDENA Comfort 15 Roll-Up Automatic con manguera de 15 metros y accesorios de conexión.",
+            "quantity": 1,
+            "condition": "Unchecked",
+            "estimated_market_value": 50.0,
+            "market_price_min": 35.0,
+            "market_price_max": 70.0,
+            "liquidity": "MEDIUM",
+            "handling_type": "MANAGEABLE"
+        }
+    ],
+    "valuation": {
+        "expected_bid_price": 76.0,
+        "transaction_costs": 7.6000000000000005,
+        "logistics_costs": 100.0,
+        "risk_contingency_costs": 0.0,
+        "expected_net_profit": -133.6,
+        "roi": -72.76688453159042,
+        "tier": "TRASH"
+    },
+    "processed_at": "2026-08-05T21:48:13.746882"
+}

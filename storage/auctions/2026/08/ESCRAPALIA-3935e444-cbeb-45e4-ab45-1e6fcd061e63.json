@@ -1,0 +1,19 @@
+{
+    "auction_id": "ESCRAPALIA-3935e444-cbeb-45e4-ab45-1e6fcd061e63",
+    "url": "https://www.escrapalia.com/es/lote/1-parrilla-portatil-grande-con-estructura-rectangular-y-asas-de-madera-l232",
+    "status": "Active",
+    "start_date": "2026-07-23T12:38:00Z",
+    "end_date": "2026-08-06T10:04:00Z",
+    "valuation_amount": 0.0,
+    "claim_amount": 0.0,
+    "minimum_bid": 18.0,
+    "deposit_amount": 0.0,
+    "has_pdf_attachments": false,
+    "pdf_attachments_count": 0,
+    "pdf_extracted_text_length": 0,
+    "pdf_extracted_text_preview": null,
+    "pdf_analysis": null,
+    "items": [],
+    "valuation": null,
+    "processed_at": "2026-08-05T21:48:34.729810"
+}

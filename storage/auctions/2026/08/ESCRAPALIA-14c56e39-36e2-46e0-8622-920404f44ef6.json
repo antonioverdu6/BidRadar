@@ -1,0 +1,19 @@
+{
+    "auction_id": "ESCRAPALIA-14c56e39-36e2-46e0-8622-920404f44ef6",
+    "url": "https://www.escrapalia.com/es/lote/arianna-di-troila-cuore-pulsante-202608191849266254",
+    "status": "Active",
+    "start_date": "2026-08-20T08:45:00Z",
+    "end_date": "2026-08-26T11:14:00Z",
+    "valuation_amount": 0.0,
+    "claim_amount": 0.0,
+    "minimum_bid": 150.0,
+    "deposit_amount": 0.0,
+    "has_pdf_attachments": false,
+    "pdf_attachments_count": 0,
+    "pdf_extracted_text_length": 0,
+    "pdf_extracted_text_preview": null,
+    "pdf_analysis": null,
+    "items": [],
+    "valuation": null,
+    "processed_at": "2026-08-22T12:04:30.575395"
+}

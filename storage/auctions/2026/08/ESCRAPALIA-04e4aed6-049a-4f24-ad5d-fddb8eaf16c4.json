@@ -1,0 +1,19 @@
+{
+    "auction_id": "ESCRAPALIA-04e4aed6-049a-4f24-ad5d-fddb8eaf16c4",
+    "url": "https://www.escrapalia.com/es/lote/gran-lote-de-corbatas-surtidas-para-uso-profesional-y-corporativo-l002-202607201329129629",
+    "status": "Active",
+    "start_date": "2026-07-21T14:30:00Z",
+    "end_date": "2026-08-06T10:24:00Z",
+    "valuation_amount": 0.0,
+    "claim_amount": 0.0,
+    "minimum_bid": 23.0,
+    "deposit_amount": 0.0,
+    "has_pdf_attachments": false,
+    "pdf_attachments_count": 0,
+    "pdf_extracted_text_length": 0,
+    "pdf_extracted_text_preview": null,
+    "pdf_analysis": null,
+    "items": [],
+    "valuation": null,
+    "processed_at": "2026-08-05T21:51:42.306228"
+}
