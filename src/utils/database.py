@@ -174,10 +174,11 @@ class DatabaseStorage:
         """Searches active auctions by keyword in json payload ordered by ROI descending."""
         results: List[Auction] = []
         try:
+            safe_keyword = keyword.lower().replace("%", "\\%").replace("_", "\\_")
             with self._get_connection() as conn:
                 cursor = conn.execute(
-                    "SELECT payload_json FROM auctions WHERE LOWER(payload_json) LIKE ? AND tier != 'TRASH' ORDER BY roi DESC LIMIT ?;",
-                    (f"%{keyword.lower()}%", limit)
+                    "SELECT payload_json FROM auctions WHERE LOWER(payload_json) LIKE ? ESCAPE '\\' AND tier != 'TRASH' ORDER BY roi DESC LIMIT ?;",
+                    (f"%{safe_keyword}%", limit)
                 )
                 for row in cursor.fetchall():
                     data = json.loads(row["payload_json"])

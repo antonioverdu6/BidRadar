@@ -16,14 +16,18 @@ class TelegramBotListener:
             raise ValueError("TELEGRAM_BOT_TOKEN is not configured.")
         self.api_url = f"https://api.telegram.org/bot{self.bot_token}"
         self.offset = 0
+        self.client = httpx.Client(timeout=10)
+
+    def close(self):
+        """Closes the underlying HTTP client session."""
+        self.client.close()
 
     def answer_callback_query(self, callback_query_id: str, text: str = "Cargando detalles...") -> bool:
         """Answers a callback query to acknowledge button tap on Telegram client."""
         url = f"{self.api_url}/answerCallbackQuery"
         try:
-            with httpx.Client(timeout=10) as client:
-                r = client.post(url, json={"callback_query_id": callback_query_id, "text": text})
-                return r.status_code == 200
+            r = self.client.post(url, json={"callback_query_id": callback_query_id, "text": text})
+            return r.status_code == 200
         except Exception as e:
             logger.error(f"Failed to answer callback query {callback_query_id}: {e}")
             return False
@@ -41,10 +45,9 @@ class TelegramBotListener:
             payload["reply_to_message_id"] = reply_to_message_id
 
         try:
-            with httpx.Client(timeout=10) as client:
-                r = client.post(url, json=payload)
-                r.raise_for_status()
-                return True
+            r = self.client.post(url, json=payload)
+            r.raise_for_status()
+            return True
         except Exception as e:
             logger.error(f"Failed to send message: {e}")
             return False
@@ -57,9 +60,8 @@ class TelegramBotListener:
             "message_id": message_id
         }
         try:
-            with httpx.Client(timeout=5) as client:
-                r = client.post(url, json=payload)
-                return r.status_code == 200
+            r = self.client.post(url, json=payload)
+            return r.status_code == 200
         except Exception as e:
             logger.debug(f"Failed to delete message {message_id}: {e}")
             return False
@@ -278,23 +280,22 @@ class TelegramBotListener:
         params = {"offset": self.offset, "timeout": 2}
         count = 0
         try:
-            with httpx.Client(timeout=5) as client:
-                r = client.get(url, params=params)
-                if r.status_code == 200:
-                    data = r.json()
-                    updates = data.get("result", [])
-                    for update in updates:
-                        self.offset = update["update_id"] + 1
-                        count += 1
-                        if "callback_query" in update:
-                            self.handle_callback_query(update["callback_query"])
-                        elif "message" in update:
-                            msg = update["message"]
-                            text = msg.get("text", "")
-                            if text.startswith("/"):
-                                msg_id = msg.get("message_id")
-                                response = self.handle_command(text, last_message_id=msg_id)
-                                self.send_message(response, reply_to_message_id=msg_id)
+            r = self.client.get(url, params=params)
+            if r.status_code == 200:
+                data = r.json()
+                updates = data.get("result", [])
+                for update in updates:
+                    self.offset = update["update_id"] + 1
+                    count += 1
+                    if "callback_query" in update:
+                        self.handle_callback_query(update["callback_query"])
+                    elif "message" in update:
+                        msg = update["message"]
+                        text = msg.get("text", "")
+                        if text.startswith("/"):
+                            msg_id = msg.get("message_id")
+                            response = self.handle_command(text, last_message_id=msg_id)
+                            self.send_message(response, reply_to_message_id=msg_id)
         except Exception as e:
             logger.debug(f"Poll updates cycle: {e}")
         return count

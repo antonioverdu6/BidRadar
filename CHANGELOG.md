@@ -1,5 +1,13 @@
 # Changelog
 
+## [3.7.2] - 2026-08-28
+### Release Summary
+Patch Release `v3.7.2` implementing code optimization, security hardening, and resource cleanup across database search and Telegram bot polling layers. Escapes wildcard characters in SQLite `LIKE` queries in [`DatabaseStorage`](file:///C:/Users/antov/Developer/AuctionsScrapping/src/utils/database.py#L174) and refactors [`TelegramBotListener`](file:///C:/Users/antov/Developer/AuctionsScrapping/src/utils/bot_listener.py#L19) to reuse a single persistent `httpx.Client` session.
+
+### Fixed & Refactored
+- Escaped SQL `LIKE` wildcard characters (`%`, `_`) in [`DatabaseStorage.search_auctions`](file:///C:/Users/antov/Developer/AuctionsScrapping/src/utils/database.py#L174) to prevent wildcard injection.
+- Reused persistent `httpx.Client` session in [`TelegramBotListener`](file:///C:/Users/antov/Developer/AuctionsScrapping/src/utils/bot_listener.py#L19), eliminating socket churn and SSL handshake overhead during polling loops.
+
 ## [3.7.1] - 2026-08-28
 ### Release Summary
 Patch Release `v3.7.1` resolving GitHub Actions daily workflow notification failures. Added missing [`requirements.txt`](file:///C:/Users/antov/Developer/AuctionsScrapping/requirements.txt#L1) for automated dependency installation on GitHub Actions runners, made dependency installation explicit in [`.github/workflows/daily_tracker.yml`](file:///C:/Users/antov/Developer/AuctionsScrapping/.github/workflows/daily_tracker.yml#L28), and enhanced daily digest error resilience in [`main.py`](file:///C:/Users/antov/Developer/AuctionsScrapping/main.py#L402).
