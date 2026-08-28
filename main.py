@@ -399,6 +399,17 @@ async def main():
 
     except Exception as e:
         logger.error(f"Pipeline failed: {e}", exc_info=True)
+        # Attempt to dispatch summary digest on failure if alert engine initialized
+        try:
+            elapsed = time.time() - start_time
+            await alert_engine.send_daily_summary(
+                total_scanned=len(found_auctions) if 'found_auctions' in locals() else 0,
+                gold_count=gold_count if 'gold_count' in locals() else 0,
+                silver_count=silver_count if 'silver_count' in locals() else 0,
+                elapsed_time_sec=elapsed
+            )
+        except Exception as summary_err:
+            logger.error(f"Failed to send fallback daily summary: {summary_err}")
     finally:
         await boe_client.close()
         logger.info("Pipeline finished.")

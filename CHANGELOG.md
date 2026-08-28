@@ -1,5 +1,14 @@
 # Changelog
 
+## [3.7.1] - 2026-08-28
+### Release Summary
+Patch Release `v3.7.1` resolving GitHub Actions daily workflow notification failures. Added missing [`requirements.txt`](file:///C:/Users/antov/Developer/AuctionsScrapping/requirements.txt#L1) for automated dependency installation on GitHub Actions runners, made dependency installation explicit in [`.github/workflows/daily_tracker.yml`](file:///C:/Users/antov/Developer/AuctionsScrapping/.github/workflows/daily_tracker.yml#L28), and enhanced daily digest error resilience in [`main.py`](file:///C:/Users/antov/Developer/AuctionsScrapping/main.py#L402).
+
+### Fixed
+- Created [`requirements.txt`](file:///C:/Users/antov/Developer/AuctionsScrapping/requirements.txt#L1) with core production dependencies (`httpx`, `selectolax`, `pydantic`, `google-genai`, `pypdf`, `python-dotenv`, `pytest`).
+- Updated [`.github/workflows/daily_tracker.yml`](file:///C:/Users/antov/Developer/AuctionsScrapping/.github/workflows/daily_tracker.yml#L28) to execute explicit `pip install -r requirements.txt`.
+- Enhanced fallback logic in [`main.py`](file:///C:/Users/antov/Developer/AuctionsScrapping/main.py#L402) so `send_daily_summary` is dispatched even if pipeline exceptions occur during scraping or processing.
+
 ## [3.7.0] - 2026-08-27
 ### Release Summary
 Minor Feature Release `v3.7.0` expanding the Multi-Portal Scraper Engine with **Seguridad Social (`TgssClient`)** and **Troostwijk Auctions (`TroostwijkClient`)**. Integrates seized asset auctions from TGSS and European industrial/commercial liquidation lots directly into the automated daily pipeline [`main.py`](file:///C:/Users/antov/Developer/AuctionsScrapping/main.py#L170).
