@@ -1,5 +1,13 @@
 # Changelog
 
+## [3.7.3] - 2026-08-28
+### Release Summary
+Patch Release `v3.7.3` hardening mTLS client certificate key security in [`BoeClient._create_ssl_context`](file:///C:/Users/antov/Developer/AuctionsScrapping/src/ingestion/client.py#L43). Restricts temporary PEM files to owner-only permissions (`0o600`) and implements byte zeroization (`b"\x00" * len(key_pem)`) of private key memory in storage before unlinking.
+
+### Security
+- Enforced `0o600` permissions on temporary key and certificate PEM files in [`BoeClient._create_ssl_context`](file:///C:/Users/antov/Developer/AuctionsScrapping/src/ingestion/client.py#L43).
+- Added memory zeroization of temporary private key files before unlinking to prevent memory leakage on shared file systems.
+
 ## [3.7.2] - 2026-08-28
 ### Release Summary
 Patch Release `v3.7.2` implementing code optimization, security hardening, and resource cleanup across database search and Telegram bot polling layers. Escapes wildcard characters in SQLite `LIKE` queries in [`DatabaseStorage`](file:///C:/Users/antov/Developer/AuctionsScrapping/src/utils/database.py#L174) and refactors [`TelegramBotListener`](file:///C:/Users/antov/Developer/AuctionsScrapping/src/utils/bot_listener.py#L19) to reuse a single persistent `httpx.Client` session.

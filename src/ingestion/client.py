@@ -41,7 +41,7 @@ class BoeClient:
         )
 
     def _create_ssl_context(self, cert_path: str, password: str) -> ssl.SSLContext:
-        """Loads PKCS12 (.pfx/.p12) certificate into an SSLContext for mTLS authentication."""
+        """Loads PKCS12 (.pfx/.p12) certificate into an SSLContext for mTLS authentication with hardened temp permissions and zeroization."""
         with open(cert_path, "rb") as f:
             pfx_bytes = f.read()
         
@@ -62,19 +62,36 @@ class BoeClient:
                  tempfile.NamedTemporaryFile(delete=False, suffix=".pem") as cf:
                 kf_path = kf.name
                 cf_path = cf.name
-                kf.write(key_pem)
-                kf.flush()
-                cf.write(cert_pem)
-                cf.flush()
+
+            # Enforce 0o600 (owner read/write only) file permissions
+            os.chmod(kf_path, 0o600)
+            os.chmod(cf_path, 0o600)
+
+            with open(kf_path, "wb") as f_key:
+                f_key.write(key_pem)
+            with open(cf_path, "wb") as f_cert:
+                f_cert.write(cert_pem)
             
             ctx = ssl.create_default_context()
             ctx.load_cert_chain(certfile=cf_path, keyfile=kf_path)
             return ctx
         finally:
+            # Zeroize private key file in storage before unlinking
             if kf_path and os.path.exists(kf_path):
-                os.unlink(kf_path)
+                try:
+                    with open(kf_path, "wb") as f_zero:
+                        f_zero.write(b"\x00" * len(key_pem))
+                except Exception:
+                    pass
+                try:
+                    os.unlink(kf_path)
+                except Exception:
+                    pass
             if cf_path and os.path.exists(cf_path):
-                os.unlink(cf_path)
+                try:
+                    os.unlink(cf_path)
+                except Exception:
+                    pass
 
     async def initialize_session(self):
         """Visits the search page to establish a session and get necessary cookies."""
