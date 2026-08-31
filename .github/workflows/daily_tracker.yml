@@ -2,8 +2,10 @@ name: BOE Auction Tracker Daily Pipeline
 
 on:
   schedule:
-    # Runs daily at 07:30 AM CET (05:30 UTC)
+    # Primary run: daily at 07:30 AM CET (05:30 UTC)
     - cron: '30 5 * * *'
+    # Redundant safety run: daily at 08:30 AM CET (06:30 UTC)
+    - cron: '30 6 * * *'
   workflow_dispatch: # Allows manual execution from GitHub UI
 
 jobs:
