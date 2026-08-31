@@ -1,5 +1,5 @@
 import logging
-from typing import List
+from typing import List, Optional
 from google import genai
 from google.genai import types
 from google.genai.errors import APIError
