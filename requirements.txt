@@ -1,0 +1,7 @@
+httpx
+selectolax
+pydantic>=2
+google-genai
+python-dotenv
+pypdf
+cryptography
