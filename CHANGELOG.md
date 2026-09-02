@@ -1,5 +1,13 @@
 # Changelog
 
+## [3.10.0] - 2026-09-02
+### Release Summary
+Minor Feature Release `v3.10.0` implementing Production Workflow Hardening. Added concurrency controls (`concurrency.group`) and explicit job step execution timeouts (`timeout-minutes`) across [`ci_pr_validation.yml`](file:///C:/Users/antov/Developer/AuctionsScrapping/.github/workflows/ci_pr_validation.yml) and [`daily_tracker.yml`](file:///C:/Users/antov/Developer/AuctionsScrapping/.github/workflows/daily_tracker.yml).
+
+### Added & Refactored
+- Added `concurrency` groups (`cancel-in-progress: true` for PR validation, `cancel-in-progress: false` for production CD) to prevent race conditions during git auto-commits.
+- Configured explicit `timeout-minutes` (10m for preflight/test jobs, 25m for ingestion execution) to prevent hanging runner processes.
+
 ## [3.9.5] - 2026-09-02
 ### Release Summary
 Patch Release `v3.9.5` establishing strict sequential workflow execution using GitHub Actions `workflow_run`. Re-architected [`daily_tracker.yml`](file:///C:/Users/antov/Developer/AuctionsScrapping/.github/workflows/daily_tracker.yml#L8) to trigger on `workflow_run` after [`ci_pr_validation.yml`](file:///C:/Users/antov/Developer/AuctionsScrapping/.github/workflows/ci_pr_validation.yml#L1) (`PR Validation`) successfully completes on `pro`.
