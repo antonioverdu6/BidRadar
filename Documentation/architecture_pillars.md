@@ -30,9 +30,15 @@
 - **Content**: Includes direct BOE links, financial ROI metrics, lot item descriptions, and perito PDF defect summaries.
 - **Security**: Token and chat ID isolated in local `.env` environment configuration.
 
-## 6. Cloud Automation Pillar (GitHub Actions CI/CD)
-- **Strategy**: Multi-stage serverless pipeline ([`.github/workflows/daily_tracker.yml`](file:///C:/Users/antov/Developer/AuctionsScrapping/.github/workflows/daily_tracker.yml)).
-- **Stage 1 (Validate & Test)**: Validates runtime dependency tree, performs AST module import verification (`pkgutil.walk_packages`), and executes full Pytest suite (41/41 tests). Halts execution before production if any syntax error or test failure is detected.
-- **Stage 2 (Production Execution & Storage Commit)**: Dependent on Stage 1 success. Ingests auctions via [`main.py`](file:///C:/Users/antov/Developer/AuctionsScrapping/main.py#L1), evaluates deals, dispatches Telegram alerts, and commits updated storage database files back to repository storage (`storage/*`).
-- **Cost & Security**: 100% Free execution within GitHub Actions quota; sensitive credentials injected at runtime via encrypted repository secrets.
+## 6. Cloud Automation Pillar (Dual CI/CD Pipeline Architecture)
+- **PR & Feature CI Pipeline ([`.github/workflows/ci_pr_validation.yml`](file:///C:/Users/antov/Developer/AuctionsScrapping/.github/workflows/ci_pr_validation.yml))**:
+  - Triggers on `pull_request` to `pro` or `push` to non-pro development branches (`test`, `feature/*`).
+  - **Stage 1 (Check Dependencies & Imports)**: Validates requirement resolution and AST module import integrity (`pkgutil.walk_packages`).
+  - **Stage 2 (Unit & Integration Tests)**: Executes full Pytest suite (41/41 tests).
+  - **Stage 3 (Build & Dry-Run Validation)**: Validates entrypoint compilation (`main.py`) before permitting merge into production.
+- **Production CD Pipeline ([`.github/workflows/daily_tracker.yml`](file:///C:/Users/antov/Developer/AuctionsScrapping/.github/workflows/daily_tracker.yml))**:
+  - Triggers on `schedule` cron (07:30 AM CET daily), manual dispatch, or `push` to `pro`.
+  - **Stage 1 (Pre-flight Checks)**: Runs pre-execution dependency & test validation.
+  - **Stage 2 (Production Execution)**: Executes [`main.py`](file:///C:/Users/antov/Developer/AuctionsScrapping/main.py#L1) pipeline with encrypted secrets.
+  - **Stage 3 (Persistence Sync)**: Auto-commits updated auction database storage (`storage/*`) back to repository.
 

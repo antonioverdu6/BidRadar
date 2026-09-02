@@ -1,14 +1,16 @@
-name: BOE Auction Tracker Robust Pipeline
+name: BOE Auction Tracker Production CD Pipeline
 
 on:
   schedule:
     # Runs daily at 07:30 AM CET (05:30 UTC)
     - cron: '30 5 * * *'
   workflow_dispatch: # Allows manual execution from GitHub UI
+  push:
+    branches: [ pro ]
 
 jobs:
-  validate-and-test:
-    name: 1. Validate & Test Suite
+  stage-1-preflight-checks:
+    name: "Stage 1: Pre-flight Validation & Unit Tests"
     runs-on: ubuntu-latest
 
     steps:
@@ -26,16 +28,16 @@ jobs:
           python -m pip install --upgrade pip
           pip install -r requirements.txt
 
-      - name: Validate module imports & syntax
+      - name: Validate module imports & AST structure
         run: |
-          python -c "import pkgutil, importlib, src; [importlib.import_module(name) for _, name, _ in pkgutil.walk_packages(src.__path__, src.__name__ + '.')]; print('All module imports validated successfully!')"
+          python -c "import pkgutil, importlib, src; [importlib.import_module(name) for _, name, _ in pkgutil.walk_packages(src.__path__, src.__name__ + '.')]; print('Pre-flight module imports validated successfully!')"
 
       - name: Run Pytest test suite
-        run: pytest
+        run: pytest --maxfail=1 --disable-warnings
 
-  run-production-pipeline:
-    name: 2. Production Execution & Storage Commit
-    needs: validate-and-test
+  stage-2-production-execution:
+    name: "Stage 2: Production Pipeline Execution"
+    needs: stage-1-preflight-checks
     runs-on: ubuntu-latest
 
     steps:
@@ -60,8 +62,18 @@ jobs:
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
         run: python main.py
 
+  stage-3-persistence-sync:
+    name: "Stage 3: Persistence & Database Auto-Commit"
+    needs: stage-2-production-execution
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
       - name: Commit & Push processed auction database
         uses: stefanzweifel/git-auto-commit-action@v5
         with:
           commit_message: "auto: update auction storage database [skip ci]"
           file_pattern: "storage/*"
+          branch: pro

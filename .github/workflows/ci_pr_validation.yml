@@ -1,0 +1,78 @@
+name: CI PR & Branch Validation Pipeline
+
+on:
+  pull_request:
+    branches: [ pro, main ]
+  push:
+    branches-ignore: [ pro ]
+
+jobs:
+  stage-1-lint-and-dependencies:
+    name: "Stage 1: Check Dependencies & Module Imports"
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: 'pip'
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Validate module AST imports & package structure
+        run: |
+          python -c "import pkgutil, importlib, src; [importlib.import_module(name) for _, name, _ in pkgutil.walk_packages(src.__path__, src.__name__ + '.')]; print('All module imports validated successfully!')"
+
+  stage-2-unit-integration-tests:
+    name: "Stage 2: Execute Pytest Suite"
+    needs: stage-1-lint-and-dependencies
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: 'pip'
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Run Pytest test suite
+        run: pytest --maxfail=1 --disable-warnings
+
+  stage-3-build-validation:
+    name: "Stage 3: Build & Entrypoint Dry-Run Validation"
+    needs: stage-2-unit-integration-tests
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: 'pip'
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Validate entrypoint syntax and initialization
+        run: |
+          python -c "import main; print('Entrypoint main.py compiled and initialized cleanly!')"

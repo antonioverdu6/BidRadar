@@ -1,5 +1,14 @@
 # Changelog
 
+## [3.9.0] - 2026-09-02
+### Release Summary
+Minor Feature Release `v3.9.0` implementing a **Dual-Pipeline CI/CD Architecture**. Created [`ci_pr_validation.yml`](file:///C:/Users/antov/Developer/AuctionsScrapping/.github/workflows/ci_pr_validation.yml) for PR & Branch Validation (Stage 1: Imports/Dependencies -> Stage 2: Pytest Suite -> Stage 3: Build & Entrypoint Dry-Run Validation) and upgraded [`daily_tracker.yml`](file:///C:/Users/antov/Developer/AuctionsScrapping/.github/workflows/daily_tracker.yml) for Production CD Execution (Stage 1: Pre-flight Validation -> Stage 2: Ingestion & Alert Pipeline -> Stage 3: Persistence Sync).
+
+### Added & Refactored
+- Created PR Validation CI Pipeline in [`.github/workflows/ci_pr_validation.yml`](file:///C:/Users/antov/Developer/AuctionsScrapping/.github/workflows/ci_pr_validation.yml) enforcing 3-stage validation on Pull Requests targeting `pro`.
+- Upgraded Production CD Pipeline in [`.github/workflows/daily_tracker.yml`](file:///C:/Users/antov/Developer/AuctionsScrapping/.github/workflows/daily_tracker.yml) into a 3-stage flow (Pre-flight -> Execution -> Database Auto-Commit).
+- Updated Cloud Automation Pillar documentation in [`Documentation/architecture_pillars.md`](file:///C:/Users/antov/Developer/AuctionsScrapping/Documentation/architecture_pillars.md#L33).
+
 ## [3.8.0] - 2026-09-02
 ### Release Summary
 Minor Feature Release `v3.8.0` implementing a **Multi-Stage Robust CI/CD Pipeline ([`.github/workflows/daily_tracker.yml`](file:///C:/Users/antov/Developer/AuctionsScrapping/.github/workflows/daily_tracker.yml))**. Establishes a 2-stage execution flow: Stage 1 (`validate-and-test`) validates dependencies, imports, and runs the Pytest suite; Stage 2 (`run-production-pipeline`) executes the tracker pipeline and commits updated storage database back to the repo.
