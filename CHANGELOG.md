@@ -1,5 +1,12 @@
 # Changelog
 
+## [3.7.5] - 2026-09-02
+### Release Summary
+Patch Release `v3.7.5` fixing `NameError: name 'datetime' is not defined` during module import in [`src/ingestion/parser.py`](file:///C:/Users/antov/Developer/AuctionsScrapping/src/ingestion/parser.py#L3). Promoted `datetime` import to module top-level so method return type hint `Optional[datetime]` resolves correctly at import time.
+
+### Fixed
+- Added top-level `from datetime import datetime` import in [`src/ingestion/parser.py`](file:///C:/Users/antov/Developer/AuctionsScrapping/src/ingestion/parser.py#L3) to resolve `NameError` during type annotation evaluation.
+
 ## [3.7.4] - 2026-09-02
 ### Release Summary
 Patch Release `v3.7.4` resolving GitHub Actions workflow execution failure due to missing `requirements.txt` on the `pro` production branch. Merged development updates into `pro`, updated Gemini model identifier to `gemini-2.5-flash` in `GeminiExtractor` and `MarketPricer`, and pushed the updated codebase to the remote repository.

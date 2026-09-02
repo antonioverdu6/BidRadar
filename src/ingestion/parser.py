@@ -1,5 +1,6 @@
 from selectolax.lexbor import LexborHTMLParser
 import logging
+from datetime import datetime
 from typing import Dict, Any, List, Optional
 import re
 
@@ -112,7 +113,6 @@ class BoeParser:
             return None
         clean = value.replace("CET", "").replace("CEST", "").strip()
         try:
-            from datetime import datetime
             return datetime.strptime(clean[:19], "%d-%m-%Y %H:%M:%S")
         except ValueError:
             return None
