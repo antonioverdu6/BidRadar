@@ -1,5 +1,13 @@
 # Changelog
 
+## [3.17.1] - 2026-09-02
+### Release Summary
+Hotfix Release `v3.17.1` updating **TGSS (Seguridad Social)** and **AEAT (Agencia Tributaria)** endpoints. TGSS connector now queries the official application server (`https://w6.seg-social.es/subastas/SubaSeControladorInter`) for seized movable asset auctions, while AEAT targets procedures `G412.shtml`.
+
+### Fixed
+- **TGSS Application Server**: Updated [`src/ingestion/tgss_client.py`](file:///C:/Users/antov/Developer/AuctionsScrapping/src/ingestion/tgss_client.py#L12) to query the active `w6.seg-social.es` application server.
+- **AEAT Endpoint & Card Selector**: Updated [`src/ingestion/aeat_client.py`](file:///C:/Users/antov/Developer/AuctionsScrapping/src/ingestion/aeat_client.py#L35) to parse Sede Electrónica procedure `G412.shtml`.
+
 ## [3.17.0] - 2026-09-02
 ### Release Summary
 Refactoring Release `v3.17.0` decoupling multi-portal ingestion orchestration into [`src/ingestion/multi_portal_fetcher.py`](file:///C:/Users/antov/Developer/AuctionsScrapping/src/ingestion/multi_portal_fetcher.py#L22) and reducing [`main.py`](file:///C:/Users/antov/Developer/AuctionsScrapping/main.py#L12) from 529 bloated lines to an ultra-lean, 50-line modular entry point.
