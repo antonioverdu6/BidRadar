@@ -26,7 +26,7 @@ class MarketPriceEstimate(BaseModel):
 from src.processing.price_cache import PriceCache
 
 class MarketPricer:
-    def __init__(self, model_name: str = "gemini-flash-latest"):
+    def __init__(self, model_name: str = "gemini-2.5-flash"):
         api_key = config.GOOGLE_API_KEY or config.GEMINI_API_KEY
         if not api_key:
             raise ValueError("GOOGLE_API_KEY or GEMINI_API_KEY must be configured.")
