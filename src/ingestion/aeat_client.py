@@ -28,12 +28,8 @@ class AeatClient(BaseAuctionClient):
         logger.info("Fetching active seized asset auctions from AEAT (Agencia Tributaria)...")
         auctions: List[RawAuction] = []
         try:
-            url = build_url("/Sede/adjudicacion-directa-subastas.html", self.BASE_URL, self.client)
+            url = build_url("/Sede/procedimientos/G412.shtml", self.BASE_URL, self.client)
             response = await self.client.get(url)
-            if response.status_code != 200:
-                url = build_url("/Sede/subastas.html", self.BASE_URL, self.client)
-                response = await self.client.get(url)
-            
             if response.status_code == 200:
                 auctions = self.parse_auction_list(response.text)
             logger.info(f"Successfully fetched {len(auctions)} active auctions from AEAT.")
@@ -48,9 +44,9 @@ class AeatClient(BaseAuctionClient):
         tree = HTMLParser(html)
         results: List[RawAuction] = []
 
-        cards = tree.css(".item-subasta, tr.subasta-row, article, div.lote-box, div[class*='subasta']")
+        cards = tree.css(".item-subasta, tr.subasta-row, article, div.lote-box")
         if not cards:
-            cards = tree.css("a[href*='subasta'], a[href*='adjudicacion']")
+            cards = tree.css("a[href*='subasta']")
 
         seen_cards = set()
         unique_cards = []
@@ -61,19 +57,19 @@ class AeatClient(BaseAuctionClient):
 
         for idx, card in enumerate(unique_cards, 1):
             try:
-                title_node = card.css_first("h2, h3, h4, .title, .titulo, a") or card
-                if not title_node:
-                    continue
-
-                title = title_node.text(strip=True)
+                title_node = card if card.tag == "a" else (card.css_first("h2, h3, h4, .title, a") or card)
+                title = title_node.text(strip=True) if title_node else "Subasta AEAT"
                 lower_title = title.lower()
 
-                # Filter out real estate assets
-                if any(kw in lower_title for kw in ["piso", "vivienda", "finca", "terreno", "local", "garaje", "nave", "parcela", "chalet"]):
+                # Filter out real estate assets and navigation links
+                if any(kw in lower_title for kw in ["piso", "vivienda", "finca", "terreno", "local", "garaje", "nave", "parcela", "chalet", "portal", "sede", "ayuda", "acerca"]):
                     continue
 
-                link_node = card.css_first("a[href]") if card.tag != "a" else card
+                link_node = card if card.tag == "a" else card.css_first("a[href]")
                 href = link_node.attributes.get("href", "") if link_node else ""
+                if not href or href == "#":
+                    continue
+
                 full_url = href if href.startswith("http") else f"{self.BASE_URL}{href}"
 
                 raw_id = href.split("ref=")[-1].split("&")[0] if "ref=" in href else f"{idx}"

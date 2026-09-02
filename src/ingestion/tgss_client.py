@@ -12,7 +12,7 @@ logger = logging.getLogger(__name__)
 class TgssClient(BaseAuctionClient):
     """Client for ingesting seized movable asset auctions from Seguridad Social (TGSS)."""
 
-    BASE_URL = "https://www.seg-social.es"
+    BASE_URL = "https://w6.seg-social.es"
 
     def __init__(self, timeout: int = 30, client: Optional[httpx.AsyncClient] = None):
         self.timeout = timeout
@@ -28,12 +28,8 @@ class TgssClient(BaseAuctionClient):
         logger.info("Fetching active seized asset auctions from TGSS (Seguridad Social)...")
         auctions: List[RawAuction] = []
         try:
-            url1 = build_url("/wps/portal/wss/internet/SubastasBienesMuebles", self.BASE_URL, self.client)
-            response = await self.client.get(url1)
-            if response.status_code != 200:
-                url2 = build_url("/wps/portal/wss/internet/SubastasBienes", self.BASE_URL, self.client)
-                response = await self.client.get(url2)
-            
+            url = build_url("/subastas/SubaSeControladorInter?opcion=6&avanzada=1", self.BASE_URL, self.client)
+            response = await self.client.get(url)
             if response.status_code == 200:
                 html = response.text
                 auctions = self.parse_auction_list(html)
@@ -49,23 +45,20 @@ class TgssClient(BaseAuctionClient):
         tree = HTMLParser(html)
         results: List[RawAuction] = []
 
-        cards = tree.css(".item-subasta") or tree.css("tr.fila-subasta") or tree.css("div.subasta-row") or tree.css("article") or tree.css("div[class*='subasta']")
+        cards = tree.css(".item-subasta, tr.fila-subasta, div.subasta-row, article, a[href*='SubaSeControladorInter']")
         for idx, card in enumerate(cards, 1):
             try:
-                title_node = card.css_first("h3, h4, a[href*='Subastas'], .titulo")
-                if not title_node:
-                    continue
-
-                title = title_node.text(strip=True)
+                title_node = card.css_first("h3, h4, .titulo") or card
+                title = title_node.text(strip=True) if title_node else "Subasta TGSS"
                 lower_title = title.lower()
 
                 if any(kw in lower_title for kw in ["finca", "vivienda", "piso", "local", "chalet", "parcela", "garaje"]):
                     continue
 
-                link_node = card.css_first("a[href]")
+                link_node = card if card.tag == "a" else card.css_first("a[href]")
                 href = link_node.attributes.get("href", "") if link_node else ""
                 full_url = href if href.startswith("http") else f"{self.BASE_URL}{href}"
-                
+
                 source_id = f"TGSS-{idx}"
                 if href and "id=" in href:
                     source_id = f"TGSS-{href.split('id=')[-1].split('&')[0]}"
