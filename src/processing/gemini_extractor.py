@@ -1,12 +1,12 @@
 import logging
-from typing import List
+from typing import List, Optional, Dict, Any
 from google import genai
 from google.genai import types
 from google.genai.errors import APIError
 from pydantic import BaseModel, Field
 
 from src.processing.base_extractor import BaseExtractor
-from src.core.models import ItemDetails, LiquidityCategory
+from src.core.models import ItemDetails, LiquidityCategory, PdfAnalysis
 from src.core.config import config
 
 logger = logging.getLogger(__name__)

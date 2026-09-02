@@ -1,5 +1,13 @@
 # Changelog
 
+## [3.7.6] - 2026-09-02
+### Release Summary
+Patch Release `v3.7.6` resolving `NameError: name 'Optional' is not defined` in [`src/processing/gemini_extractor.py`](file:///C:/Users/antov/Developer/AuctionsScrapping/src/processing/gemini_extractor.py#L2). Updated typing imports and model references at top level.
+
+### Fixed
+- Added missing `Optional`, `Dict`, and `Any` imports from `typing` module and top-level `PdfAnalysis` import in [`src/processing/gemini_extractor.py`](file:///C:/Users/antov/Developer/AuctionsScrapping/src/processing/gemini_extractor.py#L2).
+- Validated all Python packages in `src/` against runtime module import checks (`pkgutil.walk_packages`).
+
 ## [3.7.5] - 2026-09-02
 ### Release Summary
 Patch Release `v3.7.5` fixing `NameError: name 'datetime' is not defined` during module import in [`src/ingestion/parser.py`](file:///C:/Users/antov/Developer/AuctionsScrapping/src/ingestion/parser.py#L3). Promoted `datetime` import to module top-level so method return type hint `Optional[datetime]` resolves correctly at import time.
