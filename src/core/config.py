@@ -13,14 +13,21 @@ class Config:
     STORAGE_DIR: Path = Path("storage/auctions")
     BOE_BASE_URL: str = "https://subastas.boe.es"
     
+    # User location for local transport & geofenced logistics cost scaling
+    USER_LOCATION: str = os.getenv("USER_LOCATION", "Madrid")
+
+    # High-turnover VIP Watchlist Target Brands
+    TARGET_BRANDS: list[str] = [
+        "apple", "lenovo", "dell", "hp", "bosch", "fluke", 
+        "kärcher", "makita", "caterpillar", "toyota", "sony", "samsung"
+    ]
+    
+    # Target Subcategories
     # 7: Mobiliario | 6: Utensilios y herramientas | 5: Maquinaria | 2: Instalaciones
     # 8: Mercaderías (Stock) | 17: Joyas/Arte | 99: Otros bienes y derechos (Ropa, stocks)
     TARGET_SUBCATEGORIES: list[str] = ["7", "6", "5", "2", "8", "17", "99"]
     MAX_SEARCH_PAGES: int = 20
 
-
-
-    
     # Valuation defaults (from Documentation/valuation_strategy.md)
     DEFAULT_TRANSACTION_COST_PCT: float = 0.10
     LOGISTICS_COSTS = {

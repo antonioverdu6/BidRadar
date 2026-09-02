@@ -61,5 +61,6 @@ def test_market_pricer_enrich_auction_items():
         assert enriched.items[0].market_price_min == 400.0
         assert enriched.items[0].market_price_max == 500.0
         assert enriched.valuation is not None
-        # EMV total = 450 * 2 = 900 EUR. EBP = 500 EUR. ETC = 50 EUR. ELC = 100 EUR. Total invest = 650 EUR. Net profit = 250 EUR. ROI = 38.46% (SILVER)
-        assert enriched.valuation.tier == OpportunityTier.SILVER
+        # Apple brand is on VIP Watchlist -> Upgraded from SILVER to GOLD
+        assert enriched.valuation.tier == OpportunityTier.GOLD
+        assert enriched.valuation.is_vip_brand_match is True

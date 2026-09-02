@@ -18,9 +18,10 @@
 
 ## 3. Financial & Valuation Pillar (`Appraiser`)
 - **Strategy**: Deterministic legal formula evaluating financial return and net margin ($ENP = EMV - (EBP + ETC + ELC)$).
+- **Geofenced Logistics Scaling**: Dynamically adjusts transport costs ($ELC$) based on proximity between asset location and user home province (`config.USER_LOCATION`, 50% transport cost discount for local lots).
+- **VIP Target Brand Watchlist**: Automatically scans lot items for high-turnover target brands (`TARGET_BRANDS`: Apple, Lenovo, Dell, Bosch, Fluke, Caterpillar, etc.) and boosts promising SILVER opportunities to GOLD.
 - **Secondary Market Pricing (`MarketPricer`)**: Cross-references lot items with active secondary market listings (Wallapop, eBay, Milanuncios, BackMarket, troc, AutoScout24) and estimates 7-day fast liquidation prices vs B2B wholesale prices.
 - **Max Bid Limit ($EBP$)**: Calculates safe bid limit (50% official valuation or minimum bid threshold).
-- **Logistics Breakdown ($ELC$)**: Dynamic transport scaling (20€ electronics, 100€ tools/stock, 350€ heavy machinery/furniture).
 - **Tier Classification**: Categorizes into GOLD ($ROI \ge 50\%$ & $ENP \ge 500€$), SILVER ($ROI \ge 30\%$ & $ENP \ge 200€$), or TRASH.
 
 ## 4. Alert & Instant View Pillar (`TelegraphPublisher`)
