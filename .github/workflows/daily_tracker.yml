@@ -29,6 +29,14 @@ jobs:
       - name: Install dependencies
         run: pip install -r requirements.txt
 
+      - name: Restore Auction Database Cache
+        uses: actions/cache/restore@v4
+        with:
+          path: storage/
+          key: auction-storage-v1-${{ github.run_id }}
+          restore-keys: |
+            auction-storage-v1-
+
       - name: Execute Auction Tracker Pipeline
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
@@ -37,9 +45,9 @@ jobs:
           BOE_SESSION_COOKIE: ${{ secrets.BOE_SESSION_COOKIE }}
         run: python main.py
 
-      - name: Commit & Push processed auction database
-        uses: stefanzweifel/git-auto-commit-action@v5
+      - name: Save Auction Database Cache
+        uses: actions/cache/save@v4
+        if: always()
         with:
-          commit_message: "auto: update auction storage database [skip ci]"
-          file_pattern: "storage/*"
-          branch: pro
+          path: storage/
+          key: auction-storage-v1-${{ github.run_id }}

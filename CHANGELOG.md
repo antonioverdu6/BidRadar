@@ -1,5 +1,14 @@
 # Changelog
 
+## [3.12.0] - 2026-09-02
+### Release Summary
+Minor Feature Release `v3.12.0` implementing **Zero-Git-Bloat Persistence via GitHub Actions Cache (`actions/cache@v4`)**. Configured [`.github/workflows/daily_tracker.yml`](file:///C:/Users/antov/Developer/AuctionsScrapping/.github/workflows/daily_tracker.yml#L28) to restore and persist the SQLite database (`storage/auctions_tracker.db`) across daily runs via GitHub Actions Cache keys, preserving 0-ms idempotency checks while keeping the Git repository lightweight.
+
+### Added & Refactored
+- **Actions Cache Storage Persistence**: Integrated `actions/cache/restore@v4` and `actions/cache/save@v4` in [`daily_tracker.yml`](file:///C:/Users/antov/Developer/AuctionsScrapping/.github/workflows/daily_tracker.yml#L28) targeting `storage/`.
+- **Git Bloat Elimination**: Resolved repository history growth caused by binary `.db` commits.
+- **Documentation**: Updated Cloud Automation Pillar in [`Documentation/architecture_pillars.md`](file:///C:/Users/antov/Developer/AuctionsScrapping/Documentation/architecture_pillars.md#L39).
+
 ## [3.11.0] - 2026-09-02
 ### Release Summary
 Minor Feature & Performance Release `v3.11.0` optimizing **GitHub Actions Runtime Minute Consumption & High-Concurrence Multi-Portal Ingestion**. Consolidated multi-job workflows into unified single-runner execution contexts across [`.github/workflows/daily_tracker.yml`](file:///C:/Users/antov/Developer/AuctionsScrapping/.github/workflows/daily_tracker.yml) and [`.github/workflows/ci_pr_validation.yml`](file:///C:/Users/antov/Developer/AuctionsScrapping/.github/workflows/ci_pr_validation.yml), cutting daily cloud compute consumption by >75%. Re-architected [`main.py`](file:///C:/Users/antov/Developer/AuctionsScrapping/main.py#L1) to execute multi-portal API queries and lot detail parsing in parallel using `asyncio.gather` and bounded concurrency semaphores.

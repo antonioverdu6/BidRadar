@@ -36,5 +36,5 @@
   - **Parallel Job Validation Architecture**: Executes 3 independent jobs in parallel (`1. Dependencias e Imports`, `2. Test Suite`, `3. Build Check`) to provide instant, simultaneous status checks on pull requests.
 - **Production CD Pipeline ([`.github/workflows/daily_tracker.yml`](file:///C:/Users/antov/Developer/AuctionsScrapping/.github/workflows/daily_tracker.yml))**:
   - Triggers on `schedule` cron (07:30 AM CET daily) or manual dispatch (`workflow_dispatch`).
-  - **Single Execution Production Job**: Purely runs the scraper pipeline (`python main.py`) and commits the updated auction database (`storage/*`) back to repository in 1 single runner job.
+  - **Persistent Storage Cache Execution**: Restores and saves the SQLite auction database (`storage/auctions_tracker.db`) via `actions/cache@v4`. Eliminates git repository history bloat while preserving 0-ms idempotency checks across daily runs.
 
