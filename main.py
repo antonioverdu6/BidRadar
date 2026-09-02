@@ -43,7 +43,7 @@ async def main():
         if pricer:
             auction = pricer.enrich_auction_items(auction)
 
-        Storage.save(auction)
+        Storage.save_auction(auction)
 
         if auction.valuation:
             tier_val = auction.valuation.tier.value

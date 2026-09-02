@@ -1,5 +1,12 @@
 # Changelog
 
+## [3.17.2] - 2026-09-02
+### Release Summary
+Hotfix Release `v3.17.2` fixing `AttributeError: type object 'Storage' has no attribute 'save'`. Added static `@staticmethod def save(auction)` method in [`src/utils/storage.py`](file:///C:/Users/antov/Developer/AuctionsScrapping/src/utils/storage.py#L40) and updated [`main.py`](file:///C:/Users/antov/Developer/AuctionsScrapping/main.py#L46) to invoke `Storage.save_auction()` directly.
+
+### Fixed
+- **Storage API Method**: Added `save()` alias method in [`src/utils/storage.py`](file:///C:/Users/antov/Developer/AuctionsScrapping/src/utils/storage.py#L40) to support both `Storage.save()` and `Storage.save_auction()`.
+
 ## [3.17.1] - 2026-09-02
 ### Release Summary
 Hotfix Release `v3.17.1` updating **TGSS (Seguridad Social)** and **AEAT (Agencia Tributaria)** endpoints. TGSS connector now queries the official application server (`https://w6.seg-social.es/subastas/SubaSeControladorInter`) for seized movable asset auctions, while AEAT targets procedures `G412.shtml`.
