@@ -13,6 +13,10 @@
 
 ## Current Status
 - **Phase 1 & Phase 2 Complete**: Fully automated daily pipeline for ingesting, filtering, PDF parsing, AI extraction, secondary market valuation, financial appraisal, storage, and Telegram alerting.
+- **CI/CD Pipeline v3.10.0**: Dual-pipeline architecture with `PR Validation` and `Daily Pipeline` running on GitHub Actions.
+
+## Upcoming Priorities (Afternoon Session - Task #1)
+- [ ] **LLM Decoupling & 0-Token Local Extraction**: Implement `ExtractorFactory`, `OllamaExtractor` (local models), and `HeuristicExtractor` (0 tokens) per [`Documentation/llm_decoupling_and_local_extraction_plan.md`](file:///C:/Users/antov/Developer/AuctionsScrapping/Documentation/llm_decoupling_and_local_extraction_plan.md).
 
 
 
