@@ -1,0 +1,21 @@
+{
+    "auction_id": "SUB-AT-2026-26R0786002002",
+    "portal_id": "boe",
+    "portal_name": "BOE (Judicial)",
+    "url": "https://subastas.boe.es./detalleSubasta.php?idSub=SUB-AT-2026-26R0786002002&idBus=QW5Zd3ZPaEp5MDdXQkovNTlLc3pPMjRNV1VXMlNRSEtNMFB5YzlQZXRVTFV2UklBcm0wNTN5WXFLaFQzSG1qNDVOVU1UeXVxYXF0ZFJ1YTY0eFBYSmNmYnhheGd4ZXloeEt5MmVKbkNwU2xmM3BjNWprNWJibXdRYmlpT05IeG1vQURlazFwVzBqWitlSC9oU2FUMFlBUXdROU4yMkxFMGtvN0NVU0hpendlWk9YNnhocS91a0tXYjVTWWlwa2Q0VW9DZE1VSDcyREV6S2hPamRSZzRrcE5pK0QzcHBVenNmcmZ0TUFCaElvcVFiN254VGdMU084QlpUSGowMFRIc0Z2c1M3RlBmSjNIMFNDUDU4Z2Rqd0dJazNNSWE5ajRXZ0tQbDBtbitEbkxIZkFNalBzV3hUc0Z0Y0NUTzRscWw1Ky8zUEZjLzhkOC9ZaXd3ay9GSElBPT0,--50",
+    "status": "Active",
+    "start_date": null,
+    "end_date": null,
+    "valuation_amount": 57550.0,
+    "claim_amount": 0.0,
+    "minimum_bid": 5755.0,
+    "deposit_amount": 5755.0,
+    "has_pdf_attachments": false,
+    "pdf_attachments_count": 0,
+    "pdf_extracted_text_length": 0,
+    "pdf_extracted_text_preview": null,
+    "pdf_analysis": null,
+    "items": [],
+    "valuation": null,
+    "processed_at": "2026-08-29T07:36:33.479209"
+}

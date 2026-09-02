@@ -1,0 +1,21 @@
+{
+    "auction_id": "ESCRAPALIA-4141cdeb-d8fb-4d96-8229-4c4ca15c35d3",
+    "portal_id": "escrapalia",
+    "portal_name": "Escrapalia",
+    "url": "https://www.escrapalia.com/es/lote/pack-gran-oferta-de-7-excepcionales-obras-originales-al-oleo-dur-48b5764-202608121142130106",
+    "status": "Active",
+    "start_date": "2026-08-18T08:00:00Z",
+    "end_date": "2026-09-02T10:36:00Z",
+    "valuation_amount": 1750.0,
+    "claim_amount": 0.0,
+    "minimum_bid": 50.0,
+    "deposit_amount": 0.0,
+    "has_pdf_attachments": false,
+    "pdf_attachments_count": 0,
+    "pdf_extracted_text_length": 0,
+    "pdf_extracted_text_preview": null,
+    "pdf_analysis": null,
+    "items": [],
+    "valuation": null,
+    "processed_at": "2026-08-28T17:57:43.574362"
+}

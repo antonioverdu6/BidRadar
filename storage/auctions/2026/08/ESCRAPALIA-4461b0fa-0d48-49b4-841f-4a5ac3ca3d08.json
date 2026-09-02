@@ -1,0 +1,21 @@
+{
+    "auction_id": "ESCRAPALIA-4461b0fa-0d48-49b4-841f-4a5ac3ca3d08",
+    "portal_id": "escrapalia",
+    "portal_name": "Escrapalia",
+    "url": "https://www.escrapalia.com/es/lote/increible-superoferta-pack-de-5-obras-originales-tecnica-mixta-dur-374375dur",
+    "status": "Active",
+    "start_date": "2026-08-18T08:00:00Z",
+    "end_date": "2026-09-02T10:42:00Z",
+    "valuation_amount": 1000.0,
+    "claim_amount": 0.0,
+    "minimum_bid": 10.0,
+    "deposit_amount": 0.0,
+    "has_pdf_attachments": false,
+    "pdf_attachments_count": 0,
+    "pdf_extracted_text_length": 0,
+    "pdf_extracted_text_preview": null,
+    "pdf_analysis": null,
+    "items": [],
+    "valuation": null,
+    "processed_at": "2026-08-28T17:57:58.033709"
+}
