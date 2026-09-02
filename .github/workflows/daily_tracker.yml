@@ -33,7 +33,7 @@ jobs:
           python -c "import pkgutil, importlib, src; [importlib.import_module(name) for _, name, _ in pkgutil.walk_packages(src.__path__, src.__name__ + '.')]; print('Imports OK')"
 
       - name: Run Pytest
-        run: pytest --maxfail=1 --disable-warnings
+        run: python -m pytest --maxfail=1 --disable-warnings
 
   run-pipeline:
     name: 2. Ingesta y Alertas

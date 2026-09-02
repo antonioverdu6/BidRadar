@@ -1,5 +1,13 @@
 # Changelog
 
+## [3.9.2] - 2026-09-02
+### Release Summary
+Patch Release `v3.9.2` resolving `ModuleNotFoundError: No module named 'src'` during Pytest execution on Linux GitHub Actions runners. Configured [`pytest.ini`](file:///C:/Users/antov/Developer/AuctionsScrapping/pytest.ini#L1) with `pythonpath = .` and updated workflow steps to execute `python -m pytest`.
+
+### Fixed
+- Added [`pytest.ini`](file:///C:/Users/antov/Developer/AuctionsScrapping/pytest.ini#L1) specifying `pythonpath = .` and `testpaths = tests`.
+- Updated test runner commands in [`.github/workflows/ci_pr_validation.yml`](file:///C:/Users/antov/Developer/AuctionsScrapping/.github/workflows/ci_pr_validation.yml) and [`.github/workflows/daily_tracker.yml`](file:///C:/Users/antov/Developer/AuctionsScrapping/.github/workflows/daily_tracker.yml) to `python -m pytest --maxfail=1 --disable-warnings`.
+
 ## [3.9.1] - 2026-09-02
 ### Release Summary
 Patch Release `v3.9.1` simplifying GitHub Actions workflow and job display names for UI legibility. Shortened pipeline names to `PR Validation` and `Daily Pipeline` with concise job titles (`1. Dependencias e Imports`, `2. Test Suite`, `3. Build Check` / `1. Pre-flight Check`, `2. Ingesta y Alertas`, `3. Guardar BD`).
