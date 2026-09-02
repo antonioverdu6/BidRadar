@@ -71,42 +71,44 @@ async def main():
         active_states = ["PU", "EJ", "PC"]
         
         for state_code in active_states:
-            for subcat in config.TARGET_SUBCATEGORIES:
-                logger.info(f"Querying BOE state '{state_code}' & subcategory code '{subcat}'...")
-                search_form = {
-                    "campo[0]": "SUBASTA.ORIGEN",
-                    "campo[1]": "SUBASTA.AUTORIDAD",
-                    "campo[2]": "SUBASTA.ESTADO.CODIGO",
-                    "dato[2]": state_code,
-                    "campo[3]": "BIEN.TIPO",
-                    "dato[3]": "M",
-                    "dato[4]": subcat,
-                    "page_hits": "50",
-                    "accion": "Buscar"
-                }
+            logger.info(f"Querying BOE state '{state_code}'...")
+            search_form = {
+                "campo[0]": "SUBASTA.ORIGEN",
+                "dato[0]": "",
+                "campo[1]": "SUBASTA.AUTORIDAD",
+                "dato[1]": "",
+                "campo[2]": "SUBASTA.ESTADO.CODIGO",
+                "dato[2]": state_code,
+                "campo[3]": "BIEN.TIPO",
+                "dato[3]": "",
+                "campo[4]": "BIEN.SUBTIPO",
+                "dato[4]": "",
+                "page_hits": "50",
+                "accion": "Buscar"
+            }
+            
+            list_html = await boe_client.post_search(search_path, form_data=search_form)
+            page_count = 1
+            
+            while list_html and page_count <= config.MAX_SEARCH_PAGES:
+                page_auctions = BoeParser.parse_auction_list(list_html)
+                new_count = 0
+                for item in page_auctions:
+                    if item["auction_id"] not in seen_auction_ids:
+                        seen_auction_ids.add(item["auction_id"])
+                        item["source"] = "BOE"
+                        found_auctions.append(item)
+                        new_count += 1
                 
-                list_html = await boe_client.post_search(search_path, form_data=search_form)
-                page_count = 1
+                if new_count > 0:
+                    logger.info(f"BOE State '{state_code}' Page {page_count}: {new_count} new auctions added.")
                 
-                while list_html and page_count <= config.MAX_SEARCH_PAGES:
-                    page_auctions = BoeParser.parse_auction_list(list_html)
-                    new_count = 0
-                    for item in page_auctions:
-                        if item["auction_id"] not in seen_auction_ids:
-                            seen_auction_ids.add(item["auction_id"])
-                            item["source"] = "BOE"
-                            found_auctions.append(item)
-                            new_count += 1
-                    
-                    if new_count > 0:
-                        logger.info(f"BOE State '{state_code}' Subcat '{subcat}' Page {page_count}: {new_count} new auctions added.")
-                    
-                    next_url = BoeParser.extract_next_page_url(list_html)
-                    if next_url and page_count < config.MAX_SEARCH_PAGES:
-                        page_count += 1
-                        list_html = await boe_client.fetch_page(next_url)
-                    else:
-                        break
+                next_url = BoeParser.extract_next_page_url(list_html)
+                if next_url and page_count < config.MAX_SEARCH_PAGES:
+                    page_count += 1
+                    list_html = await boe_client.fetch_page(next_url)
+                else:
+                    break
 
         # 1b. Fetch Escrapalia active tangible movable lots
         logger.info("Querying Escrapalia active tangible movable lots...")

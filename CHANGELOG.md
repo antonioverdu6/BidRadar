@@ -1,5 +1,13 @@
 # Changelog
 
+## [3.16.2] - 2026-09-02
+### Release Summary
+Hotfix Release `v3.16.2` fixing **BOE Judicial Search Form Mapping** and **Escrapalia Vehicle Category Ingestion**. Resolves `ERROR: Se ha producido un error en la búsqueda` on `subastas.boe.es` by restoring full form inputs (`campo[0]` through `campo[4]`), yielding 100+ active judicial auctions across `PU` and `EJ` states. Unblocks high-margin vehicle/fleet lots (Renault ZOE, vans, industrial machinery) in Escrapalia.
+
+### Fixed & Enhanced
+- **BOE Form Data Mapping**: Updated POST search form parameters in [`main.py`](file:///C:/Users/antov/Developer/AuctionsScrapping/main.py#L73) to send full form field index mappings (`campo[0]` to `campo[4]`).
+- **Escrapalia Category Expansion**: Removed vehicle exclusion rules in [`src/ingestion/escrapalia_parser.py`](file:///C:/Users/antov/Developer/AuctionsScrapping/src/ingestion/escrapalia_parser.py#L10) allowing 40+ active tangible liquidation lots (commercial vehicles, tools, generators, electric forklifts) to enter evaluation.
+
 ## [3.16.1] - 2026-09-02
 ### Release Summary
 Hotfix Release `v3.16.1` resolving heuristic pre-screening over-filtering in [`src/processing/appraiser.py`](file:///C:/Users/antov/Developer/AuctionsScrapping/src/processing/appraiser.py#L34). Previously, auctions with `minimum_bid = 0.0` (standard for BOE and movable property auctions) were mathematically evaluated as `heuristic_emv - ebp = 0` yielding negative net profit and causing 100% of 0-minimum-bid auctions to be discarded before LLM evaluation.
