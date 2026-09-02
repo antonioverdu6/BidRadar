@@ -4,7 +4,7 @@ on:
   pull_request:
     branches: [ pro, main ]
   push:
-    branches-ignore: [ pro ]
+    branches: [ pro, test, "feature/*" ]
 
 jobs:
   deps-and-imports:

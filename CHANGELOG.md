@@ -1,5 +1,13 @@
 # Changelog
 
+## [3.9.5] - 2026-09-02
+### Release Summary
+Patch Release `v3.9.5` establishing strict sequential workflow execution using GitHub Actions `workflow_run`. Re-architected [`daily_tracker.yml`](file:///C:/Users/antov/Developer/AuctionsScrapping/.github/workflows/daily_tracker.yml#L8) to trigger on `workflow_run` after [`ci_pr_validation.yml`](file:///C:/Users/antov/Developer/AuctionsScrapping/.github/workflows/ci_pr_validation.yml#L1) (`PR Validation`) successfully completes on `pro`.
+
+### Added & Refactored
+- Configured [`daily_tracker.yml`](file:///C:/Users/antov/Developer/AuctionsScrapping/.github/workflows/daily_tracker.yml#L8) to chain after `PR Validation` using `workflow_run` (`types: [completed]`, `conclusion == 'success'`).
+- Eliminated concurrent execution of validation and production pipelines during code pushes and pull request merges into `pro`.
+
 ## [3.9.4] - 2026-09-02
 ### Release Summary
 Patch Release `v3.9.4` hardening [`main.py`](file:///C:/Users/antov/Developer/AuctionsScrapping/main.py#L37) against missing environment secrets. Wrapped `GeminiExtractor`, `MarketPricer`, and `AlertEngine` initializations in graceful `try-except` blocks with heuristic fallback mode when secrets are unconfigured in GitHub Repository Secrets.

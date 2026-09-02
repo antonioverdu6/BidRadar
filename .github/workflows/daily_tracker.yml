@@ -5,12 +5,17 @@ on:
     # Runs daily at 07:30 AM CET (05:30 UTC)
     - cron: '30 5 * * *'
   workflow_dispatch: # Allows manual execution from GitHub UI
-  push:
-    branches: [ pro ]
+  workflow_run:
+    workflows: ["PR Validation"]
+    types:
+      - completed
+    branches:
+      - pro
 
 jobs:
   preflight-check:
     name: 1. Pre-flight Check
+    if: ${{ github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success' }}
     runs-on: ubuntu-latest
 
     steps:
