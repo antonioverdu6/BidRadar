@@ -5,7 +5,7 @@ import logging
 from typing import Optional
 import httpx
 from cryptography.hazmat.primitives.serialization import pkcs12, Encoding, PrivateFormat, NoEncryption
-from src.utils.http_client import get_async_client
+from src.utils.http_client import get_async_client, build_url
 
 logger = logging.getLogger(__name__)
 
@@ -98,12 +98,12 @@ class BoeClient:
 
     async def initialize_session(self):
         """Visits the search page to establish a session and get necessary cookies."""
-        url = "/subastas_ava.php" if self.client.base_url else f"{self.base_url}/subastas_ava.php"
+        url = build_url("/subastas_ava.php", self.base_url, self.client)
         await self.client.get(url)
 
     async def post_search(self, path: str = "/subastas_ava.php", form_data: Optional[dict] = None) -> str:
         """Submits a POST search request to the BOE search form."""
-        url = path if self.client.base_url else f"{self.base_url}{path}"
+        url = build_url(path, self.base_url, self.client)
         try:
             response = await self.client.post(url, data=form_data)
             response.raise_for_status()
@@ -114,7 +114,7 @@ class BoeClient:
 
     async def fetch_page(self, path: str, params: Optional[dict] = None) -> str:
         """Fetches a page from the BOE portal using the existing session."""
-        url = path if self.client.base_url else f"{self.base_url}{path}"
+        url = build_url(path, self.base_url, self.client)
         try:
             response = await self.client.get(url, params=params)
             response.raise_for_status()
@@ -125,7 +125,7 @@ class BoeClient:
 
     async def fetch_bytes(self, path: str, params: Optional[dict] = None) -> bytes:
         """Fetches raw binary content (e.g. PDF attachments) from the BOE portal."""
-        url = path if self.client.base_url else f"{self.base_url}{path}"
+        url = build_url(path, self.base_url, self.client)
         try:
             response = await self.client.get(url, params=params)
             response.raise_for_status()

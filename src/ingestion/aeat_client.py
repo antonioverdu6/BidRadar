@@ -5,7 +5,7 @@ from selectolax.parser import HTMLParser
 from datetime import datetime
 from src.ingestion.base_client import BaseAuctionClient
 from src.core.models import RawAuction
-from src.utils.http_client import get_async_client
+from src.utils.http_client import get_async_client, build_url
 
 logger = logging.getLogger(__name__)
 
@@ -28,10 +28,10 @@ class AeatClient(BaseAuctionClient):
         logger.info("Fetching active seized asset auctions from AEAT (Agencia Tributaria)...")
         auctions: List[RawAuction] = []
         try:
-            url = f"{self.BASE_URL}/Sede/adjudicacion-directa-subastas.html" if not self.client.base_url else "/Sede/adjudicacion-directa-subastas.html"
+            url = build_url("/Sede/adjudicacion-directa-subastas.html", self.BASE_URL, self.client)
             response = await self.client.get(url)
             if response.status_code != 200:
-                url = f"{self.BASE_URL}/Sede/subastas.html" if not self.client.base_url else "/Sede/subastas.html"
+                url = build_url("/Sede/subastas.html", self.BASE_URL, self.client)
                 response = await self.client.get(url)
             
             if response.status_code == 200:

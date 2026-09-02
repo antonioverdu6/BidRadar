@@ -1,5 +1,12 @@
 # Changelog
 
+## [3.15.1] - 2026-09-02
+### Release Summary
+Hotfix Release `v3.15.1` resolving `httpx.UnsupportedProtocol: Request URL is missing an 'http://' or 'https://' protocol` runtime error in GitHub Actions. Implemented `build_url()` helper in [`src/utils/http_client.py`](file:///C:/Users/antov/Developer/AuctionsScrapping/src/utils/http_client.py#L27) to guarantee absolute URL construction across all 9 portal clients regardless of `httpx.AsyncClient.base_url` evaluation.
+
+### Fixed
+- **URL Resolution Bug**: Replaced faulty `if self.client.base_url` checks across all 9 connectors with robust `build_url(path, base_fallback, client)` helper.
+
 ## [3.15.0] - 2026-09-02
 ### Release Summary
 Minor Feature & Competitive Advantage Release `v3.15.0` enhancing **Multi-Channel Secondary Market Pricing (`MarketPricer`)** and **Telegraph 1-Click Executive Bidding Summaries (`TelegraphPublisher`)**. Computes fast 7-day liquidation prices and B2B wholesale prices across Spanish and European recommerce platforms (Wallapop, eBay, Milanuncios, BackMarket, troc, AutoScout24), and publishes instant zero-latency bidding strategy briefs for Telegram alerts.
