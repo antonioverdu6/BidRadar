@@ -30,11 +30,11 @@
 - **Content**: Includes direct BOE links, financial ROI metrics, lot item descriptions, and perito PDF defect summaries.
 - **Security**: Token and chat ID isolated in local `.env` environment configuration.
 
-## 6. Cloud Automation Pillar (Dual CI/CD Pipeline Architecture - Consolidated Runners)
+## 6. Cloud Automation Pillar (Dual CI/CD Pipeline Architecture)
 - **PR & Feature CI Pipeline ([`.github/workflows/ci_pr_validation.yml`](file:///C:/Users/antov/Developer/AuctionsScrapping/.github/workflows/ci_pr_validation.yml))**:
   - Triggers on `pull_request` to `pro` or `push` to non-pro development branches (`test`, `feature/*`).
-  - **Single-Runner Consolidated Flow**: Executes module import validation (`pkgutil.walk_packages`), full Pytest suite (41/41 tests), and entrypoint compilation check within a single VM runner, cutting billable GHA minute usage by ~70%.
+  - **Parallel Job Validation Architecture**: Executes 3 independent jobs in parallel (`1. Dependencias e Imports`, `2. Test Suite`, `3. Build Check`) to provide instant, simultaneous status checks on pull requests.
 - **Production CD Pipeline ([`.github/workflows/daily_tracker.yml`](file:///C:/Users/antov/Developer/AuctionsScrapping/.github/workflows/daily_tracker.yml))**:
   - Triggers on `schedule` cron (07:30 AM CET daily) or manual dispatch (`workflow_dispatch`).
-  - **Single-Runner Production Execution**: Integrates pre-flight verification (imports & unit tests), multi-portal concurrent scraping (`asyncio.gather`), AI extraction, and database persistence sync (`git-auto-commit-action`) in 1 single execution job to minimize GitHub Actions billable minutes and prevent runner isolation context issues.
+  - **Single Execution Production Job**: Purely runs the scraper pipeline (`python main.py`) and commits the updated auction database (`storage/*`) back to repository in 1 single runner job.
 
