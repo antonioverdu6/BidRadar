@@ -18,6 +18,7 @@ from src.processing.market_pricer import MarketPricer
 from src.processing.appraiser import Appraiser
 from src.utils.storage import Storage
 from src.utils.alert_engine import AlertEngine
+from src.utils.http_client import get_async_client, close_shared_client
 from src.core.models import Auction, OpportunityTier
 from src.core.config import config
 
@@ -29,9 +30,10 @@ logging.basicConfig(
 logger = logging.getLogger(__name__)
 
 async def main():
-    logger.info("Starting Multi-Portal Auction Tracker pipeline (BOE + Escrapalia + e-Activos + Gobid)...")
+    logger.info("Starting Multi-Portal Auction Tracker pipeline (BOE + Escrapalia + e-Activos + Gobid + TGSS + Troostwijk)...")
     
-    boe_client = BoeClient()
+    shared_client = get_async_client()
+    boe_client = BoeClient(client=shared_client)
     await boe_client.initialize_session()
     
     extractor = None
@@ -105,7 +107,7 @@ async def main():
 
         # 1b. Fetch Escrapalia active tangible movable lots
         logger.info("Querying Escrapalia active tangible movable lots...")
-        esc_client = EscrapaliaClient()
+        esc_client = EscrapaliaClient(client=shared_client)
         try:
             esc_data = await esc_client.fetch_active_batches(page=1, page_size=50)
             batches = esc_data.get("data", []) or esc_data.get("items", []) or []
@@ -130,7 +132,7 @@ async def main():
 
         # 1c. Fetch e-Activos active tangible movable lots
         logger.info("Querying e-Activos active tangible movable lots...")
-        eact_client = EActivosClient()
+        eact_client = EActivosClient(client=shared_client)
         try:
             eact_auctions = await eact_client.fetch_active_auctions()
             eact_count = 0
@@ -157,7 +159,7 @@ async def main():
 
         # 1d. Fetch Gobid active tangible movable lots
         logger.info("Querying Gobid active tangible movable lots...")
-        gobid_client = GobidClient()
+        gobid_client = GobidClient(client=shared_client)
         try:
             gobid_auctions = await gobid_client.fetch_active_auctions()
             gobid_count = 0
@@ -184,7 +186,7 @@ async def main():
 
         # 1e. Fetch TGSS active tangible movable lots
         logger.info("Querying TGSS (Seguridad Social) active tangible movable lots...")
-        tgss_client = TgssClient()
+        tgss_client = TgssClient(client=shared_client)
         try:
             tgss_auctions = await tgss_client.fetch_active_auctions()
             tgss_count = 0
@@ -211,7 +213,7 @@ async def main():
 
         # 1f. Fetch Troostwijk active tangible movable lots
         logger.info("Querying Troostwijk Auctions active tangible movable lots...")
-        troost_client = TroostwijkClient()
+        troost_client = TroostwijkClient(client=shared_client)
         try:
             troost_auctions = await troost_client.fetch_active_auctions()
             troost_count = 0
@@ -253,7 +255,7 @@ async def main():
             pdf_text_blocks = []
             
             if source == "ESCRAPALIA":
-                esc_client = EscrapaliaClient()
+                esc_client = EscrapaliaClient(client=shared_client)
                 try:
                     raw_detail = await esc_client.fetch_batch_detail(auction_data["hash"])
                     if not raw_detail:
@@ -435,6 +437,7 @@ async def main():
                 logger.error(f"Failed to send fallback daily summary: {summary_err}")
     finally:
         await boe_client.close()
+        await close_shared_client()
         logger.info("Pipeline finished.")
 
 if __name__ == "__main__":

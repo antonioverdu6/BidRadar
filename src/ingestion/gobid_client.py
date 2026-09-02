@@ -5,6 +5,7 @@ from selectolax.parser import HTMLParser
 from datetime import datetime
 from src.ingestion.base_client import BaseAuctionClient
 from src.core.models import RawAuction
+from src.utils.http_client import get_async_client
 
 logger = logging.getLogger(__name__)
 
@@ -13,18 +14,10 @@ class GobidClient(BaseAuctionClient):
 
     BASE_URL = "https://www.gobid.es"
 
-    def __init__(self, timeout: int = 30):
+    def __init__(self, timeout: int = 30, client: Optional[httpx.AsyncClient] = None):
         self.timeout = timeout
-        self.client = httpx.AsyncClient(
-            base_url=self.BASE_URL,
-            timeout=self.timeout,
-            follow_redirects=True,
-            headers={
-                "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36",
-                "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
-                "Accept-Language": "es-ES,es;q=0.9,en;q=0.8"
-            }
-        )
+        self.is_external_client = client is not None
+        self.client = client or get_async_client(timeout=float(timeout))
 
     @property
     def portal_id(self) -> str:
@@ -35,8 +28,8 @@ class GobidClient(BaseAuctionClient):
         logger.info("Fetching active auctions from Gobid España...")
         auctions: List[RawAuction] = []
         try:
-            # Fetch active tangible lot listings
-            response = await self.client.get("/es/subastas-bienes-muebles")
+            url = f"{self.BASE_URL}/es/subastas-bienes-muebles" if not self.client.base_url else "/es/subastas-bienes-muebles"
+            response = await self.client.get(url)
             response.raise_for_status()
             auctions = self.parse_auction_list(response.text)
             logger.info(f"Successfully fetched {len(auctions)} active auctions from Gobid España.")
@@ -69,7 +62,6 @@ class GobidClient(BaseAuctionClient):
 
                 title = title_node.text(strip=True) if title_node else "Subasta Gobid"
                 
-                # Exclude Real Estate / Inmuebles
                 lower_title = title.lower()
                 if any(kw in lower_title for kw in ["piso", "vivienda", "finca", "terreno", "local", "nave"]):
                     continue
@@ -106,4 +98,5 @@ class GobidClient(BaseAuctionClient):
         return results
 
     async def close(self) -> None:
-        await self.client.aclose()
+        if not self.is_external_client:
+            await self.client.aclose()

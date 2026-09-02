@@ -2,6 +2,7 @@ import logging
 import time
 from typing import Any, Dict, Optional
 import httpx
+from src.utils.http_client import get_async_client
 
 logger = logging.getLogger(__name__)
 
@@ -12,21 +13,12 @@ class EscrapaliaClient:
     API_BASE_URL = "https://api.escrapalia.com"
     WEB_BASE_URL = "https://www.escrapalia.com"
 
-    def __init__(self, timeout: int = 30):
+    def __init__(self, timeout: int = 30, client: Optional[httpx.AsyncClient] = None):
         self.timeout = timeout
         self.access_token: Optional[str] = None
         self.token_expiry: float = 0.0
-        self.client = httpx.AsyncClient(
-            base_url=self.API_BASE_URL,
-            timeout=self.timeout,
-            follow_redirects=True,
-            headers={
-                "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36",
-                "Accept": "application/json, text/plain, */*",
-                "Origin": self.WEB_BASE_URL,
-                "Referer": f"{self.WEB_BASE_URL}/"
-            }
-        )
+        self.is_external_client = client is not None
+        self.client = client or get_async_client(timeout=float(timeout))
 
     async def ensure_token(self) -> str:
         """Obtains or refreshes an anonymous public client OAuth token from IdentityServer."""
@@ -43,15 +35,14 @@ class EscrapaliaClient:
         }
         headers = {"Content-Type": "application/x-www-form-urlencoded"}
 
-        async with httpx.AsyncClient(timeout=15) as auth_client:
-            response = await auth_client.post(self.AUTH_URL, data=token_data, headers=headers)
-            response.raise_for_status()
-            payload = response.json()
-            self.access_token = payload["access_token"]
-            expires_in = payload.get("expires_in", 3600)
-            self.token_expiry = now + expires_in
-            logger.info("Successfully authenticated with Escrapalia OAuth IdentityServer.")
-            return self.access_token
+        response = await self.client.post(self.AUTH_URL, data=token_data, headers=headers)
+        response.raise_for_status()
+        payload = response.json()
+        self.access_token = payload["access_token"]
+        expires_in = payload.get("expires_in", 3600)
+        self.token_expiry = now + expires_in
+        logger.info("Successfully authenticated with Escrapalia OAuth IdentityServer.")
+        return self.access_token
 
     async def fetch_active_batches(self, page: int = 1, page_size: int = 50) -> Dict[str, Any]:
         """Fetches active auction batches with pagination."""
@@ -62,7 +53,8 @@ class EscrapaliaClient:
             "pageSize": page_size
         }
         try:
-            response = await self.client.get("/api/web/batch", params=params, headers=headers)
+            url = f"{self.API_BASE_URL}/api/web/batch" if not self.client.base_url else "/api/web/batch"
+            response = await self.client.get(url, params=params, headers=headers)
             response.raise_for_status()
             return response.json()
         except httpx.HTTPError as e:
@@ -75,7 +67,8 @@ class EscrapaliaClient:
         headers = {"Authorization": f"Bearer {token}"}
         params = {"hash": hash_str}
         try:
-            response = await self.client.get("/api/web/batch/detail", params=params, headers=headers)
+            url = f"{self.API_BASE_URL}/api/web/batch/detail" if not self.client.base_url else "/api/web/batch/detail"
+            response = await self.client.get(url, params=params, headers=headers)
             response.raise_for_status()
             return response.json()
         except httpx.HTTPError as e:
@@ -83,5 +76,6 @@ class EscrapaliaClient:
             return {}
 
     async def close(self):
-        """Closes the underlying HTTP client session."""
-        await self.client.aclose()
+        """Closes the underlying HTTP client session if not using a shared pool."""
+        if not self.is_external_client:
+            await self.client.aclose()

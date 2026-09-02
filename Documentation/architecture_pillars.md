@@ -1,7 +1,8 @@
 # Architecture Pillars: BOE Auction Tracker
 
 ## 1. Ingestion Pillar
-- **Strategy**: Asynchronous HTTP fetching using `httpx` for high performance.
+- **Strategy**: Asynchronous HTTP fetching using `httpx` with a shared singleton connection session pool (`get_async_client()`).
+- **Connection Optimization**: High-performance HTTP connection pooling (`max_keepalive_connections=20`, `max_connections=30`) eliminating socket churn and TLS handshake overhead across all portal connectors.
 - **Resilience**: Pattern-based HTML parsing with `selectolax` (Lexbor engine).
 - **PDF Extraction**: Automated download and text extraction of attached judicial edicts & perito valuation reports (`.pdf`) using `PdfParser` (`pypdf`).
 - **Multi-Portal Ingestion Architecture**: Supports public judicial BOE auctions (`BoeClient`), commercial B2B liquidations (`EscrapaliaClient`), bankruptcy portals (`EActivosClient`, `GobidClient`), Seguridad Social seized asset auctions (`TgssClient`), and European industrial liquidation portals (`TroostwijkClient`).
