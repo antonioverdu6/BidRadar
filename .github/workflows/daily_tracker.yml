@@ -1,4 +1,4 @@
-name: BOE Auction Tracker Production CD Pipeline
+name: Daily Pipeline
 
 on:
   schedule:
@@ -9,8 +9,8 @@ on:
     branches: [ pro ]
 
 jobs:
-  stage-1-preflight-checks:
-    name: "Stage 1: Pre-flight Validation & Unit Tests"
+  preflight-check:
+    name: 1. Pre-flight Check
     runs-on: ubuntu-latest
 
     steps:
@@ -28,16 +28,16 @@ jobs:
           python -m pip install --upgrade pip
           pip install -r requirements.txt
 
-      - name: Validate module imports & AST structure
+      - name: Validate module imports
         run: |
-          python -c "import pkgutil, importlib, src; [importlib.import_module(name) for _, name, _ in pkgutil.walk_packages(src.__path__, src.__name__ + '.')]; print('Pre-flight module imports validated successfully!')"
+          python -c "import pkgutil, importlib, src; [importlib.import_module(name) for _, name, _ in pkgutil.walk_packages(src.__path__, src.__name__ + '.')]; print('Imports OK')"
 
-      - name: Run Pytest test suite
+      - name: Run Pytest
         run: pytest --maxfail=1 --disable-warnings
 
-  stage-2-production-execution:
-    name: "Stage 2: Production Pipeline Execution"
-    needs: stage-1-preflight-checks
+  run-pipeline:
+    name: 2. Ingesta y Alertas
+    needs: preflight-check
     runs-on: ubuntu-latest
 
     steps:
@@ -62,9 +62,9 @@ jobs:
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
         run: python main.py
 
-  stage-3-persistence-sync:
-    name: "Stage 3: Persistence & Database Auto-Commit"
-    needs: stage-2-production-execution
+  save-database:
+    name: 3. Guardar BD
+    needs: run-pipeline
     runs-on: ubuntu-latest
 
     steps:

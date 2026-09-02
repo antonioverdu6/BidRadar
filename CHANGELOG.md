@@ -1,5 +1,12 @@
 # Changelog
 
+## [3.9.1] - 2026-09-02
+### Release Summary
+Patch Release `v3.9.1` simplifying GitHub Actions workflow and job display names for UI legibility. Shortened pipeline names to `PR Validation` and `Daily Pipeline` with concise job titles (`1. Dependencias e Imports`, `2. Test Suite`, `3. Build Check` / `1. Pre-flight Check`, `2. Ingesta y Alertas`, `3. Guardar BD`).
+
+### Refactored
+- Simplified workflow and job names in [`.github/workflows/ci_pr_validation.yml`](file:///C:/Users/antov/Developer/AuctionsScrapping/.github/workflows/ci_pr_validation.yml) and [`.github/workflows/daily_tracker.yml`](file:///C:/Users/antov/Developer/AuctionsScrapping/.github/workflows/daily_tracker.yml).
+
 ## [3.9.0] - 2026-09-02
 ### Release Summary
 Minor Feature Release `v3.9.0` implementing a **Dual-Pipeline CI/CD Architecture**. Created [`ci_pr_validation.yml`](file:///C:/Users/antov/Developer/AuctionsScrapping/.github/workflows/ci_pr_validation.yml) for PR & Branch Validation (Stage 1: Imports/Dependencies -> Stage 2: Pytest Suite -> Stage 3: Build & Entrypoint Dry-Run Validation) and upgraded [`daily_tracker.yml`](file:///C:/Users/antov/Developer/AuctionsScrapping/.github/workflows/daily_tracker.yml) for Production CD Execution (Stage 1: Pre-flight Validation -> Stage 2: Ingestion & Alert Pipeline -> Stage 3: Persistence Sync).

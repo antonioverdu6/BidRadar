@@ -1,4 +1,4 @@
-name: CI PR & Branch Validation Pipeline
+name: PR Validation
 
 on:
   pull_request:
@@ -7,8 +7,8 @@ on:
     branches-ignore: [ pro ]
 
 jobs:
-  stage-1-lint-and-dependencies:
-    name: "Stage 1: Check Dependencies & Module Imports"
+  deps-and-imports:
+    name: 1. Dependencias e Imports
     runs-on: ubuntu-latest
 
     steps:
@@ -26,13 +26,13 @@ jobs:
           python -m pip install --upgrade pip
           pip install -r requirements.txt
 
-      - name: Validate module AST imports & package structure
+      - name: Validate module imports
         run: |
-          python -c "import pkgutil, importlib, src; [importlib.import_module(name) for _, name, _ in pkgutil.walk_packages(src.__path__, src.__name__ + '.')]; print('All module imports validated successfully!')"
+          python -c "import pkgutil, importlib, src; [importlib.import_module(name) for _, name, _ in pkgutil.walk_packages(src.__path__, src.__name__ + '.')]; print('Imports OK')"
 
-  stage-2-unit-integration-tests:
-    name: "Stage 2: Execute Pytest Suite"
-    needs: stage-1-lint-and-dependencies
+  unit-tests:
+    name: 2. Test Suite
+    needs: deps-and-imports
     runs-on: ubuntu-latest
 
     steps:
@@ -50,12 +50,12 @@ jobs:
           python -m pip install --upgrade pip
           pip install -r requirements.txt
 
-      - name: Run Pytest test suite
+      - name: Run Pytest
         run: pytest --maxfail=1 --disable-warnings
 
-  stage-3-build-validation:
-    name: "Stage 3: Build & Entrypoint Dry-Run Validation"
-    needs: stage-2-unit-integration-tests
+  build-check:
+    name: 3. Build Check
+    needs: unit-tests
     runs-on: ubuntu-latest
 
     steps:
@@ -73,6 +73,6 @@ jobs:
           python -m pip install --upgrade pip
           pip install -r requirements.txt
 
-      - name: Validate entrypoint syntax and initialization
+      - name: Validate entrypoint compilation
         run: |
-          python -c "import main; print('Entrypoint main.py compiled and initialized cleanly!')"
+          python -c "import main; print('Build OK')"
