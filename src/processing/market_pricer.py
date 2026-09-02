@@ -1,3 +1,4 @@
+import os
 import time
 import logging
 import httpx
@@ -27,7 +28,7 @@ from src.processing.price_cache import PriceCache
 
 class MarketPricer:
     def __init__(self, model_name: str = "gemini-2.5-flash"):
-        api_key = config.GOOGLE_API_KEY or config.GEMINI_API_KEY
+        api_key = config.GOOGLE_API_KEY or config.GEMINI_API_KEY or os.getenv("GOOGLE_API_KEY") or os.getenv("GEMINI_API_KEY")
         if not api_key:
             raise ValueError("GOOGLE_API_KEY or GEMINI_API_KEY must be configured.")
         self.client = genai.Client(api_key=api_key)

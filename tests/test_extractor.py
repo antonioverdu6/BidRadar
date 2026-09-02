@@ -5,9 +5,10 @@ from src.processing.gemini_extractor import GeminiExtractor, ItemDetailsList
 
 def test_gemini_extractor_empty_text():
     with patch.dict("os.environ", {"GOOGLE_API_KEY": "fake_key"}):
-        extractor = GeminiExtractor()
-        items = extractor.extract_items("")
-        assert items == []
+        with patch("src.processing.gemini_extractor.genai.Client"):
+            extractor = GeminiExtractor()
+            items = extractor.extract_items("")
+            assert items == []
 
 def test_gemini_extractor_mocked_success():
     mock_items = [

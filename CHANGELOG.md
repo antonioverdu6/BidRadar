@@ -1,5 +1,13 @@
 # Changelog
 
+## [3.9.3] - 2026-09-02
+### Release Summary
+Patch Release `v3.9.3` resolving `ValueError: GOOGLE_API_KEY or GEMINI_API_KEY must be set in the environment` in [`tests/test_extractor.py`](file:///C:/Users/antov/Developer/AuctionsScrapping/tests/test_extractor.py#L7). Added dynamic `os.getenv` fallback check in [`GeminiExtractor.__init__`](file:///C:/Users/antov/Developer/AuctionsScrapping/src/processing/gemini_extractor.py#L22) and [`MarketPricer.__init__`](file:///C:/Users/antov/Developer/AuctionsScrapping/src/processing/market_pricer.py#L30) to evaluate patched test environments correctly when `config` is pre-imported.
+
+### Fixed
+- Updated API key evaluation in [`GeminiExtractor.__init__`](file:///C:/Users/antov/Developer/AuctionsScrapping/src/processing/gemini_extractor.py#L22) and [`MarketPricer.__init__`](file:///C:/Users/antov/Developer/AuctionsScrapping/src/processing/market_pricer.py#L30) to include dynamic `os.getenv` lookup.
+- Patched `genai.Client` in [`test_gemini_extractor_empty_text`](file:///C:/Users/antov/Developer/AuctionsScrapping/tests/test_extractor.py#L7).
+
 ## [3.9.2] - 2026-09-02
 ### Release Summary
 Patch Release `v3.9.2` resolving `ModuleNotFoundError: No module named 'src'` during Pytest execution on Linux GitHub Actions runners. Configured [`pytest.ini`](file:///C:/Users/antov/Developer/AuctionsScrapping/pytest.ini#L1) with `pythonpath = .` and updated workflow steps to execute `python -m pytest`.
