@@ -1,5 +1,13 @@
 # Changelog
 
+## [3.9.4] - 2026-09-02
+### Release Summary
+Patch Release `v3.9.4` hardening [`main.py`](file:///C:/Users/antov/Developer/AuctionsScrapping/main.py#L37) against missing environment secrets. Wrapped `GeminiExtractor`, `MarketPricer`, and `AlertEngine` initializations in graceful `try-except` blocks with heuristic fallback mode when secrets are unconfigured in GitHub Repository Secrets.
+
+### Fixed
+- Added graceful initialization safeguards for `GeminiExtractor`, `MarketPricer`, and `AlertEngine` in [`main.py`](file:///C:/Users/antov/Developer/AuctionsScrapping/main.py#L37).
+- Implemented heuristic lot parsing fallback in [`main.py`](file:///C:/Users/antov/Developer/AuctionsScrapping/main.py#L380) when `extractor`, `pricer`, or `alert_engine` are disabled due to missing repository secrets.
+
 ## [3.9.3] - 2026-09-02
 ### Release Summary
 Patch Release `v3.9.3` resolving `ValueError: GOOGLE_API_KEY or GEMINI_API_KEY must be set in the environment` in [`tests/test_extractor.py`](file:///C:/Users/antov/Developer/AuctionsScrapping/tests/test_extractor.py#L7). Added dynamic `os.getenv` fallback check in [`GeminiExtractor.__init__`](file:///C:/Users/antov/Developer/AuctionsScrapping/src/processing/gemini_extractor.py#L22) and [`MarketPricer.__init__`](file:///C:/Users/antov/Developer/AuctionsScrapping/src/processing/market_pricer.py#L30) to evaluate patched test environments correctly when `config` is pre-imported.

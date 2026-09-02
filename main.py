@@ -34,9 +34,23 @@ async def main():
     boe_client = BoeClient()
     await boe_client.initialize_session()
     
-    extractor = GeminiExtractor()
-    pricer = MarketPricer()
-    alert_engine = AlertEngine()
+    extractor = None
+    try:
+        extractor = GeminiExtractor()
+    except ValueError as e:
+        logger.warning(f"GeminiExtractor disabled: {e}. Set GEMINI_API_KEY in GitHub Repository Secrets.")
+
+    pricer = None
+    try:
+        pricer = MarketPricer()
+    except ValueError as e:
+        logger.warning(f"MarketPricer disabled: {e}. Set GEMINI_API_KEY in GitHub Repository Secrets.")
+
+    alert_engine = None
+    try:
+        alert_engine = AlertEngine()
+    except ValueError as e:
+        logger.warning(f"AlertEngine disabled: {e}. Set TELEGRAM_BOT_TOKEN and TELEGRAM_CHAT_ID in GitHub Repository Secrets.")
     
     start_time = time.time()
     gold_count = 0
@@ -366,15 +380,22 @@ async def main():
                 continue
 
             # 3. Extract structured items and quantitative PDF analysis via Gemini
-            logger.info(f"Extracting items for {auction_id} using GeminiExtractor...")
-            auction.items = extractor.extract_items(raw_description)
-            
-            if pdf_text_blocks:
-                logger.info(f"Analyzing quantitative PDF insights for {auction_id}...")
-                auction.pdf_analysis = extractor.analyze_pdf_text("\n".join(pdf_text_blocks))
+            if extractor:
+                logger.info(f"Extracting items for {auction_id} using GeminiExtractor...")
+                auction.items = extractor.extract_items(raw_description)
+                
+                if pdf_text_blocks:
+                    logger.info(f"Analyzing quantitative PDF insights for {auction_id}...")
+                    auction.pdf_analysis = extractor.analyze_pdf_text("\n".join(pdf_text_blocks))
+            else:
+                from src.core.models import ItemDetails
+                auction.items = [ItemDetails(description=raw_description[:300])]
             
             # 4. Enrich lot items with PriceCache / live market prices and appraise
-            auction = pricer.enrich_auction_items(auction)
+            if pricer:
+                auction = pricer.enrich_auction_items(auction)
+            else:
+                auction.valuation = Appraiser.appraise(auction)
             
             # 5. Persist to relational DB and send real-time alert if GOLD/SILVER
             Storage.save_auction(auction)
@@ -386,30 +407,33 @@ async def main():
                     silver_count += 1
 
                 logger.info(f"!!! OPPORTUNITY FOUND ({source}): {auction_id} - Tier: {auction.valuation.tier.value} - ROI: {auction.valuation.roi:.2f}%")
-                await alert_engine.send_auction_alert(auction)
+                if alert_engine:
+                    await alert_engine.send_auction_alert(auction)
 
         # 6. Send friendly daily summary digest
         elapsed = time.time() - start_time
-        await alert_engine.send_daily_summary(
-            total_scanned=len(found_auctions),
-            gold_count=gold_count,
-            silver_count=silver_count,
-            elapsed_time_sec=elapsed
-        )
+        if alert_engine:
+            await alert_engine.send_daily_summary(
+                total_scanned=len(found_auctions),
+                gold_count=gold_count,
+                silver_count=silver_count,
+                elapsed_time_sec=elapsed
+            )
 
     except Exception as e:
         logger.error(f"Pipeline failed: {e}", exc_info=True)
         # Attempt to dispatch summary digest on failure if alert engine initialized
-        try:
-            elapsed = time.time() - start_time
-            await alert_engine.send_daily_summary(
-                total_scanned=len(found_auctions) if 'found_auctions' in locals() else 0,
-                gold_count=gold_count if 'gold_count' in locals() else 0,
-                silver_count=silver_count if 'silver_count' in locals() else 0,
-                elapsed_time_sec=elapsed
-            )
-        except Exception as summary_err:
-            logger.error(f"Failed to send fallback daily summary: {summary_err}")
+        if alert_engine:
+            try:
+                elapsed = time.time() - start_time
+                await alert_engine.send_daily_summary(
+                    total_scanned=len(found_auctions) if 'found_auctions' in locals() else 0,
+                    gold_count=gold_count if 'gold_count' in locals() else 0,
+                    silver_count=silver_count if 'silver_count' in locals() else 0,
+                    elapsed_time_sec=elapsed
+                )
+            except Exception as summary_err:
+                logger.error(f"Failed to send fallback daily summary: {summary_err}")
     finally:
         await boe_client.close()
         logger.info("Pipeline finished.")
