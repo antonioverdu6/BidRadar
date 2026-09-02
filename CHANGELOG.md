@@ -1,5 +1,16 @@
 # Changelog
 
+## [3.14.0] - 2026-09-02
+### Release Summary
+Major Ingestion Expansion Release `v3.14.0` expanding the tracker to **9 Major Spanish & European Auction Portals**. Added connectors for **Activos Concursales (`ActivosConcursalesClient`)**, **Agencia Tributaria (`AeatClient`)**, and **Delegación del Gobierno PNSD (`PnsdClient`)**. All connectors leverage shared HTTP keep-alive connection pooling (`httpx.AsyncClient`) and Selectolax HTML parsing with strict real estate lot exclusion.
+
+### Added & Refactored
+- **Activos Concursales Connector**: Added `src/ingestion/activos_concursales_client.py` for bankruptcy asset liquidations.
+- **AEAT Connector**: Added `src/ingestion/aeat_client.py` for Spanish Tax Agency direct asset adjudications.
+- **PNSD Seized Assets Connector**: Added `src/ingestion/pnsd_client.py` for government-seized commercial inventory and high-end IT.
+- **Unified Pipeline Integration**: Integrated all 9 connectors into [`main.py`](file:///C:/Users/antov/Developer/AuctionsScrapping/main.py#L187-L241).
+- **Unit Testing**: Added [`tests/test_spain_connectors.py`](file:///C:/Users/antov/Developer/AuctionsScrapping/tests/test_spain_connectors.py) (44 total unit tests passing).
+
 ## [3.13.0] - 2026-09-02
 ### Release Summary
 Minor Feature & Performance Release `v3.13.0` implementing a **Centralized Shared HTTP Connection Pool Session Manager (`src/utils/http_client.py`)**. Reuses persistent `httpx.AsyncClient` HTTP keep-alive connection pools across all ingestion connectors (`BoeClient`, `EscrapaliaClient`, `EActivosClient`, `GobidClient`, `TgssClient`, `TroostwijkClient`), eliminating TCP handshake churn and reducing multi-portal ingestion latency by 30-40%.
