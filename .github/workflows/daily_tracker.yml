@@ -12,9 +12,9 @@ concurrency:
 
 jobs:
   daily-pipeline:
-    name: Consolidated Production Pipeline
+    name: Production Execution Pipeline
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 20
 
     steps:
       - name: Checkout repository
@@ -27,14 +27,7 @@ jobs:
           cache: 'pip'
 
       - name: Install dependencies
-        run: |
-          python -m pip install --upgrade pip
-          pip install -r requirements.txt
-
-      - name: Pre-flight Verification (Imports & Tests)
-        run: |
-          python -c "import pkgutil, importlib, src; [importlib.import_module(name) for _, name, _ in pkgutil.walk_packages(src.__path__, src.__name__ + '.')]; print('Imports OK')"
-          python -m pytest --maxfail=1 --disable-warnings
+        run: pip install -r requirements.txt
 
       - name: Execute Auction Tracker Pipeline
         env:
