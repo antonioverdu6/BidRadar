@@ -1,5 +1,14 @@
 # Changelog
 
+## [3.8.0] - 2026-09-02
+### Release Summary
+Minor Feature Release `v3.8.0` implementing a **Multi-Stage Robust CI/CD Pipeline ([`.github/workflows/daily_tracker.yml`](file:///C:/Users/antov/Developer/AuctionsScrapping/.github/workflows/daily_tracker.yml))**. Establishes a 2-stage execution flow: Stage 1 (`validate-and-test`) validates dependencies, imports, and runs the Pytest suite; Stage 2 (`run-production-pipeline`) executes the tracker pipeline and commits updated storage database back to the repo.
+
+### Added & Refactored
+- Redesigned [`.github/workflows/daily_tracker.yml`](file:///C:/Users/antov/Developer/AuctionsScrapping/.github/workflows/daily_tracker.yml) into a 2-stage architecture (`validate-and-test` -> `run-production-pipeline`).
+- Added automated runtime module import verification (`pkgutil.walk_packages`) and Pytest suite execution prior to production run.
+- Updated Cloud Automation Pillar documentation in [`Documentation/architecture_pillars.md`](file:///C:/Users/antov/Developer/AuctionsScrapping/Documentation/architecture_pillars.md#L33).
+
 ## [3.7.6] - 2026-09-02
 ### Release Summary
 Patch Release `v3.7.6` resolving `NameError: name 'Optional' is not defined` in [`src/processing/gemini_extractor.py`](file:///C:/Users/antov/Developer/AuctionsScrapping/src/processing/gemini_extractor.py#L2). Updated typing imports and model references at top level.

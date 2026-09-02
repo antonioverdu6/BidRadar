@@ -1,4 +1,4 @@
-name: BOE Auction Tracker Daily Pipeline
+name: BOE Auction Tracker Robust Pipeline
 
 on:
   schedule:
@@ -7,14 +7,40 @@ on:
   workflow_dispatch: # Allows manual execution from GitHub UI
 
 jobs:
-  run-pipeline:
+  validate-and-test:
+    name: 1. Validate & Test Suite
     runs-on: ubuntu-latest
 
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
         with:
-          ref: pro
+          python-version: '3.12'
+          cache: 'pip'
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Validate module imports & syntax
+        run: |
+          python -c "import pkgutil, importlib, src; [importlib.import_module(name) for _, name, _ in pkgutil.walk_packages(src.__path__, src.__name__ + '.')]; print('All module imports validated successfully!')"
+
+      - name: Run Pytest test suite
+        run: pytest
+
+  run-production-pipeline:
+    name: 2. Production Execution & Storage Commit
+    needs: validate-and-test
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
 
       - name: Set up Python 3.12
         uses: actions/setup-python@v5
@@ -39,4 +65,3 @@ jobs:
         with:
           commit_message: "auto: update auction storage database [skip ci]"
           file_pattern: "storage/*"
-          branch: pro
