@@ -1,5 +1,12 @@
 # Changelog
 
+## [3.10.2] - 2026-09-02
+### Release Summary
+Patch Release `v3.10.2` mapping optional `BOE_SESSION_COOKIE` environment variable in [`.github/workflows/daily_tracker.yml`](file:///C:/Users/antov/Developer/AuctionsScrapping/.github/workflows/daily_tracker.yml#L74).
+
+### Added
+- Added `BOE_SESSION_COOKIE: ${{ secrets.BOE_SESSION_COOKIE }}` secret mapping in [`.github/workflows/daily_tracker.yml`](file:///C:/Users/antov/Developer/AuctionsScrapping/.github/workflows/daily_tracker.yml#L74).
+
 ## [3.10.1] - 2026-09-02
 ### Release Summary
 Documentation Patch Release `v3.10.1` defining the strategic design architecture for **LLM Provider Decoupling & 0-Token Local Extraction**. Created [`Documentation/llm_decoupling_and_local_extraction_plan.md`](file:///C:/Users/antov/Developer/AuctionsScrapping/Documentation/llm_decoupling_and_local_extraction_plan.md#L1) and updated [`Documentation/pending_tasks.md`](file:///C:/Users/antov/Developer/AuctionsScrapping/Documentation/pending_tasks.md#L17) setting this as Task #1 for the afternoon session.
