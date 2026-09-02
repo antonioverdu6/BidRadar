@@ -24,6 +24,15 @@ def get_async_client(timeout: float = 30.0) -> httpx.AsyncClient:
         logger.info("Initialized shared HTTP connection pool session.")
     return _shared_client
 
+def build_url(path: str, base_fallback: str, client: Optional[httpx.AsyncClient] = None) -> str:
+    """Safely constructs absolute URLs ensuring scheme and domain exist regardless of httpx.AsyncClient base_url configuration."""
+    if path.startswith("http://") or path.startswith("https://"):
+        return path
+    if client and client.base_url and str(client.base_url).strip("/"):
+        base = str(client.base_url).rstrip("/")
+        return f"{base}/{path.lstrip('/')}"
+    return f"{base_fallback.rstrip('/')}/{path.lstrip('/')}"
+
 async def close_shared_client() -> None:
     """Closes the shared HTTP connection pool session if active."""
     global _shared_client

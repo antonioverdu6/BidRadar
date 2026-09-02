@@ -5,7 +5,7 @@ from selectolax.parser import HTMLParser
 from datetime import datetime
 from src.ingestion.base_client import BaseAuctionClient
 from src.core.models import RawAuction
-from src.utils.http_client import get_async_client
+from src.utils.http_client import get_async_client, build_url
 
 logger = logging.getLogger(__name__)
 
@@ -28,10 +28,10 @@ class TgssClient(BaseAuctionClient):
         logger.info("Fetching active seized asset auctions from TGSS (Seguridad Social)...")
         auctions: List[RawAuction] = []
         try:
-            url1 = f"{self.BASE_URL}/wps/portal/wss/internet/SubastasBienesMuebles" if not self.client.base_url else "/wps/portal/wss/internet/SubastasBienesMuebles"
+            url1 = build_url("/wps/portal/wss/internet/SubastasBienesMuebles", self.BASE_URL, self.client)
             response = await self.client.get(url1)
             if response.status_code != 200:
-                url2 = f"{self.BASE_URL}/wps/portal/wss/internet/SubastasBienes" if not self.client.base_url else "/wps/portal/wss/internet/SubastasBienes"
+                url2 = build_url("/wps/portal/wss/internet/SubastasBienes", self.BASE_URL, self.client)
                 response = await self.client.get(url2)
             
             if response.status_code == 200:

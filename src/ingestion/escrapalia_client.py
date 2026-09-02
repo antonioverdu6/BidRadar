@@ -2,7 +2,7 @@ import logging
 import time
 from typing import Any, Dict, Optional
 import httpx
-from src.utils.http_client import get_async_client
+from src.utils.http_client import get_async_client, build_url
 
 logger = logging.getLogger(__name__)
 
@@ -53,7 +53,7 @@ class EscrapaliaClient:
             "pageSize": page_size
         }
         try:
-            url = f"{self.API_BASE_URL}/api/web/batch" if not self.client.base_url else "/api/web/batch"
+            url = build_url("/api/web/batch", self.API_BASE_URL, self.client)
             response = await self.client.get(url, params=params, headers=headers)
             response.raise_for_status()
             return response.json()
@@ -67,7 +67,7 @@ class EscrapaliaClient:
         headers = {"Authorization": f"Bearer {token}"}
         params = {"hash": hash_str}
         try:
-            url = f"{self.API_BASE_URL}/api/web/batch/detail" if not self.client.base_url else "/api/web/batch/detail"
+            url = build_url("/api/web/batch/detail", self.API_BASE_URL, self.client)
             response = await self.client.get(url, params=params, headers=headers)
             response.raise_for_status()
             return response.json()

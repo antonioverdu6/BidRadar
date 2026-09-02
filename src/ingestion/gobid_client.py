@@ -5,7 +5,7 @@ from selectolax.parser import HTMLParser
 from datetime import datetime
 from src.ingestion.base_client import BaseAuctionClient
 from src.core.models import RawAuction
-from src.utils.http_client import get_async_client
+from src.utils.http_client import get_async_client, build_url
 
 logger = logging.getLogger(__name__)
 
@@ -28,7 +28,7 @@ class GobidClient(BaseAuctionClient):
         logger.info("Fetching active auctions from Gobid España...")
         auctions: List[RawAuction] = []
         try:
-            url = f"{self.BASE_URL}/es/subastas-bienes-muebles" if not self.client.base_url else "/es/subastas-bienes-muebles"
+            url = build_url("/es/subastas-bienes-muebles", self.BASE_URL, self.client)
             response = await self.client.get(url)
             response.raise_for_status()
             auctions = self.parse_auction_list(response.text)

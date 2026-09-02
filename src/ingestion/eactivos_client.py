@@ -5,14 +5,14 @@ from selectolax.parser import HTMLParser
 from datetime import datetime
 from src.ingestion.base_client import BaseAuctionClient
 from src.core.models import RawAuction
-from src.utils.http_client import get_async_client
+from src.utils.http_client import get_async_client, build_url
 
 logger = logging.getLogger(__name__)
 
 class EActivosClient(BaseAuctionClient):
-    """Client for ingesting liquidation & bankruptcy auctions from e-Activos (eactivos.com)."""
+    """Client for ingesting active auction listings from e-Activos (e-subastas.es)."""
 
-    BASE_URL = "https://www.eactivos.com"
+    BASE_URL = "https://www.e-subastas.es"
 
     def __init__(self, timeout: int = 30, client: Optional[httpx.AsyncClient] = None):
         self.timeout = timeout
@@ -25,14 +25,13 @@ class EActivosClient(BaseAuctionClient):
 
     async def fetch_active_auctions(self) -> List[RawAuction]:
         """Fetches and parses active tangible auction listings from e-Activos."""
-        logger.info("Fetching active liquidation auctions from e-Activos...")
+        logger.info("Fetching active auctions from e-Activos...")
         auctions: List[RawAuction] = []
         try:
-            url = f"{self.BASE_URL}/listado-de-lotes" if not self.client.base_url else "/listado-de-lotes"
+            url = build_url("/es/subastas", self.BASE_URL, self.client)
             response = await self.client.get(url)
             response.raise_for_status()
-            html = response.text
-            auctions = self.parse_auction_list(html)
+            auctions = self.parse_auction_list(response.text)
             logger.info(f"Successfully fetched {len(auctions)} active auctions from e-Activos.")
         except httpx.HTTPError as e:
             logger.error(f"Error fetching auctions from e-Activos: {e}")
@@ -44,33 +43,30 @@ class EActivosClient(BaseAuctionClient):
         """Parses HTML listing page from e-Activos into normalized RawAuction records."""
         tree = HTMLParser(html)
         results: List[RawAuction] = []
-        
-        cards = tree.css(".card-subasta, .item-subasta, .subasta-box, article.subasta")
+
+        cards = tree.css(".subasta-card, .lot-item, .card, div[class*='subasta']")
         if not cards:
-            cards = tree.css("div[class*='subasta'], div[class*='auction']")
+            cards = tree.css("a[href*='/subasta/'], a[href*='/lote/']")
 
         for card in cards:
             try:
-                title_node = card.css_first("h2, h3, .title, .subasta-titulo, a[class*='title']")
-                link_node = card.css_first("a[href*='/subasta/'], a[href*='/lote/']") or title_node
+                title_node = card.css_first(".title, .subasta-title, h2, h3, .card-title") or card
+                link_node = card.css_first("a") if card.tag != "a" else card
                 
-                if not link_node:
+                href = link_node.attributes.get("href", "") if link_node else ""
+                if not href or href == "#":
                     continue
 
-                href = link_node.attributes.get("href", "")
                 full_url = href if href.startswith("http") else f"{self.BASE_URL}{href}"
-                
-                source_id = href.rstrip("/").split("/")[-1] if href else f"eactivos_{len(results)+1}"
+                source_id = href.rstrip("/").split("/")[-1]
+
                 title = title_node.text(strip=True) if title_node else "Subasta e-Activos"
                 
                 lower_title = title.lower()
-                if any(kw in lower_title for kw in ["piso", "chalet", "terreno", "finca", "local comercial", "garaje", "nave industrial", "vivienda"]):
+                if any(kw in lower_title for kw in ["piso", "vivienda", "finca", "terreno", "local", "nave"]):
                     continue
 
-                desc_node = card.css_first(".description, .subasta-desc, p")
-                description = desc_node.text(strip=True) if desc_node else ""
-
-                price_node = card.css_first(".price, .precio, .puja-actual, span[class*='price']")
+                price_node = card.css_first(".precio, .price, .bid-amount, span[class*='price']")
                 starting_bid = 0.0
                 if price_node:
                     price_text = price_node.text(strip=True).replace(".", "").replace(",", ".").replace("€", "").strip()
@@ -79,7 +75,7 @@ class EActivosClient(BaseAuctionClient):
                     except ValueError:
                         starting_bid = 0.0
 
-                location_node = card.css_first(".location, .provincia, .subasta-ubicacion")
+                location_node = card.css_first(".location, .provincia")
                 location = location_node.text(strip=True) if location_node else "España"
 
                 raw_auction = RawAuction(
@@ -87,8 +83,8 @@ class EActivosClient(BaseAuctionClient):
                     source_auction_id=source_id,
                     url=full_url,
                     title=title,
-                    description=description,
-                    category_hint="Liquidation/Concursal",
+                    description=title,
+                    category_hint="Concursal",
                     end_date=datetime.now(),
                     starting_bid=starting_bid,
                     location=location,
