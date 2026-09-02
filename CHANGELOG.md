@@ -1,5 +1,14 @@
 # Changelog
 
+## [3.15.0] - 2026-09-02
+### Release Summary
+Minor Feature & Competitive Advantage Release `v3.15.0` enhancing **Multi-Channel Secondary Market Pricing (`MarketPricer`)** and **Telegraph 1-Click Executive Bidding Summaries (`TelegraphPublisher`)**. Computes fast 7-day liquidation prices and B2B wholesale prices across Spanish and European recommerce platforms (Wallapop, eBay, Milanuncios, BackMarket, troc, AutoScout24), and publishes instant zero-latency bidding strategy briefs for Telegram alerts.
+
+### Added & Refactored
+- **Multi-Channel Recommerce Pricing**: Updated `MarketPriceEstimate` in [`src/processing/market_pricer.py`](file:///C:/Users/antov/Developer/AuctionsScrapping/src/processing/market_pricer.py) to include `fast_sale_price`, `b2b_wholesale_price`, and European recommerce channel recommendations.
+- **Telegraph 1-Click Bidding Briefs**: Updated [`src/utils/telegraph_publisher.py`](file:///C:/Users/antov/Developer/AuctionsScrapping/src/utils/telegraph_publisher.py) to render zero-latency Instant View executive summary pages with target max bid limits, tax/logistics breakdown, direct auction URLs, and PDF court edict audits.
+- **Documentation**: Updated Financial and Alerting Pillars in [`Documentation/architecture_pillars.md`](file:///C:/Users/antov/Developer/AuctionsScrapping/Documentation/architecture_pillars.md#L16).
+
 ## [3.14.0] - 2026-09-02
 ### Release Summary
 Major Ingestion Expansion Release `v3.14.0` expanding the tracker to **9 Major Spanish & European Auction Portals**. Added connectors for **Activos Concursales (`ActivosConcursalesClient`)**, **Agencia Tributaria (`AeatClient`)**, and **Delegación del Gobierno PNSD (`PnsdClient`)**. All connectors leverage shared HTTP keep-alive connection pooling (`httpx.AsyncClient`) and Selectolax HTML parsing with strict real estate lot exclusion.

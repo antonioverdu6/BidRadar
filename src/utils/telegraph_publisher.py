@@ -17,7 +17,7 @@ class TelegraphPublisher:
 
         try:
             with httpx.Client(timeout=10) as client:
-                r = client.get("https://api.telegra.ph/createAccount", params={"short_name": "BOETracker", "author_name": "BOE Auction Tracker"})
+                r = client.get("https://api.telegra.ph/createAccount", params={"short_name": "AuctionTracker", "author_name": "Auction Tracker Pro"})
                 if r.status_code == 200:
                     data = r.json()
                     cls._access_token = data.get("result", {}).get("access_token")
@@ -28,36 +28,47 @@ class TelegraphPublisher:
 
     @classmethod
     def create_auction_page(cls, auction: Auction) -> Optional[str]:
-        """Creates a zero-latency Telegraph Instant View page for the auction."""
+        """Creates a zero-latency Telegraph Instant View executive summary page for 1-Click bidding."""
         token = cls.get_access_token()
         if not token:
             return None
 
         content_nodes: List[Dict[str, Any]] = []
 
-        # 1. Financial Valuation Block
         from src.utils.alert_engine import AlertEngine
         time_text = AlertEngine.format_time_remaining(auction.end_date)
+        portal_name = auction.portal_name if auction.portal_name else "BOE"
 
+        # 1. Header & Executive Bidding Strategy
+        content_nodes.extend([
+            {"tag": "h2", "children": [f"🚀 Ficha Ejecutiva de Subasta: {auction.auction_id}"]},
+            {"tag": "p", "children": [f"<b>Portal de Origen:</b> {portal_name} | <b>Estado:</b> {auction.status}"]},
+            {"tag": "p", "children": [time_text.replace("<b>", "").replace("</b>", "")]},
+            {"tag": "p", "children": [{"tag": "a", "attrs": {"href": auction.url}, "children": ["🔗 Enlace Directo a la Subasta / Puja Oficial"]}]},
+            {"tag": "hr"}
+        ])
+
+        # 2. Financial Valuation Block & Costs Breakdown
         if auction.valuation:
             val = auction.valuation
             content_nodes.extend([
-                {"tag": "h3", "children": ["📊 Evaluación Financiera & Tasación"]},
-                {"tag": "p", "children": [time_text.replace("<b>", "").replace("</b>", "")]},
-                {"tag": "p", "children": [f"💰 Puja Recomendada (EBP): {val.expected_bid_price:,.2f} €"]},
-                {"tag": "p", "children": [f"📈 Beneficio Neto Estimado (ENP): {val.expected_net_profit:,.2f} €"]},
-                {"tag": "p", "children": [f"📊 Rentabilidad (ROI): {val.roi:.1f}%"]},
-                {"tag": "p", "children": [f"⚖️ Tasación Judicial Oficial: {auction.valuation_amount:,.2f} €"]},
+                {"tag": "h3", "children": ["📊 Análisis Financiero & Estrategia de Puja"]},
+                {"tag": "p", "children": [f"🎯 <b>Puja Máxima Recomendada (EBP):</b> {val.expected_bid_price:,.2f} €"]},
+                {"tag": "p", "children": [f"💰 <b>Beneficio Neto Estimado (ENP):</b> {val.expected_net_profit:,.2f} €"]},
+                {"tag": "p", "children": [f"📈 <b>Rentabilidad Estimada (ROI):</b> {val.roi:.1f}%"]},
+                {"tag": "p", "children": [f"⚖️ <b>Valoración Judicial Oficial:</b> {auction.valuation_amount:,.2f} €"]},
+                {"tag": "p", "children": [f"🚚 <b>Gastos Estimados de Logística (ELC):</b> {val.estimated_logistics_cost:,.2f} €"]},
+                {"tag": "p", "children": [f"🏛️ <b>Impuestos / Tasas (ETC - 10%):</b> {val.estimated_transaction_costs:,.2f} €"]},
                 {"tag": "hr"}
             ])
 
-        # 2. Lot Items & Secondary Market Prices Block
+        # 3. Lot Items & Secondary Market Recommerce Channels
         if auction.items:
-            content_nodes.append({"tag": "h3", "children": ["📦 Desglose de Ítems del Lote & Mercado Secundario"]})
+            content_nodes.append({"tag": "h3", "children": ["📦 Desglose de Lote & Precios de Mercado Secundario"]})
             for idx, item in enumerate(auction.items, 1):
-                badge = "🚗 [Coche/Casa]" if item.handling_type == HandlingCategory.MANAGEABLE else "🚚 [REQUIERE ALMACÉN/FURGONETA]"
+                badge = "🚗 [Transbordo Ligero]" if item.handling_type == HandlingCategory.MANAGEABLE else "🚚 [REQUIERE FURGONETA/MUDANZA]"
                 content_nodes.extend([
-                    {"tag": "h4", "children": [f"Ítem #{idx}: {item.brand or ''} {item.model or item.category}"]},
+                    {"tag": "h4", "children": [f"Lote #{idx}: {item.brand or ''} {item.model or item.category}"]},
                     {"tag": "p", "children": [f"Categoría: {item.category or 'General'} | Cantidad: {item.quantity} u."]},
                     {"tag": "p", "children": [f"Logística: {badge}"]},
                     {"tag": "p", "children": [f"Valor Mediano Mercado (EMV): {item.estimated_market_value:,.2f} €"]},
@@ -67,7 +78,7 @@ class TelegraphPublisher:
                     content_nodes.append({"tag": "p", "children": [f"Descripción: {item.description}"]})
             content_nodes.append({"tag": "hr"})
 
-        # 3. PDF Court Edict Audit Block
+        # 4. PDF Court Edict Audit & Risks
         if auction.pdf_analysis:
             pdf = auction.pdf_analysis
             content_nodes.extend([
@@ -88,13 +99,12 @@ class TelegraphPublisher:
 
         try:
             with httpx.Client(timeout=10) as client:
-                portal_name = auction.portal_name if auction.portal_name else "BOE"
                 resp = client.post(
                     "https://api.telegra.ph/createPage",
                     data={
                         "access_token": token,
-                        "title": f"Subasta [{portal_name}] {auction.auction_id}",
-                        "author_name": f"Auction Tracker • {portal_name}",
+                        "title": f"Ficha Subasta [{portal_name}] {auction.auction_id}",
+                        "author_name": f"Auction Tracker Pro • {portal_name}",
                         "content": json.dumps(content_nodes),
                         "return_content": False
                     }

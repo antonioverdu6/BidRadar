@@ -16,14 +16,16 @@
 - **Guaranteed Structure**: Native `response_schema` enforcement using Pydantic v2 schemas (`ItemDetailsList`), eliminating JSON parsing regex and formatting errors.
 - **Reliability**: Sub-second response times and 1M token context window capable of ingesting full edicts and perito PDF attachments without truncation.
 
-## 3. Valuation Pillar
-- **Strategy**: Deterministic financial formulas based on Spanish judicial auction law (50% valuation target).
-- **Heuristics**: Logistics costs are weighted by liquidity categories (e.g., small electronics vs. heavy furniture).
-- **Classification**: Three-tier system (GOLD, SILVER, TRASH) allows for focused alerting.
+## 3. Financial & Valuation Pillar (`Appraiser`)
+- **Strategy**: Deterministic legal formula evaluating financial return and net margin ($ENP = EMV - (EBP + ETC + ELC)$).
+- **Secondary Market Pricing (`MarketPricer`)**: Cross-references lot items with active secondary market listings (Wallapop, eBay, Milanuncios, BackMarket, troc, AutoScout24) and estimates 7-day fast liquidation prices vs B2B wholesale prices.
+- **Max Bid Limit ($EBP$)**: Calculates safe bid limit (50% official valuation or minimum bid threshold).
+- **Logistics Breakdown ($ELC$)**: Dynamic transport scaling (20€ electronics, 100€ tools/stock, 350€ heavy machinery/furniture).
+- **Tier Classification**: Categorizes into GOLD ($ROI \ge 50\%$ & $ENP \ge 500€$), SILVER ($ROI \ge 30\%$ & $ENP \ge 200€$), or TRASH.
 
-## 4. Storage Pillar
-- **Strategy**: Minimalist, human-readable JSON files structured by date.
-- **Scalability**: Sub-directory partitioning (`YYYY/MM/`) prevents directory performance degradation and facilitates batch processing for future Phase 3 model training.
+## 4. Alert & Instant View Pillar (`TelegraphPublisher`)
+- **Executive 1-Click Bidding Page**: Generates instant zero-latency Telegraph Instant View summary pages containing target max bid limits, net profit ROI calculations, secondary market channel recommendations, direct auction URLs, and PDF court edict risk audits.
+- **Multi-Channel Distribution**: Sends real-time Telegram push notifications for GOLD/SILVER opportunities with 1-Click Instant View previews.rformance degradation and facilitates batch processing for future Phase 3 model training.
 
 ## 5. Alerting Pillar (Telegram Bot API)
 - **Strategy**: Real-time asynchronous alerting engine (`AlertEngine`) using `httpx`.
