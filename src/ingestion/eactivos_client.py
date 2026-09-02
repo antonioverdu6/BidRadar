@@ -5,6 +5,7 @@ from selectolax.parser import HTMLParser
 from datetime import datetime
 from src.ingestion.base_client import BaseAuctionClient
 from src.core.models import RawAuction
+from src.utils.http_client import get_async_client
 
 logger = logging.getLogger(__name__)
 
@@ -13,18 +14,10 @@ class EActivosClient(BaseAuctionClient):
 
     BASE_URL = "https://www.eactivos.com"
 
-    def __init__(self, timeout: int = 30):
+    def __init__(self, timeout: int = 30, client: Optional[httpx.AsyncClient] = None):
         self.timeout = timeout
-        self.client = httpx.AsyncClient(
-            base_url=self.BASE_URL,
-            timeout=self.timeout,
-            follow_redirects=True,
-            headers={
-                "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36",
-                "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
-                "Accept-Language": "es-ES,es;q=0.9,en;q=0.8"
-            }
-        )
+        self.is_external_client = client is not None
+        self.client = client or get_async_client(timeout=float(timeout))
 
     @property
     def portal_id(self) -> str:
@@ -35,7 +28,8 @@ class EActivosClient(BaseAuctionClient):
         logger.info("Fetching active liquidation auctions from e-Activos...")
         auctions: List[RawAuction] = []
         try:
-            response = await self.client.get("/listado-de-lotes")
+            url = f"{self.BASE_URL}/listado-de-lotes" if not self.client.base_url else "/listado-de-lotes"
+            response = await self.client.get(url)
             response.raise_for_status()
             html = response.text
             auctions = self.parse_auction_list(html)
@@ -51,10 +45,8 @@ class EActivosClient(BaseAuctionClient):
         tree = HTMLParser(html)
         results: List[RawAuction] = []
         
-        # e-Activos card selectors
         cards = tree.css(".card-subasta, .item-subasta, .subasta-box, article.subasta")
         if not cards:
-            # Fallback to generic grid/card container matching
             cards = tree.css("div[class*='subasta'], div[class*='auction']")
 
         for card in cards:
@@ -68,12 +60,9 @@ class EActivosClient(BaseAuctionClient):
                 href = link_node.attributes.get("href", "")
                 full_url = href if href.startswith("http") else f"{self.BASE_URL}{href}"
                 
-                # Extract auction ID from URL
                 source_id = href.rstrip("/").split("/")[-1] if href else f"eactivos_{len(results)+1}"
-                
                 title = title_node.text(strip=True) if title_node else "Subasta e-Activos"
                 
-                # Filter out real estate / inmuebles if title matches real estate keywords
                 lower_title = title.lower()
                 if any(kw in lower_title for kw in ["piso", "chalet", "terreno", "finca", "local comercial", "garaje", "nave industrial", "vivienda"]):
                     continue
@@ -113,4 +102,5 @@ class EActivosClient(BaseAuctionClient):
         return results
 
     async def close(self) -> None:
-        await self.client.aclose()
+        if not self.is_external_client:
+            await self.client.aclose()

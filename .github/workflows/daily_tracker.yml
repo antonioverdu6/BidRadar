@@ -5,23 +5,16 @@ on:
     # Runs daily at 07:30 AM CET (05:30 UTC)
     - cron: '30 5 * * *'
   workflow_dispatch: # Allows manual execution from GitHub UI
-  workflow_run:
-    workflows: ["PR Validation"]
-    types:
-      - completed
-    branches:
-      - pro
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
-  preflight-check:
-    name: 1. Pre-flight Check
-    if: ${{ github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success' }}
+  daily-pipeline:
+    name: Production Execution Pipeline
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 20
 
     steps:
       - name: Checkout repository
@@ -34,37 +27,15 @@ jobs:
           cache: 'pip'
 
       - name: Install dependencies
-        run: |
-          python -m pip install --upgrade pip
-          pip install -r requirements.txt
+        run: pip install -r requirements.txt
 
-      - name: Validate module imports
-        run: |
-          python -c "import pkgutil, importlib, src; [importlib.import_module(name) for _, name, _ in pkgutil.walk_packages(src.__path__, src.__name__ + '.')]; print('Imports OK')"
-
-      - name: Run Pytest
-        run: python -m pytest --maxfail=1 --disable-warnings
-
-  run-pipeline:
-    name: 2. Ingesta y Alertas
-    needs: preflight-check
-    runs-on: ubuntu-latest
-    timeout-minutes: 25
-
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
-
-      - name: Set up Python 3.12
-        uses: actions/setup-python@v5
+      - name: Restore Auction Database Cache
+        uses: actions/cache/restore@v4
         with:
-          python-version: '3.12'
-          cache: 'pip'
-
-      - name: Install dependencies
-        run: |
-          python -m pip install --upgrade pip
-          pip install -r requirements.txt
+          path: storage/
+          key: auction-storage-v1-${{ github.run_id }}
+          restore-keys: |
+            auction-storage-v1-
 
       - name: Execute Auction Tracker Pipeline
         env:
@@ -74,19 +45,9 @@ jobs:
           BOE_SESSION_COOKIE: ${{ secrets.BOE_SESSION_COOKIE }}
         run: python main.py
 
-  save-database:
-    name: 3. Guardar BD
-    needs: run-pipeline
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
-
-      - name: Commit & Push processed auction database
-        uses: stefanzweifel/git-auto-commit-action@v5
+      - name: Save Auction Database Cache
+        uses: actions/cache/save@v4
+        if: always()
         with:
-          commit_message: "auto: update auction storage database [skip ci]"
-          file_pattern: "storage/*"
-          branch: pro
+          path: storage/
+          key: auction-storage-v1-${{ github.run_id }}

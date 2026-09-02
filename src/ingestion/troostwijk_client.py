@@ -5,6 +5,7 @@ from selectolax.parser import HTMLParser
 from datetime import datetime
 from src.ingestion.base_client import BaseAuctionClient
 from src.core.models import RawAuction
+from src.utils.http_client import get_async_client
 
 logger = logging.getLogger(__name__)
 
@@ -13,18 +14,10 @@ class TroostwijkClient(BaseAuctionClient):
 
     BASE_URL = "https://www.troostwijkauctions.com"
 
-    def __init__(self, timeout: int = 30):
+    def __init__(self, timeout: int = 30, client: Optional[httpx.AsyncClient] = None):
         self.timeout = timeout
-        self.client = httpx.AsyncClient(
-            base_url=self.BASE_URL,
-            timeout=self.timeout,
-            follow_redirects=True,
-            headers={
-                "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36",
-                "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
-                "Accept-Language": "es-ES,es;q=0.9,en;q=0.8"
-            }
-        )
+        self.is_external_client = client is not None
+        self.client = client or get_async_client(timeout=float(timeout))
 
     @property
     def portal_id(self) -> str:
@@ -35,10 +28,11 @@ class TroostwijkClient(BaseAuctionClient):
         logger.info("Fetching active auctions from Troostwijk Auctions...")
         auctions: List[RawAuction] = []
         try:
-            # Active auctions list page for Spain / Europe
-            response = await self.client.get("/es/subastas")
+            url1 = f"{self.BASE_URL}/es/subastas" if not self.client.base_url else "/es/subastas"
+            response = await self.client.get(url1)
             if response.status_code != 200:
-                response = await self.client.get("/en/auctions")
+                url2 = f"{self.BASE_URL}/en/auctions" if not self.client.base_url else "/en/auctions"
+                response = await self.client.get(url2)
                 
             if response.status_code == 200:
                 html = response.text
@@ -65,7 +59,6 @@ class TroostwijkClient(BaseAuctionClient):
                 title = title_node.text(strip=True)
                 lower_title = title.lower()
 
-                # Filter out real estate assets
                 if any(kw in lower_title for kw in ["piso", "vivienda", "real estate", "property", "building", "terreno"]):
                     continue
 
@@ -112,4 +105,5 @@ class TroostwijkClient(BaseAuctionClient):
         return results
 
     async def close(self) -> None:
-        await self.client.aclose()
+        if not self.is_external_client:
+            await self.client.aclose()

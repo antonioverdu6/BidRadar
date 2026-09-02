@@ -5,12 +5,14 @@ import logging
 from typing import Optional
 import httpx
 from cryptography.hazmat.primitives.serialization import pkcs12, Encoding, PrivateFormat, NoEncryption
+from src.utils.http_client import get_async_client
 
 logger = logging.getLogger(__name__)
 
 class BoeClient:
-    def __init__(self, timeout: int = 30):
+    def __init__(self, timeout: int = 30, client: Optional[httpx.AsyncClient] = None):
         self.base_url = "https://subastas.boe.es"
+        self.is_external_client = client is not None
         headers = {
             "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36",
             "Referer": "https://subastas.boe.es/subastas_ava.php"
@@ -32,16 +34,19 @@ class BoeClient:
             headers["Cookie"] = cookie_str
             logger.info("Using authenticated BOE_SESSION_COOKIE from environment.")
 
-        self.client = httpx.AsyncClient(
-            base_url=self.base_url,
-            timeout=timeout,
-            follow_redirects=True,
-            headers=headers,
-            verify=ssl_context if ssl_context else True
-        )
+        if client:
+            self.client = client
+        else:
+            self.client = httpx.AsyncClient(
+                base_url=self.base_url,
+                timeout=timeout,
+                follow_redirects=True,
+                headers=headers,
+                verify=ssl_context if ssl_context else True
+            )
 
     def _create_ssl_context(self, cert_path: str, password: str) -> ssl.SSLContext:
-        """Loads PKCS12 (.pfx/.p12) certificate into an SSLContext for mTLS authentication with hardened temp permissions and zeroization."""
+        """Loads PKCS12 (.pfx/.p12) certificate into an SSLContext for mTLS authentication."""
         with open(cert_path, "rb") as f:
             pfx_bytes = f.read()
         
@@ -59,11 +64,10 @@ class BoeClient:
         cf_path: Optional[str] = None
         try:
             with tempfile.NamedTemporaryFile(delete=False, suffix=".pem") as kf, \
-                 tempfile.NamedTemporaryFile(delete=False, suffix=".pem") as cf:
+                  tempfile.NamedTemporaryFile(delete=False, suffix=".pem") as cf:
                 kf_path = kf.name
                 cf_path = cf.name
 
-            # Enforce 0o600 (owner read/write only) file permissions
             os.chmod(kf_path, 0o600)
             os.chmod(cf_path, 0o600)
 
@@ -76,7 +80,6 @@ class BoeClient:
             ctx.load_cert_chain(certfile=cf_path, keyfile=kf_path)
             return ctx
         finally:
-            # Zeroize private key file in storage before unlinking
             if kf_path and os.path.exists(kf_path):
                 try:
                     with open(kf_path, "wb") as f_zero:
@@ -95,12 +98,14 @@ class BoeClient:
 
     async def initialize_session(self):
         """Visits the search page to establish a session and get necessary cookies."""
-        await self.client.get("/subastas_ava.php")
+        url = "/subastas_ava.php" if self.client.base_url else f"{self.base_url}/subastas_ava.php"
+        await self.client.get(url)
 
     async def post_search(self, path: str = "/subastas_ava.php", form_data: Optional[dict] = None) -> str:
         """Submits a POST search request to the BOE search form."""
+        url = path if self.client.base_url else f"{self.base_url}{path}"
         try:
-            response = await self.client.post(path, data=form_data)
+            response = await self.client.post(url, data=form_data)
             response.raise_for_status()
             return response.text
         except httpx.HTTPError as e:
@@ -109,8 +114,9 @@ class BoeClient:
 
     async def fetch_page(self, path: str, params: Optional[dict] = None) -> str:
         """Fetches a page from the BOE portal using the existing session."""
+        url = path if self.client.base_url else f"{self.base_url}{path}"
         try:
-            response = await self.client.get(path, params=params)
+            response = await self.client.get(url, params=params)
             response.raise_for_status()
             return response.text
         except httpx.HTTPError as e:
@@ -119,8 +125,9 @@ class BoeClient:
 
     async def fetch_bytes(self, path: str, params: Optional[dict] = None) -> bytes:
         """Fetches raw binary content (e.g. PDF attachments) from the BOE portal."""
+        url = path if self.client.base_url else f"{self.base_url}{path}"
         try:
-            response = await self.client.get(path, params=params)
+            response = await self.client.get(url, params=params)
             response.raise_for_status()
             return response.content
         except httpx.HTTPError as e:
@@ -128,6 +135,5 @@ class BoeClient:
             return b""
 
     async def close(self):
-        await self.client.aclose()
-
-
+        if not self.is_external_client:
+            await self.client.aclose()

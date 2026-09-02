@@ -11,6 +11,9 @@ from src.ingestion.eactivos_client import EActivosClient
 from src.ingestion.gobid_client import GobidClient
 from src.ingestion.tgss_client import TgssClient
 from src.ingestion.troostwijk_client import TroostwijkClient
+from src.ingestion.activos_concursales_client import ActivosConcursalesClient
+from src.ingestion.aeat_client import AeatClient
+from src.ingestion.pnsd_client import PnsdClient
 from src.ingestion.pdf_parser import PdfParser
 
 from src.processing.gemini_extractor import GeminiExtractor
@@ -18,6 +21,7 @@ from src.processing.market_pricer import MarketPricer
 from src.processing.appraiser import Appraiser
 from src.utils.storage import Storage
 from src.utils.alert_engine import AlertEngine
+from src.utils.http_client import get_async_client, close_shared_client
 from src.core.models import Auction, OpportunityTier
 from src.core.config import config
 
@@ -29,9 +33,10 @@ logging.basicConfig(
 logger = logging.getLogger(__name__)
 
 async def main():
-    logger.info("Starting Multi-Portal Auction Tracker pipeline (BOE + Escrapalia + e-Activos + Gobid)...")
+    logger.info("Starting Multi-Portal Auction Tracker pipeline (BOE + Escrapalia + e-Activos + Gobid + TGSS + Troostwijk + Activos Concursales + AEAT + PNSD)...")
     
-    boe_client = BoeClient()
+    shared_client = get_async_client()
+    boe_client = BoeClient(client=shared_client)
     await boe_client.initialize_session()
     
     extractor = None
@@ -105,7 +110,7 @@ async def main():
 
         # 1b. Fetch Escrapalia active tangible movable lots
         logger.info("Querying Escrapalia active tangible movable lots...")
-        esc_client = EscrapaliaClient()
+        esc_client = EscrapaliaClient(client=shared_client)
         try:
             esc_data = await esc_client.fetch_active_batches(page=1, page_size=50)
             batches = esc_data.get("data", []) or esc_data.get("items", []) or []
@@ -130,7 +135,7 @@ async def main():
 
         # 1c. Fetch e-Activos active tangible movable lots
         logger.info("Querying e-Activos active tangible movable lots...")
-        eact_client = EActivosClient()
+        eact_client = EActivosClient(client=shared_client)
         try:
             eact_auctions = await eact_client.fetch_active_auctions()
             eact_count = 0
@@ -157,7 +162,7 @@ async def main():
 
         # 1d. Fetch Gobid active tangible movable lots
         logger.info("Querying Gobid active tangible movable lots...")
-        gobid_client = GobidClient()
+        gobid_client = GobidClient(client=shared_client)
         try:
             gobid_auctions = await gobid_client.fetch_active_auctions()
             gobid_count = 0
@@ -184,7 +189,7 @@ async def main():
 
         # 1e. Fetch TGSS active tangible movable lots
         logger.info("Querying TGSS (Seguridad Social) active tangible movable lots...")
-        tgss_client = TgssClient()
+        tgss_client = TgssClient(client=shared_client)
         try:
             tgss_auctions = await tgss_client.fetch_active_auctions()
             tgss_count = 0
@@ -211,7 +216,7 @@ async def main():
 
         # 1f. Fetch Troostwijk active tangible movable lots
         logger.info("Querying Troostwijk Auctions active tangible movable lots...")
-        troost_client = TroostwijkClient()
+        troost_client = TroostwijkClient(client=shared_client)
         try:
             troost_auctions = await troost_client.fetch_active_auctions()
             troost_count = 0
@@ -236,7 +241,88 @@ async def main():
         finally:
             await troost_client.close()
 
-        logger.info(f"Total targeted tangible auctions collected across all portals: {len(found_auctions)}.")
+        # 1g. Fetch Activos Concursales active tangible movable lots
+        logger.info("Querying Activos Concursales active tangible movable lots...")
+        act_con_client = ActivosConcursalesClient(client=shared_client)
+        try:
+            act_con_auctions = await act_con_client.fetch_active_auctions()
+            act_con_count = 0
+            for raw in act_con_auctions:
+                if raw.source_auction_id not in seen_auction_ids:
+                    seen_auction_ids.add(raw.source_auction_id)
+                    found_auctions.append({
+                        "source": "ACTIVOS_CONCURSALES",
+                        "portal_id": "activos_concursales",
+                        "portal_name": "Activos Concursales",
+                        "auction_id": raw.source_auction_id,
+                        "url": raw.url,
+                        "title": raw.title,
+                        "description": raw.description,
+                        "starting_bid": raw.starting_bid,
+                        "end_date": raw.end_date
+                    })
+                    act_con_count += 1
+            logger.info(f"Collected {act_con_count} active tangible movable lots from Activos Concursales.")
+        except Exception as e:
+            logger.error(f"Failed to fetch Activos Concursales lots: {e}")
+        finally:
+            await act_con_client.close()
+
+        # 1h. Fetch AEAT active tangible movable lots
+        logger.info("Querying AEAT (Agencia Tributaria) active tangible movable lots...")
+        aeat_client = AeatClient(client=shared_client)
+        try:
+            aeat_auctions = await aeat_client.fetch_active_auctions()
+            aeat_count = 0
+            for raw in aeat_auctions:
+                if raw.source_auction_id not in seen_auction_ids:
+                    seen_auction_ids.add(raw.source_auction_id)
+                    found_auctions.append({
+                        "source": "AEAT",
+                        "portal_id": "aeat",
+                        "portal_name": "AEAT (Agencia Tributaria)",
+                        "auction_id": raw.source_auction_id,
+                        "url": raw.url,
+                        "title": raw.title,
+                        "description": raw.description,
+                        "starting_bid": raw.starting_bid,
+                        "end_date": raw.end_date
+                    })
+                    aeat_count += 1
+            logger.info(f"Collected {aeat_count} active tangible movable lots from AEAT.")
+        except Exception as e:
+            logger.error(f"Failed to fetch AEAT lots: {e}")
+        finally:
+            await aeat_client.close()
+
+        # 1i. Fetch PNSD active tangible movable lots
+        logger.info("Querying PNSD (Plan Nacional sobre Drogas) active tangible movable lots...")
+        pnsd_client = PnsdClient(client=shared_client)
+        try:
+            pnsd_auctions = await pnsd_client.fetch_active_auctions()
+            pnsd_count = 0
+            for raw in pnsd_auctions:
+                if raw.source_auction_id not in seen_auction_ids:
+                    seen_auction_ids.add(raw.source_auction_id)
+                    found_auctions.append({
+                        "source": "PNSD",
+                        "portal_id": "pnsd",
+                        "portal_name": "PNSD (Plan Nacional sobre Drogas)",
+                        "auction_id": raw.source_auction_id,
+                        "url": raw.url,
+                        "title": raw.title,
+                        "description": raw.description,
+                        "starting_bid": raw.starting_bid,
+                        "end_date": raw.end_date
+                    })
+                    pnsd_count += 1
+            logger.info(f"Collected {pnsd_count} active tangible movable lots from PNSD.")
+        except Exception as e:
+            logger.error(f"Failed to fetch PNSD lots: {e}")
+        finally:
+            await pnsd_client.close()
+
+        logger.info(f"Total targeted tangible auctions collected across all 9 portals: {len(found_auctions)}.")
 
         # 2. Main processing & evaluation loop
         for auction_data in found_auctions:
@@ -253,7 +339,7 @@ async def main():
             pdf_text_blocks = []
             
             if source == "ESCRAPALIA":
-                esc_client = EscrapaliaClient()
+                esc_client = EscrapaliaClient(client=shared_client)
                 try:
                     raw_detail = await esc_client.fetch_batch_detail(auction_data["hash"])
                     if not raw_detail:
@@ -288,7 +374,7 @@ async def main():
                 finally:
                     await esc_client.close()
 
-            elif source in ["EACTIVOS", "GOBID", "TGSS", "TROOSTWIJK"]:
+            elif source in ["EACTIVOS", "GOBID", "TGSS", "TROOSTWIJK", "ACTIVOS_CONCURSALES", "AEAT", "PNSD"]:
                 portal_id = auction_data.get("portal_id", source.lower())
                 portal_name = auction_data.get("portal_name", source.title())
                 
@@ -422,7 +508,6 @@ async def main():
 
     except Exception as e:
         logger.error(f"Pipeline failed: {e}", exc_info=True)
-        # Attempt to dispatch summary digest on failure if alert engine initialized
         if alert_engine:
             try:
                 elapsed = time.time() - start_time
@@ -436,8 +521,8 @@ async def main():
                 logger.error(f"Failed to send fallback daily summary: {summary_err}")
     finally:
         await boe_client.close()
+        await close_shared_client()
         logger.info("Pipeline finished.")
 
 if __name__ == "__main__":
     asyncio.run(main())
-

@@ -1,11 +1,12 @@
 # Architecture Pillars: BOE Auction Tracker
 
 ## 1. Ingestion Pillar
-- **Strategy**: Asynchronous HTTP fetching using `httpx` for high performance.
+- **Strategy**: Asynchronous HTTP fetching using `httpx` with a shared singleton connection session pool (`get_async_client()`).
+- **Connection Optimization**: High-performance HTTP connection pooling (`max_keepalive_connections=20`, `max_connections=30`) eliminating socket churn and TLS handshake overhead across all portal connectors.
 - **Resilience**: Pattern-based HTML parsing with `selectolax` (Lexbor engine).
 - **PDF Extraction**: Automated download and text extraction of attached judicial edicts & perito valuation reports (`.pdf`) using `PdfParser` (`pypdf`).
-- **Multi-Portal Ingestion Architecture**: Supports public judicial BOE auctions (`BoeClient`), commercial B2B liquidations (`EscrapaliaClient`), bankruptcy portals (`EActivosClient`, `GobidClient`), Seguridad Social seized asset auctions (`TgssClient`), and European industrial liquidation portals (`TroostwijkClient`).
-- **Tangible Movable Lot Filtering**: Automatic filtering (`EscrapaliaParser.is_tangible_movable_lot`) excluding real estate (`estate == True`), vehicles, credits, and company shares to focus exclusively on machinery, office furniture, electronics, and commercial inventory.
+- **Multi-Portal Ingestion Architecture (9 Portals)**: Supports BOE Judicial (`BoeClient`), Escrapalia B2B (`EscrapaliaClient`), e-Activos (`EActivosClient`), Gobid España (`GobidClient`), Seguridad Social TGSS (`TgssClient`), Troostwijk UE (`TroostwijkClient`), Activos Concursales (`ActivosConcursalesClient`), AEAT Adjudicación Directa (`AeatClient`), and PNSD Bienes Incautados (`PnsdClient`).
+- **Tangible Movable Lot Filtering**: Automatic filtering excluding real estate (`estate == True`, housing, land, flats, garages) to focus exclusively on machinery, office furniture, electronics, IT equipment, and commercial inventory.
 - **Idempotency**: Local file-based check (`Storage.exists`) prevents re-processing and API waste.
 - **Fail-safe**: Explicit handling of `HTTPError` and fallback values for missing metadata.
 
@@ -33,12 +34,8 @@
 ## 6. Cloud Automation Pillar (Dual CI/CD Pipeline Architecture)
 - **PR & Feature CI Pipeline ([`.github/workflows/ci_pr_validation.yml`](file:///C:/Users/antov/Developer/AuctionsScrapping/.github/workflows/ci_pr_validation.yml))**:
   - Triggers on `pull_request` to `pro` or `push` to non-pro development branches (`test`, `feature/*`).
-  - **Stage 1 (Check Dependencies & Imports)**: Validates requirement resolution and AST module import integrity (`pkgutil.walk_packages`).
-  - **Stage 2 (Unit & Integration Tests)**: Executes full Pytest suite (41/41 tests).
-  - **Stage 3 (Build & Dry-Run Validation)**: Validates entrypoint compilation (`main.py`) before permitting merge into production.
+  - **Parallel Job Validation Architecture**: Executes 3 independent jobs in parallel (`1. Dependencias e Imports`, `2. Test Suite`, `3. Build Check`) to provide instant, simultaneous status checks on pull requests.
 - **Production CD Pipeline ([`.github/workflows/daily_tracker.yml`](file:///C:/Users/antov/Developer/AuctionsScrapping/.github/workflows/daily_tracker.yml))**:
-  - Triggers on `schedule` cron (07:30 AM CET daily), manual dispatch, or `push` to `pro`.
-  - **Stage 1 (Pre-flight Checks)**: Runs pre-execution dependency & test validation.
-  - **Stage 2 (Production Execution)**: Executes [`main.py`](file:///C:/Users/antov/Developer/AuctionsScrapping/main.py#L1) pipeline with encrypted secrets.
-  - **Stage 3 (Persistence Sync)**: Auto-commits updated auction database storage (`storage/*`) back to repository.
+  - Triggers on `schedule` cron (07:30 AM CET daily) or manual dispatch (`workflow_dispatch`).
+  - **Persistent Storage Cache Execution**: Restores and saves the SQLite auction database (`storage/auctions_tracker.db`) via `actions/cache@v4`. Eliminates git repository history bloat while preserving 0-ms idempotency checks across daily runs.
 
