@@ -1,5 +1,13 @@
 # Changelog
 
+## [3.17.0] - 2026-09-02
+### Release Summary
+Refactoring Release `v3.17.0` decoupling multi-portal ingestion orchestration into [`src/ingestion/multi_portal_fetcher.py`](file:///C:/Users/antov/Developer/AuctionsScrapping/src/ingestion/multi_portal_fetcher.py#L22) and reducing [`main.py`](file:///C:/Users/antov/Developer/AuctionsScrapping/main.py#L12) from 529 bloated lines to an ultra-lean, 50-line modular entry point.
+
+### Added & Refactored
+- **MultiPortalFetcher Orchestrator**: Extracted multi-portal fetching, PDF extraction, and contract normalization into [`src/ingestion/multi_portal_fetcher.py`](file:///C:/Users/antov/Developer/AuctionsScrapping/src/ingestion/multi_portal_fetcher.py#L22).
+- **Ultra-Lean `main.py`**: Simplified [`main.py`](file:///C:/Users/antov/Developer/AuctionsScrapping/main.py#L12) to a clean 50-line pipeline (`fetch_all_active_auctions() -> enrich -> save -> alert`).
+
 ## [3.16.2] - 2026-09-02
 ### Release Summary
 Hotfix Release `v3.16.2` fixing **BOE Judicial Search Form Mapping** and **Escrapalia Vehicle Category Ingestion**. Resolves `ERROR: Se ha producido un error en la búsqueda` on `subastas.boe.es` by restoring full form inputs (`campo[0]` through `campo[4]`), yielding 100+ active judicial auctions across `PU` and `EJ` states. Unblocks high-margin vehicle/fleet lots (Renault ZOE, vans, industrial machinery) in Escrapalia.
