@@ -33,10 +33,10 @@ class Appraiser:
     @classmethod
     def is_promising_candidate(cls, valuation_amount: float, minimum_bid: float, category_hint: str = "general") -> bool:
         """Quick 0-token pre-screening filter to discard non-viable auctions before calling Gemini API."""
-        if valuation_amount <= 0 and minimum_bid <= 0:
-            return True  # If no appraisal metadata is set, pass to LLM
+        if valuation_amount <= 0 or minimum_bid <= 0:
+            return True  # If no explicit minimum bid is set, pass to LLM for full valuation
 
-        ebp = minimum_bid if minimum_bid > 0 else (valuation_amount * 0.50)
+        ebp = minimum_bid
         heuristic_emv = cls.estimate_heuristic_market_value(valuation_amount, category_hint)
         etc = ebp * config.DEFAULT_TRANSACTION_COST_PCT
         elc = 100.0  # Moderate default logistics
@@ -45,8 +45,7 @@ class Appraiser:
         enp = heuristic_emv - investment
         roi = (enp / investment * 100) if investment > 0 else 0.0
         
-        # Candidate is promising if heuristic ROI reaches at least SILVER tier (>= 30% ROI and >= 200€ net profit)
-        is_candidate = roi >= config.SILVER_ROI_THRESHOLD and enp >= config.SILVER_MIN_PROFIT
+        is_candidate = roi >= 15.0 and enp >= 100.0
         if not is_candidate:
             logger.info(f"Heuristic pre-screening filter (0 Tokens): Auction discarded (ROI: {roi:.1f}%, Profit: {enp:.1f}€).")
         return is_candidate
@@ -56,6 +55,7 @@ class Appraiser:
         """Calculates deterministic financial baseline with geofenced transport & VIP Watchlist intelligence."""
         
         # 1. Expected Bid Price (EBP)
+        # Standard legal award baseline of 50% of valuation if minimum_bid is 0
         ebp = max(auction.minimum_bid, auction.valuation_amount * 0.50)
         
         # 2. Transaction Costs (ETC) - Default 10%

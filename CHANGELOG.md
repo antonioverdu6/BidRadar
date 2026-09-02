@@ -1,5 +1,12 @@
 # Changelog
 
+## [3.16.1] - 2026-09-02
+### Release Summary
+Hotfix Release `v3.16.1` resolving heuristic pre-screening over-filtering in [`src/processing/appraiser.py`](file:///C:/Users/antov/Developer/AuctionsScrapping/src/processing/appraiser.py#L34). Previously, auctions with `minimum_bid = 0.0` (standard for BOE and movable property auctions) were mathematically evaluated as `heuristic_emv - ebp = 0` yielding negative net profit and causing 100% of 0-minimum-bid auctions to be discarded before LLM evaluation.
+
+### Fixed
+- **Heuristic Pre-screening Filter Fix**: Updated `is_promising_candidate()` to allow auctions without explicit starting bids (`minimum_bid <= 0` or `valuation_amount <= 0`) to be passed to Gemini and `MarketPricer` for full AI evaluation.
+
 ## [3.16.0] - 2026-09-02
 ### Release Summary
 Feature Release `v3.16.0` implementing **Geofenced Logistics Cost Scaling** and **VIP Target Brand Watchlist Intelligence**. Dynamically adjusts transport costs ($ELC$) according to proximity between auction location and investor province (`USER_LOCATION`), and automatically boosts target brands (Apple, Lenovo, Dell, Bosch, Fluke, Caterpillar, etc.) to GOLD tier notifications.
