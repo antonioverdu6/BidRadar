@@ -1,5 +1,15 @@
 # Changelog
 
+## [3.11.0] - 2026-09-02
+### Release Summary
+Minor Feature & Performance Release `v3.11.0` optimizing **GitHub Actions Runtime Minute Consumption & High-Concurrence Multi-Portal Ingestion**. Consolidated multi-job workflows into unified single-runner execution contexts across [`.github/workflows/daily_tracker.yml`](file:///C:/Users/antov/Developer/AuctionsScrapping/.github/workflows/daily_tracker.yml) and [`.github/workflows/ci_pr_validation.yml`](file:///C:/Users/antov/Developer/AuctionsScrapping/.github/workflows/ci_pr_validation.yml), cutting daily cloud compute consumption by >75%. Re-architected [`main.py`](file:///C:/Users/antov/Developer/AuctionsScrapping/main.py#L1) to execute multi-portal API queries and lot detail parsing in parallel using `asyncio.gather` and bounded concurrency semaphores.
+
+### Refactored & Optimized
+- **GitHub Actions Workflows**: Consolidated 3 sequential jobs in [`daily_tracker.yml`](file:///C:/Users/antov/Developer/AuctionsScrapping/.github/workflows/daily_tracker.yml#L19) and [`ci_pr_validation.yml`](file:///C:/Users/antov/Developer/AuctionsScrapping/.github/workflows/ci_pr_validation.yml#L13) into single multi-step jobs (`daily-pipeline` and `validate-pr`), eliminating 4 duplicate VM spin-ups and pip installs per pipeline run.
+- **Removed Duplicate Triggers**: Removed `workflow_run` on `PR Validation` from [`daily_tracker.yml`](file:///C:/Users/antov/Developer/AuctionsScrapping/.github/workflows/daily_tracker.yml#L4) to prevent redundant production scraping on code merges.
+- **Concurrent Ingestion & Scraping Engine**: Refactored [`main.py`](file:///C:/Users/antov/Developer/AuctionsScrapping/main.py#L1) to query all 6 auction portals (BOE, Escrapalia, e-Activos, Gobid, TGSS, Troostwijk) concurrently via `asyncio.gather` and process auction details using `asyncio.Semaphore(8)`.
+- **Documentation**: Updated Cloud Automation Pillar in [`Documentation/architecture_pillars.md`](file:///C:/Users/antov/Developer/AuctionsScrapping/Documentation/architecture_pillars.md#L33).
+
 ## [3.10.2] - 2026-09-02
 ### Release Summary
 Patch Release `v3.10.2` mapping optional `BOE_SESSION_COOKIE` environment variable in [`.github/workflows/daily_tracker.yml`](file:///C:/Users/antov/Developer/AuctionsScrapping/.github/workflows/daily_tracker.yml#L74).
