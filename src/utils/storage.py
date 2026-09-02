@@ -5,11 +5,10 @@ from src.core.models import Auction
 from src.core.config import config
 from datetime import datetime
 import logging
-
-logger = logging.getLogger(__name__)
-
 from typing import Optional
 from src.utils.database import DatabaseStorage
+
+logger = logging.getLogger(__name__)
 
 _db = DatabaseStorage()
 
@@ -36,6 +35,11 @@ class Storage:
             logger.info(f"Auction {auction.auction_id} saved to {file_path}")
         except Exception as e:
             logger.error(f"Error saving auction {auction.auction_id}: {e}")
+
+    @staticmethod
+    def save(auction: Auction):
+        """Alias for save_auction for flexible method invocation."""
+        Storage.save_auction(auction)
 
     @staticmethod
     def exists(auction_id: str) -> bool:
