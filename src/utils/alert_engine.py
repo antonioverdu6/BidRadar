@@ -121,9 +121,13 @@ class AlertEngine:
         """Formats auction details into an elegant, semantically structured HTML message for Telegram."""
         tier = auction.valuation.tier if auction.valuation else OpportunityTier.TRASH
         tier_header = f"🥇 <b>OPORTUNIDAD DE SUBASTA: GOLD</b>" if tier == OpportunityTier.GOLD else f"🥈 <b>OPORTUNIDAD DE SUBASTA: SILVER</b>"
-        time_str = AlertEngine.format_time_remaining(auction.end_date)
         
         val = auction.valuation
+        vip_badge = "\n🎯 <b>MATCH WATCHLIST MARCA TARGET</b>" if (val and val.is_vip_brand_match) else ""
+        local_badge = f"\n📍 <b>OPORTUNIDAD LOCAL ({config.USER_LOCATION.upper()})</b>" if (val and val.is_local_opportunity) else ""
+
+        time_str = AlertEngine.format_time_remaining(auction.end_date)
+        
         ebp = val.expected_bid_price if val else 0.0
         enp = val.expected_net_profit if val else 0.0
         roi = val.roi if val else 0.0
@@ -172,7 +176,7 @@ class AlertEngine:
             pdf_info = f"\n📄 <b>DOCUMENTOS PDF:</b> {auction.pdf_attachments_count} archivo(s) adjunto(s)\n"
 
         message = (
-            f"{tier_header}\n"
+            f"{tier_header}{vip_badge}{local_badge}\n"
             f"{time_str}\n\n"
             f"🏛️ <b>PORTAL DE ORIGEN:</b> {auction.portal_name}\n"
             f"📍 <b>FICHA SUBASTA:</b> <a href=\"{auction.url}\">{auction.auction_id}</a>\n\n"

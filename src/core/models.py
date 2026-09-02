@@ -40,6 +40,8 @@ class AuctionValuation(BaseModel):
     expected_net_profit: float = Field(0.0, description="Final estimated net profit (ENP)")
     roi: float = Field(0.0, description="Return on Investment percentage")
     tier: OpportunityTier = Field(OpportunityTier.TRASH, description="Profitability classification")
+    is_vip_brand_match: bool = Field(False, description="True if lot contains a high-demand target brand from watchlist")
+    is_local_opportunity: bool = Field(False, description="True if auction is in user's home province")
 
 class QuantitativeMetric(BaseModel):
     name: str = Field(..., description="Metric name (e.g., hours_used, mileage_km, length_m, tonnage)")
@@ -61,6 +63,8 @@ class Auction(BaseModel):
     portal_id: str = Field("boe", description="Origin portal identifier (e.g., 'boe', 'escrapalia', 'eactivos', 'gobid')")
     portal_name: str = Field("BOE (Judicial)", description="Human-readable origin portal name")
     url: str = Field(..., description="Direct URL to the auction detail page")
+    image_url: Optional[str] = Field(None, description="Direct URL to primary lot photo if available")
+    location: Optional[str] = Field("España", description="Province or geographic location of the asset")
     status: str = Field(..., description="Current status of the auction")
     start_date: Optional[datetime] = None
     end_date: Optional[datetime] = None
@@ -88,6 +92,7 @@ class RawAuction(BaseModel):
     portal_id: str = Field(..., description="Unique portal identifier (e.g., 'boe', 'escrapalia', 'eactivos', 'gobid')")
     source_auction_id: str = Field(..., description="Native auction ID from the source portal")
     url: str = Field(..., description="Direct URL to the auction listing page")
+    image_url: Optional[str] = Field(None, description="Direct URL to primary lot photo if available")
     title: str = Field(..., description="Original auction or lot title")
     description: str = Field("", description="Cleaned description or details text")
     category_hint: str = Field("General", description="Category suggested by the portal")
@@ -98,4 +103,3 @@ class RawAuction(BaseModel):
     location: Optional[str] = Field(None, description="Province or geographic location")
     pdf_urls: List[str] = Field(default_factory=list, description="URLs to attached PDF documents")
     raw_payload: dict = Field(default_factory=dict, description="Raw metadata dict for traceability")
-

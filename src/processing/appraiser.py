@@ -53,37 +53,57 @@ class Appraiser:
 
     @staticmethod
     def appraise(auction: Auction) -> AuctionValuation:
-        """Calculates the deterministic financial baseline for an auction."""
+        """Calculates deterministic financial baseline with geofenced transport & VIP Watchlist intelligence."""
         
         # 1. Expected Bid Price (EBP)
-        # Typically 50% of valuation if no minimum bid is set
         ebp = max(auction.minimum_bid, auction.valuation_amount * 0.50)
         
         # 2. Transaction Costs (ETC) - Default 10%
         etc = ebp * config.DEFAULT_TRANSACTION_COST_PCT
         
-        # 3. Estimated Market Value (EMV) and Logistics (ELC) from items
+        # 3. Geofencing Logistics (ELC) calculation
+        user_loc = (config.USER_LOCATION or "").strip().lower()
+        auction_loc = (auction.location or "").strip().lower()
+        is_local = bool(user_loc and user_loc in auction_loc)
+
         total_emv = 0.0
         total_elc = 0.0
-        
+        is_vip_brand_match = False
+
         for item in auction.items:
             total_emv += item.estimated_market_value * item.quantity
-            total_elc += config.LOGISTICS_COSTS.get(item.liquidity.value, 100.0)
+            base_logistics = config.LOGISTICS_COSTS.get(item.liquidity.value, 100.0)
             
+            # Local transport discount if auction is in user's home province
+            if is_local:
+                base_logistics *= 0.50
+                
+            total_elc += base_logistics
+
+            # VIP Watchlist Brand matching
+            item_brand = (item.brand or "").strip().lower()
+            if item_brand and any(tb in item_brand for tb in config.TARGET_BRANDS):
+                is_vip_brand_match = True
+
         # 4. Expected Net Profit (ENP)
         total_investment = ebp + etc + total_elc
         enp = total_emv - total_investment
         
-        # 5. ROI
+        # 5. ROI calculation
         roi = (enp / total_investment * 100) if total_investment > 0 else 0.0
         
-        # 6. Tier classification
+        # 6. Tier classification & VIP Watchlist upgrade
         tier = OpportunityTier.TRASH
         if roi >= config.GOLD_ROI_THRESHOLD and enp >= config.GOLD_MIN_PROFIT:
             tier = OpportunityTier.GOLD
         elif roi >= config.SILVER_ROI_THRESHOLD and enp >= config.SILVER_MIN_PROFIT:
             tier = OpportunityTier.SILVER
             
+        # Upgrade tier if lot contains high-demand VIP Watchlist brand
+        if is_vip_brand_match and tier == OpportunityTier.SILVER:
+            tier = OpportunityTier.GOLD
+            logger.info(f"VIP Watchlist Boost: Upgraded auction {auction.auction_id} to GOLD tier.")
+
         return AuctionValuation(
             expected_bid_price=ebp,
             transaction_costs=etc,
@@ -91,5 +111,7 @@ class Appraiser:
             risk_contingency_costs=0.0,
             expected_net_profit=enp,
             roi=roi,
-            tier=tier
+            tier=tier,
+            is_vip_brand_match=is_vip_brand_match,
+            is_local_opportunity=is_local
         )

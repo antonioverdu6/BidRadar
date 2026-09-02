@@ -1,5 +1,14 @@
 # Changelog
 
+## [3.16.0] - 2026-09-02
+### Release Summary
+Feature Release `v3.16.0` implementing **Geofenced Logistics Cost Scaling** and **VIP Target Brand Watchlist Intelligence**. Dynamically adjusts transport costs ($ELC$) according to proximity between auction location and investor province (`USER_LOCATION`), and automatically boosts target brands (Apple, Lenovo, Dell, Bosch, Fluke, Caterpillar, etc.) to GOLD tier notifications.
+
+### Added & Refactored
+- **Geofenced Logistics Scaling**: Integrated location proximity evaluation in [`src/processing/appraiser.py`](file:///C:/Users/antov/Developer/AuctionsScrapping/src/processing/appraiser.py#L65) applying 50% transport discounts for local province lots.
+- **VIP Target Brand Watchlist**: Added `TARGET_BRANDS` in [`src/core/config.py`](file:///C:/Users/antov/Developer/AuctionsScrapping/src/core/config.py#L18) with automatic VIP tier upgrade logic in `Appraiser`.
+- **Telegram Alert Badges**: Updated [`src/utils/alert_engine.py`](file:///C:/Users/antov/Developer/AuctionsScrapping/src/utils/alert_engine.py#L127) to include `🎯 MATCH WATCHLIST MARCA TARGET` and `📍 OPORTUNIDAD LOCAL` badges in push notifications.
+
 ## [3.15.1] - 2026-09-02
 ### Release Summary
 Hotfix Release `v3.15.1` resolving `httpx.UnsupportedProtocol: Request URL is missing an 'http://' or 'https://' protocol` runtime error in GitHub Actions. Implemented `build_url()` helper in [`src/utils/http_client.py`](file:///C:/Users/antov/Developer/AuctionsScrapping/src/utils/http_client.py#L27) to guarantee absolute URL construction across all 9 portal clients regardless of `httpx.AsyncClient.base_url` evaluation.
