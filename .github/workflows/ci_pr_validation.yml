@@ -11,8 +11,8 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  validate-pr:
-    name: Consolidated CI PR Validation
+  deps-and-imports:
+    name: 1. Dependencias e Imports
     runs-on: ubuntu-latest
     timeout-minutes: 10
 
@@ -29,13 +29,49 @@ jobs:
       - name: Install dependencies
         run: pip install -r requirements.txt
 
-      - name: 1. Validate module imports
+      - name: Validate module imports
         run: |
           python -c "import pkgutil, importlib, src; [importlib.import_module(name) for _, name, _ in pkgutil.walk_packages(src.__path__, src.__name__ + '.')]; print('Imports OK')"
 
-      - name: 2. Run Pytest Suite
+  unit-tests:
+    name: 2. Test Suite
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: 'pip'
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Run Pytest
         run: python -m pytest --maxfail=1 --disable-warnings
 
-      - name: 3. Validate entrypoint compilation
+  build-check:
+    name: 3. Build Check
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: 'pip'
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Validate entrypoint compilation
         run: |
           python -c "import main; print('Build OK')"
