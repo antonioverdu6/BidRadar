@@ -1,5 +1,13 @@
 # Changelog
 
+## [3.7.4] - 2026-09-02
+### Release Summary
+Patch Release `v3.7.4` resolving GitHub Actions workflow execution failure due to missing `requirements.txt` on the `pro` production branch. Merged development updates into `pro`, updated Gemini model identifier to `gemini-2.5-flash` in `GeminiExtractor` and `MarketPricer`, and pushed the updated codebase to the remote repository.
+
+### Fixed
+- Merged `test` branch into `pro` to ensure [`requirements.txt`](file:///C:/Users/antov/Developer/AuctionsScrapping/requirements.txt#L1) is committed and present on `origin/pro`, resolving `actions/setup-python@v5` cache lookup failure in GitHub Actions.
+- Updated default model identifier in [`GeminiExtractor`](file:///C:/Users/antov/Developer/AuctionsScrapping/src/processing/gemini_extractor.py#L21) and [`MarketPricer`](file:///C:/Users/antov/Developer/AuctionsScrapping/src/processing/market_pricer.py#L29) to `gemini-2.5-flash`.
+
 ## [3.7.3] - 2026-08-28
 ### Release Summary
 Patch Release `v3.7.3` hardening mTLS client certificate key security in [`BoeClient._create_ssl_context`](file:///C:/Users/antov/Developer/AuctionsScrapping/src/ingestion/client.py#L43). Restricts temporary PEM files to owner-only permissions (`0o600`) and implements byte zeroization (`b"\x00" * len(key_pem)`) of private key memory in storage before unlinking.
