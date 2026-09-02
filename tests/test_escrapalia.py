@@ -25,7 +25,7 @@ def test_escrapalia_parser_tangible_filter():
         "categoryHash": "coches-segunda-mano",
         "categoryName": "Vehículos"
     }
-    assert EscrapaliaParser.is_tangible_movable_lot(vehicle_batch) is False
+    assert EscrapaliaParser.is_tangible_movable_lot(vehicle_batch) is True
 
 def test_escrapalia_parser_batch_summary():
     raw_summary = {

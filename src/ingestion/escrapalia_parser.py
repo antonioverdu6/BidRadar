@@ -8,13 +8,12 @@ class EscrapaliaParser:
     """Parser for normalizing Escrapalia REST API JSON payloads into auction contracts."""
 
     EXCLUDED_CATEGORIES = {
-        "inmuebles", "terrenos", "naves-industriales", "locales", "garajes", "trasteros",
-        "vehiculos", "coches", "motos", "furgonetas", "camiones"
+        "inmuebles", "terrenos", "naves-industriales", "locales", "garajes", "trasteros"
     }
 
     @classmethod
     def is_tangible_movable_lot(cls, batch: Dict[str, Any]) -> bool:
-        """Determines if a lot is a tangible movable asset (excluding real estate & vehicles)."""
+        """Determines if a lot is a tangible movable asset (excluding real estate)."""
         if batch.get("estate", False):
             return False
 
