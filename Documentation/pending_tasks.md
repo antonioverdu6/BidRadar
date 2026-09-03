@@ -14,10 +14,15 @@
 
 ## Current Status
 - **Phase 1, Phase 2 & LLM Decoupling Complete**: Fully automated daily pipeline for multi-portal ingestion, 0-token/local/cloud fallback extraction, filtering, PDF parsing, secondary market valuation, financial appraisal, storage, and Telegram alerting.
-- **CI/CD Pipeline v3.18.0**: Dual-pipeline architecture with `PR Validation` and `Daily Pipeline` running on GitHub Actions.
+- **CI/CD Pipeline v3.23.0**: Dual-pipeline architecture with `PR Validation` and `Daily Pipeline` running on GitHub Actions.
+
+## Critical Notes & Architecture Decisions
+- **Direct Merges to `pro` Branch Unfeasible**: Direct `git merge` or `git push` to `pro` from local terminal/bot is unfeasible due to GitHub branch protection rules (`Changes must be made through a pull request`). All deployments to `pro` MUST strictly go through Pull Requests.
+- **Auction Quality & Relevance Overhaul (URGENT)**: Current filtering and extraction heuristics yield low-relevance items ("basura"). Need complete overhaul of lot pre-filtering, noise reduction, and valuation confidence scoring to ensure only high-margin, actionable items are surfaced.
 
 ## Upcoming Priorities
-- [x] **LLM Decoupling & 0-Token Local Extraction**: Implemented `ExtractorFactory`, `OllamaExtractor`, `HeuristicExtractor`, and `FallbackChainExtractor`.
+- [ ] **Auction Quality Overhaul (Urgent)**: Refine heuristic pre-filtering, exclude noisy/low-value lots, improve item title extraction and market pricer search relevance.
+- [ ] **PR-Based Deployment Workflow**: Standardize production promotions exclusively via Pull Requests on GitHub.
 - [ ] **Auction Portal Expansion**: Implement connectors for upcoming portal expansions per [`Documentation/auction_portals_expansion_plan.md`](file:///C:/Users/antov/Developer/AuctionsScrapping/Documentation/auction_portals_expansion_plan.md).
 - [ ] **Telegraph Instant View Optimization**: Fine-tune custom Telegraph page template layout for complex multi-item lots.
 
