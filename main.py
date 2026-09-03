@@ -24,6 +24,8 @@ async def main():
 
     # Phase 2: Offline AI Batch Processing & Appraisal from local staged files
     logger.info("--- Phase 2: Offline AI Batch Processing & Appraisal ---")
+    processed_auctions = await BatchProcessor.process_staged_auctions()
+
     from src.storage.database import DatabaseStorage
     db_stats = DatabaseStorage().get_stats()
     gold_count = db_stats.get("gold", 0)

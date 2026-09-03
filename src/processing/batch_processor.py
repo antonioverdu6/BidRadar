@@ -59,9 +59,10 @@ class BatchProcessor:
                     status=basic_info.get("status", "Active"),
                     start_date=datetime.now(),
                     end_date=end_date,
-                    valuation_amount=basic_info.get("valuation_amount", 0.0),
-                    minimum_bid=basic_info.get("minimum_bid", 0.0),
-                    deposit_amount=basic_info.get("deposit_amount", 0.0),
+                    valuation_amount=float(basic_info.get("valuation_amount") or 0.0),
+                    minimum_bid=float(basic_info.get("minimum_bid") or basic_info.get("starting_bid") or 0.0),
+                    deposit_amount=float(basic_info.get("deposit_amount") or 0.0),
+                    location=str(basic_info.get("location") or basic_info.get("location_province") or ""),
                     has_pdf_attachments=len(item.get("pdf_text_blocks", [])) > 0,
                     pdf_attachments_count=len(item.get("pdf_text_blocks", []))
                 )

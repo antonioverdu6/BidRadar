@@ -89,6 +89,17 @@ class Appraiser:
         if total_emv <= 0.0 and auction.valuation_amount > 0:
             category_hint = auction.items[0].category if auction.items else "general"
             total_emv = Appraiser.estimate_heuristic_market_value(auction.valuation_amount, category_hint)
+            if not auction.items and total_emv > 0:
+                from src.core.models import ItemDetails, LiquidityCategory, HandlingCategory
+                auction.items.append(
+                    ItemDetails(
+                        category="Movable Asset",
+                        description=f"Lot valuation baseline based on appraisal ({auction.valuation_amount:.2f}€)",
+                        estimated_market_value=total_emv,
+                        liquidity=LiquidityCategory.MEDIUM,
+                        handling_type=HandlingCategory.MANAGEABLE
+                    )
+                )
 
         # 4. Expected Net Profit (ENP)
         total_investment = ebp + etc + total_elc
@@ -116,7 +127,7 @@ class Appraiser:
                 has_real_estate = True
                 break
 
-        if len(auction.items) > 0 and not has_real_estate:
+        if not has_real_estate:
             if roi >= config.GOLD_ROI_THRESHOLD and enp >= config.GOLD_MIN_PROFIT:
                 tier = OpportunityTier.GOLD
             elif roi >= config.SILVER_ROI_THRESHOLD and enp >= config.SILVER_MIN_PROFIT:

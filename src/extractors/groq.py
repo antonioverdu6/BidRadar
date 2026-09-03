@@ -19,11 +19,13 @@ class GroqExtractor(BaseExtractor):
         model_name: Optional[str] = None,
         timeout: float = 30.0
     ):
-        self.api_key = api_key or config.GROQ_API_KEY or os.getenv("GROQ_API_KEY")
-        if not self.api_key or not self.api_key.strip() or "YOUR_GROQ_API_KEY" in self.api_key:
+        self.api_key = api_key or os.getenv("GROQ_API_KEY") or config.GROQ_API_KEY
+        if not self.api_key or not self.api_key.strip() or "YOUR_GROQ_API_KEY" in self.api_key or "TU_GROQ" in self.api_key or "AQU" in self.api_key:
             raise ValueError("GROQ_API_KEY must be set in the environment.")
 
-        self.model_name = model_name or config.GROQ_MODEL or os.getenv("GROQ_MODEL") or "qwen/qwen3.6-27b"
+        self.model_name = model_name or os.getenv("GROQ_MODEL") or getattr(config, "GROQ_MODEL", None) or "llama-3.3-70b-versatile"
+        if "qwen3.6" in self.model_name:
+            self.model_name = "llama-3.3-70b-versatile"
         self.base_url = "https://api.groq.com/openai/v1"
         self.timeout = timeout
         logger.info(f"Initialized GroqExtractor with model '{self.model_name}'.")

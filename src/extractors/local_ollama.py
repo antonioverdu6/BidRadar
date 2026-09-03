@@ -11,7 +11,7 @@ from src.core.config import config
 logger = logging.getLogger(__name__)
 
 class OllamaExtractor(BaseExtractor):
-    """Local LLM Extractor using Ollama / local OpenAI-compatible HTTP API (0 API cost)."""
+    """Local/Cloud SLM Extractor using Ollama HTTP API (0 API cost, Qwen 2.5 7B)."""
 
     def __init__(
         self,
@@ -19,8 +19,9 @@ class OllamaExtractor(BaseExtractor):
         model_name: Optional[str] = None,
         timeout: float = 120.0
     ):
-        self.base_url = (base_url or os.getenv("OLLAMA_HOST") or "http://localhost:11434/v1").rstrip("/")
-        self.model_name = model_name or os.getenv("OLLAMA_MODEL") or "qwen2.5:latest"
+        raw_url = (base_url or os.getenv("OLLAMA_HOST") or getattr(config, "OLLAMA_HOST", None) or "http://localhost:11434").rstrip("/")
+        self.base_url = raw_url
+        self.model_name = model_name or os.getenv("OLLAMA_MODEL") or "qwen2.5:7b"
         self.timeout = timeout
         logger.info(f"Initialized OllamaExtractor targetting '{self.base_url}' with model '{self.model_name}'.")
 
@@ -56,8 +57,9 @@ class OllamaExtractor(BaseExtractor):
         {raw_text}
         """
 
-        url = f"{self.base_url}/chat/completions"
-        payload = {
+        # 1. Attempt OpenAI-compatible /v1/chat/completions endpoint
+        v1_url = f"{self.base_url}/v1/chat/completions" if not self.base_url.endswith("/v1") else f"{self.base_url}/chat/completions"
+        v1_payload = {
             "model": self.model_name,
             "messages": [
                 {"role": "system", "content": "You are a JSON-only legal auction asset extraction assistant. Respond with valid JSON only."},
@@ -67,17 +69,42 @@ class OllamaExtractor(BaseExtractor):
             "temperature": 0.1
         }
 
-        try:
-            with httpx.Client(timeout=self.timeout) as client:
-                response = client.post(url, json=payload)
+        with httpx.Client(timeout=self.timeout) as client:
+            try:
+                response = client.post(v1_url, json=v1_payload)
+                if response.status_code == 200:
+                    data = response.json()
+                    content = data["choices"][0]["message"]["content"]
+                    parsed_json = json.loads(content)
+                    item_list = ItemDetailsList.model_validate(parsed_json)
+                    logger.info(f"OllamaExtractor (/v1) successfully extracted {len(item_list.items)} item(s).")
+                    return item_list.items
+            except Exception as e:
+                logger.debug(f"OllamaExtractor /v1 endpoint failed: {e}. Trying native /api/chat...")
+
+            # 2. Attempt Native Ollama /api/chat endpoint
+            api_url = f"{self.base_url.rstrip('/v1')}/api/chat"
+            api_payload = {
+                "model": self.model_name,
+                "messages": [
+                    {"role": "system", "content": "You are a JSON-only legal auction asset extraction assistant. Respond with valid JSON only."},
+                    {"role": "user", "content": prompt}
+                ],
+                "format": "json",
+                "stream": False,
+                "options": {"temperature": 0.1}
+            }
+
+            try:
+                response = client.post(api_url, json=api_payload)
                 response.raise_for_status()
                 data = response.json()
-                content = data["choices"][0]["message"]["content"]
+                content = data.get("message", {}).get("content", "")
                 parsed_json = json.loads(content)
                 item_list = ItemDetailsList.model_validate(parsed_json)
-                logger.info(f"OllamaExtractor successfully extracted {len(item_list.items)} item(s).")
+                logger.info(f"OllamaExtractor (/api) successfully extracted {len(item_list.items)} item(s).")
                 return item_list.items
 
-        except Exception as e:
-            logger.warning(f"OllamaExtractor failed: {e}")
-            raise RuntimeError(f"Ollama local extraction failed: {e}") from e
+            except Exception as e:
+                logger.warning(f"OllamaExtractor failed on both endpoints: {e}")
+                raise RuntimeError(f"Ollama local extraction failed: {e}") from e

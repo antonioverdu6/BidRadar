@@ -1,5 +1,18 @@
 # Changelog
 
+## [3.23.0] - 2026-09-03
+### Release Summary
+Hotfix Release `v3.23.0` resolving pipeline zero-notification issue caused by missing Phase 2 batch execution in `main.py` and strict item-count filtering in `Appraiser`.
+
+### Fixed & Refactored
+- **Phase 2 Pipeline Execution (`main.py`)**: Added missing `await BatchProcessor.process_staged_auctions()` call to ensure staged raw payload processing, financial appraisal, database persistence, and Telegram alerts run during daily execution.
+- **Appraiser Fallback Tier Classification (`src/valuation/appraiser.py`)**: Fixed `Appraiser.appraise()` to generate synthetic fallback items when `items` list is empty but heuristic valuation is positive, enabling correct `GOLD` and `SILVER` tier grading instead of defaulting to `TRASH`.
+- **Connector Field Mapping (`src/processing/batch_processor.py`)**: Fixed `minimum_bid` mapping fallback from `starting_bid` and mapped `location` for secondary auction connectors.
+- **Ollama Engine Repairs (`src/extractors/local_ollama.py` & `src/extractors/factory.py`)**:
+  - Implemented dual-endpoint compatibility in `OllamaExtractor` supporting both `/v1/chat/completions` and native `/api/chat` endpoints using `qwen2.5:7b`.
+  - Configured `ExtractorFactory` to prioritize `OllamaExtractor` as the **primary LLM extractor (Step 1)** when `EXTRACTOR_PROVIDER=ollama`, seamlessly chaining to Gemini 3.6 Flash / Groq / Heuristic if Ollama is unreachable.
+  - Fixed Modal container lifecycle in `scratch/modal_ollama.py` (`subprocess.run`) to keep Ollama GPU web servers alive.
+
 ## [3.22.0] - 2026-09-03
 ### Release Summary
 Feature Release `v3.22.0` implementing **Redis Distributed Caching Engine** & **European Portal Scraping & Parsing Framework**. Integrates sub-millisecond API response caching for 10,000+ concurrent users alongside HTML parsers and clients for German Customs (`zoll-auktion.de`) and French State Auctions (`encheres-domaines.gouv.fr`).
