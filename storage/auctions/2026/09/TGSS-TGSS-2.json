@@ -1,0 +1,33 @@
+{
+    "auction_id": "TGSS-TGSS-2",
+    "portal_id": "tgss",
+    "portal_name": "TGSS",
+    "url": "https://w6.seg-social.es/subastas/SubaSeControladorInter?opcion=5",
+    "image_url": null,
+    "location": "España",
+    "status": "Active",
+    "start_date": "2026-09-03T19:23:35.676674",
+    "end_date": "2026-09-03T19:17:52.588107",
+    "valuation_amount": 0.0,
+    "claim_amount": 0.0,
+    "minimum_bid": 0.0,
+    "deposit_amount": 0.0,
+    "has_pdf_attachments": false,
+    "pdf_attachments_count": 0,
+    "pdf_extracted_text_length": 0,
+    "pdf_extracted_text_preview": null,
+    "pdf_analysis": null,
+    "items": [],
+    "valuation": {
+        "expected_bid_price": 0.0,
+        "transaction_costs": 0.0,
+        "logistics_costs": 0.0,
+        "risk_contingency_costs": 0.0,
+        "expected_net_profit": 0.0,
+        "roi": 0.0,
+        "tier": "TRASH",
+        "is_vip_brand_match": false,
+        "is_local_opportunity": false
+    },
+    "processed_at": "2026-09-03T19:23:35.676731"
+}

@@ -1,0 +1,33 @@
+{
+    "auction_id": "TROOSTWIJK-TROOSTWIJK-earthmoving-forklifts-trucks-semi-trailers-commercial-vehicles-A1-40301",
+    "portal_id": "troostwijk",
+    "portal_name": "Troostwijk",
+    "url": "https://www.troostwijkauctions.com/en/a/earthmoving-forklifts-trucks-semi-trailers-commercial-vehicles-A1-40301",
+    "image_url": null,
+    "location": "España",
+    "status": "Active",
+    "start_date": "2026-09-03T19:23:40.190172",
+    "end_date": "2026-09-03T19:17:52.768176",
+    "valuation_amount": 0.0,
+    "claim_amount": 0.0,
+    "minimum_bid": 0.0,
+    "deposit_amount": 0.0,
+    "has_pdf_attachments": false,
+    "pdf_attachments_count": 0,
+    "pdf_extracted_text_length": 0,
+    "pdf_extracted_text_preview": null,
+    "pdf_analysis": null,
+    "items": [],
+    "valuation": {
+        "expected_bid_price": 0.0,
+        "transaction_costs": 0.0,
+        "logistics_costs": 0.0,
+        "risk_contingency_costs": 0.0,
+        "expected_net_profit": 0.0,
+        "roi": 0.0,
+        "tier": "TRASH",
+        "is_vip_brand_match": false,
+        "is_local_opportunity": false
+    },
+    "processed_at": "2026-09-03T19:23:40.190237"
+}

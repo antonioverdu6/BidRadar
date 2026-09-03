@@ -6,7 +6,7 @@
     "image_url": null,
     "location": "España",
     "status": "Active",
-    "start_date": "2026-09-03T19:20:11.351621",
+    "start_date": "2026-09-03T19:21:36.298517",
     "end_date": null,
     "valuation_amount": 261380.0,
     "claim_amount": 0.0,
@@ -45,5 +45,5 @@
         "is_vip_brand_match": false,
         "is_local_opportunity": false
     },
-    "processed_at": "2026-09-03T19:20:11.351684"
+    "processed_at": "2026-09-03T19:21:36.298549"
 }

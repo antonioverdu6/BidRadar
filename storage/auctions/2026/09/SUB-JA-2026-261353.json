@@ -1,0 +1,49 @@
+{
+    "auction_id": "SUB-JA-2026-261353",
+    "portal_id": "boe",
+    "portal_name": "BOE (Judicial)",
+    "url": "https://subastas.boe.es/detalleSubasta.php?idSub=SUB-JA-2026-261353&idBus=OExjZENPWkRJay9RNmRuc2ZVSW9pak5YQXdUQ2tFVjAvV29aL1lLNUFLTExuL3ViSjBmd0Ezd1hLcWdmcC9rMGovbFIvbHF3YnNlRW8wbUljR2J6SUpvd1N4OXN6M3dTU3d3YkI4c0lKTzUyNDNJQU9vdnFqazFTSFJVQlZiYStHUStoT20xcUY0UkhHWE0wbGlkRDhZVms2K2hIa3VPUzdxcUw5RHpBLytkVndveDRheG9kRHFXbVFsaDlQRzg3T0NQNUIxQkdxOEZEQU1oN1FFbVVBazI4MFlvQklXdXdrZHJld2xnU2IxbmxWeStuRU9tdXNKNEl1VE9adkN6OFhsRWRZb1BmenJtbXZxTFZvMTc2QkNHV0R3N1hyaUo0b2FZL0RKdzZQR2s9--50",
+    "image_url": null,
+    "location": "España",
+    "status": "Active",
+    "start_date": "2026-09-03T19:23:13.406730",
+    "end_date": null,
+    "valuation_amount": 101971.01,
+    "claim_amount": 0.0,
+    "minimum_bid": 0.0,
+    "deposit_amount": 5098.55,
+    "has_pdf_attachments": true,
+    "pdf_attachments_count": 1,
+    "pdf_extracted_text_length": 0,
+    "pdf_extracted_text_preview": null,
+    "pdf_analysis": null,
+    "items": [
+        {
+            "category": "Real Estate",
+            "brand": null,
+            "model": null,
+            "specifications": null,
+            "year_or_age": null,
+            "description": "A single-story house located in Murcia, Sangonera la Verde, Barrio las Casas, San Antonio street, number 11. The house has a courtyard and is situated with southern exposure. It is not the habitual residence of the parties involved and its possession status is unknown.",
+            "quantity": 1,
+            "condition": "Unknown",
+            "estimated_market_value": 0.0,
+            "market_price_min": 0.0,
+            "market_price_max": 0.0,
+            "liquidity": "LOW",
+            "handling_type": "MANAGEABLE"
+        }
+    ],
+    "valuation": {
+        "expected_bid_price": 50985.505,
+        "transaction_costs": 5098.5505,
+        "logistics_costs": 350.0,
+        "risk_contingency_costs": 0.0,
+        "expected_net_profit": -5448.550499999998,
+        "roi": -9.654720809494185,
+        "tier": "TRASH",
+        "is_vip_brand_match": false,
+        "is_local_opportunity": false
+    },
+    "processed_at": "2026-09-03T19:23:13.406773"
+}
