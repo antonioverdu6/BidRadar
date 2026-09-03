@@ -1,0 +1,49 @@
+{
+    "auction_id": "SUB-JA-2026-259392",
+    "portal_id": "boe",
+    "portal_name": "BOE (Judicial)",
+    "url": "https://subastas.boe.es/detalleSubasta.php?idSub=SUB-JA-2026-259392&idBus=OExjZENPWkRJay9RNmRuc2ZVSW9pak5YQXdUQ2tFVjAvV29aL1lLNUFLTExuL3ViSjBmd0Ezd1hLcWdmcC9rMGovbFIvbHF3YnNlRW8wbUljR2J6SUpvd1N4OXN6M3dTU3d3YkI4c0lKTzUyNDNJQU9vdnFqazFTSFJVQlZiYStHUStoT20xcUY0UkhHWE0wbGlkRDhZVms2K2hIa3VPUzdxcUw5RHpBLytkVndveDRheG9kRHFXbVFsaDlQRzg3T0NQNUIxQkdxOEZEQU1oN1FFbVVBazI4MFlvQklXdXdrZHJld2xnU2IxbmxWeStuRU9tdXNKNEl1VE9adkN6OFhsRWRZb1BmenJtbXZxTFZvMTc2QkNHV0R3N1hyaUo0b2FZL0RKdzZQR2s9--50",
+    "image_url": null,
+    "location": "España",
+    "status": "Active",
+    "start_date": "2026-09-03T19:20:42.712523",
+    "end_date": null,
+    "valuation_amount": 0.0,
+    "claim_amount": 0.0,
+    "minimum_bid": 0.0,
+    "deposit_amount": 0.0,
+    "has_pdf_attachments": true,
+    "pdf_attachments_count": 2,
+    "pdf_extracted_text_length": 0,
+    "pdf_extracted_text_preview": null,
+    "pdf_analysis": null,
+    "items": [
+        {
+            "category": "Furniture",
+            "brand": null,
+            "model": null,
+            "specifications": null,
+            "year_or_age": null,
+            "description": "CUATRO ENTEROS, SEIS MIL CUATRO DIEZMILIMOS POR CIENTO - 4,6004% - del local que a continuación se describe: 'NUMERO UNO. LOCAL, destinado a plazas de garaje, ubicado en parte de las plantas de sótano y semisótano del edificio en SALAMANCA, en el Sector 29-B, Pizarrales Oeste, parcela Rm8/3-A, con fachadas a las CALLES LUIS SALA BALUST, ARQUITECTO REPULLES Y VARGAS, y también a zona ajardinada (JI-2) acceso entre los bloques Rm-8 y Rm-9, con acceso por rampa que parte de la metra plana en planta baja desde la CALLE LUIS SALA BALUST.",
+            "quantity": 1,
+            "condition": "Unknown",
+            "estimated_market_value": 0.0,
+            "market_price_min": 0.0,
+            "market_price_max": 0.0,
+            "liquidity": "LOW",
+            "handling_type": "MANAGEABLE"
+        }
+    ],
+    "valuation": {
+        "expected_bid_price": 0.0,
+        "transaction_costs": 0.0,
+        "logistics_costs": 350.0,
+        "risk_contingency_costs": 0.0,
+        "expected_net_profit": -350.0,
+        "roi": -100.0,
+        "tier": "TRASH",
+        "is_vip_brand_match": false,
+        "is_local_opportunity": false
+    },
+    "processed_at": "2026-09-03T19:20:42.712547"
+}

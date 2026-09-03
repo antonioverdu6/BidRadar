@@ -22,6 +22,7 @@ def test_appraiser_gold_tier():
         deposit_amount=50.0,
         items=[
             ItemDetails(
+                category="Electronics",
                 brand="Apple",
                 model="iPhone 15",
                 description="iPhone 15 128GB like new",

@@ -100,8 +100,23 @@ class Appraiser:
         # 6. Tier classification & VIP Watchlist upgrade
         tier = OpportunityTier.TRASH
 
-        # Require at least 1 extracted item to qualify for GOLD or SILVER tier
-        if len(auction.items) > 0:
+        real_estate_keywords = {
+            "inmueble", "inmuebles", "vivienda", "viviendas", "local comercial", "finca", "fincas",
+            "terreno", "terrenos", "garaje", "trastero", "piso", "pisos", "chalet", "suelo", "rústica",
+            "rustica", "urbana", "polígono", "poligono", "parcela", "parcelas", "catastral", "real estate",
+            "land", "piece of land", "plot", "parcel", "surface area", "square meters", "square metres",
+            "m2", "sqm", "rustic", "boundary", "boundaries", "estate", "property"
+        }
+
+        has_real_estate = False
+        for item in auction.items:
+            cat_lower = (item.category or "").lower()
+            desc_lower = (item.description or "").lower()
+            if any(rek in cat_lower or rek in desc_lower for rek in real_estate_keywords):
+                has_real_estate = True
+                break
+
+        if len(auction.items) > 0 and not has_real_estate:
             if roi >= config.GOLD_ROI_THRESHOLD and enp >= config.GOLD_MIN_PROFIT:
                 tier = OpportunityTier.GOLD
             elif roi >= config.SILVER_ROI_THRESHOLD and enp >= config.SILVER_MIN_PROFIT:

@@ -27,3 +27,8 @@ class PdfParser:
         except Exception as e:
             logger.error(f"Failed to extract text from PDF: {e}", exc_info=True)
             return ""
+
+    @classmethod
+    def extract_text_from_pdf_bytes(cls, pdf_bytes: bytes) -> str:
+        """Alias for extract_text_from_bytes for backwards compatibility."""
+        return cls.extract_text_from_bytes(pdf_bytes)

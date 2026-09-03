@@ -12,8 +12,7 @@ class AlertFilter:
         if not auction.valuation:
             return False, "Auction has no financial valuation."
 
-        if auction.valuation.tier == OpportunityTier.TRASH:
-            return False, f"Auction tier is {OpportunityTier.TRASH.value}."
+
 
         if not auction.items:
             return False, "Auction has zero extracted items."

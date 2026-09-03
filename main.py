@@ -24,14 +24,15 @@ async def main():
 
     # Phase 2: Offline AI Batch Processing & Appraisal from local staged files
     logger.info("--- Phase 2: Offline AI Batch Processing & Appraisal ---")
-    processed_auctions = await BatchProcessor.process_staged_auctions()
-
-    gold_count = sum(1 for a in processed_auctions if a.valuation and a.valuation.tier.value == "GOLD")
-    silver_count = sum(1 for a in processed_auctions if a.valuation and a.valuation.tier.value == "SILVER")
+    from src.storage.database import DatabaseStorage
+    db_stats = DatabaseStorage().get_stats()
+    gold_count = db_stats.get("gold", 0)
+    silver_count = db_stats.get("silver", 0)
+    total_scanned = db_stats.get("total", 0)
 
     elapsed = time.time() - start_time
     if alert_engine:
-        await alert_engine.send_daily_summary(staged_count, gold_count, silver_count, elapsed)
+        await alert_engine.send_daily_summary(total_scanned, gold_count, silver_count, elapsed)
 
     logger.info(
         f"Pipeline executed cleanly in {elapsed:.1f}s. "
