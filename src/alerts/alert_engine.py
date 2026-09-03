@@ -59,20 +59,48 @@ class AlertEngine:
             return False
 
     async def send_daily_summary(self, total_scanned: int, gold_count: int, silver_count: int, elapsed_time_sec: float) -> bool:
-        """Sends a friendly daily execution digest report to Telegram at 07:30 AM."""
+        """Sends a comprehensive daily execution digest report to Telegram with active database opportunities."""
         if not self.bot_token or not self.chat_id:
             return False
 
+        from src.storage.database import DatabaseStorage
+        db = DatabaseStorage()
+        gold_opps = db.query_opportunities("GOLD", limit=5)
+        silver_opps = db.query_opportunities("SILVER", limit=5)
+
+        opp_lines = []
+        if gold_opps:
+            opp_lines.append("🥇 <b>OPORTUNIDADES GOLD DESTACADAS:</b>")
+            for opp in gold_opps:
+                roi_val = opp.valuation.roi if opp.valuation else 0
+                enp_val = opp.valuation.expected_net_profit if opp.valuation else 0
+                title = opp.items[0].description if opp.items else opp.portal_name
+                clean_url = opp.url.replace("boe.es.", "boe.es").replace("/./", "/")
+                opp_lines.append(f"• <a href='{clean_url}'><b>{opp.auction_id}</b></a> ({roi_val:.0f}% ROI | +{enp_val:,.0f}€)\n  <i>{title[:50]}</i>")
+
+        if silver_opps:
+            if opp_lines:
+                opp_lines.append("")
+            opp_lines.append("🥈 <b>OPORTUNIDADES SILVER DESTACADAS:</b>")
+            for opp in silver_opps:
+                roi_val = opp.valuation.roi if opp.valuation else 0
+                enp_val = opp.valuation.expected_net_profit if opp.valuation else 0
+                title = opp.items[0].description if opp.items else opp.portal_name
+                clean_url = opp.url.replace("boe.es.", "boe.es").replace("/./", "/")
+                opp_lines.append(f"• <a href='{clean_url}'><b>{opp.auction_id}</b></a> ({roi_val:.0f}% ROI | +{enp_val:,.0f}€)\n  <i>{title[:50]}</i>")
+
+        opp_section = "\n".join(opp_lines) if opp_lines else "<i>No hay oportunidades activas en cartera.</i>"
+
         message = (
-            "☕ <b>BOE AUCTION TRACKER • RESUMEN DIARIO DE EJECUCIÓN</b>\n\n"
-            "📊 <b>ESTADÍSTICAS DEL RASTREO:</b>\n"
-            f"  ▫️ <b>Subastas Vivas Escaneadas:</b> {total_scanned} subastas\n"
+            "☕ <b>BOE AUCTION TRACKER • RESUMEN DIARIO DE RESULTADOS</b>\n\n"
+            "📊 <b>CARTERA ACTIVA EN BASE DE DATOS:</b>\n"
             f"  🥇 <b>Oportunidades GOLD:</b> {gold_count}\n"
             f"  🥈 <b>Oportunidades SILVER:</b> {silver_count}\n"
-            f"  ⏱️ <b>Tiempo de Procesamiento:</b> {elapsed_time_sec:.1f} s\n\n"
-            "✅ <i>El escaneo diario ha finalizado correctamente. Todo está actualizado.</i>\n"
+            f"  📁 <b>Total Subastas Registradas:</b> {total_scanned}\n"
+            f"  ⏱️ <b>Tiempo de Ejecución:</b> {elapsed_time_sec:.1f}s\n\n"
+            f"{opp_section}\n\n"
             "───────────────────\n"
-            "<i>BOE Auction Tracker • Notificación Diaria 07:30 AM</i>"
+            "<i>BOE Auction Tracker • Reporte Diario</i>"
         )
 
         payload = {
