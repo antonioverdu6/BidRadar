@@ -42,7 +42,13 @@ class TelegraphPublisher:
         # 1. Header & Executive Bidding Strategy
         content_nodes.extend([
             {"tag": "h2", "children": [f"🚀 Ficha Ejecutiva de Subasta: {auction.auction_id}"]},
-            {"tag": "p", "children": [f"<b>Portal de Origen:</b> {portal_name} | <b>Estado:</b> {auction.status}"]},
+            {
+                "tag": "p",
+                "children": [
+                    {"tag": "b", "children": ["Portal de Origen: "]}, f"{portal_name} | ",
+                    {"tag": "b", "children": ["Estado: "]}, f"{auction.status}"
+                ]
+            },
             {"tag": "p", "children": [time_text.replace("<b>", "").replace("</b>", "")]},
             {"tag": "p", "children": [{"tag": "a", "attrs": {"href": auction.url}, "children": ["🔗 Enlace Directo a la Subasta / Puja Oficial"]}]},
             {"tag": "hr"}
@@ -53,12 +59,42 @@ class TelegraphPublisher:
             val = auction.valuation
             content_nodes.extend([
                 {"tag": "h3", "children": ["📊 Análisis Financiero & Estrategia de Puja"]},
-                {"tag": "p", "children": [f"🎯 <b>Puja Máxima Recomendada (EBP):</b> {val.expected_bid_price:,.2f} €"]},
-                {"tag": "p", "children": [f"💰 <b>Beneficio Neto Estimado (ENP):</b> {val.expected_net_profit:,.2f} €"]},
-                {"tag": "p", "children": [f"📈 <b>Rentabilidad Estimada (ROI):</b> {val.roi:.1f}%"]},
-                {"tag": "p", "children": [f"⚖️ <b>Valoración Judicial Oficial:</b> {auction.valuation_amount:,.2f} €"]},
-                {"tag": "p", "children": [f"🚚 <b>Gastos Estimados de Logística (ELC):</b> {val.logistics_costs:,.2f} €"]},
-                {"tag": "p", "children": [f"🏛️ <b>Impuestos / Tasas (ETC - 10%):</b> {val.transaction_costs:,.2f} €"]},
+                {
+                    "tag": "p",
+                    "children": [
+                        "🎯 ", {"tag": "b", "children": ["Puja Máxima Recomendada (EBP): "]}, f"{val.expected_bid_price:,.2f} €"
+                    ]
+                },
+                {
+                    "tag": "p",
+                    "children": [
+                        "💰 ", {"tag": "b", "children": ["Beneficio Neto Estimado (ENP): "]}, f"{val.expected_net_profit:,.2f} €"
+                    ]
+                },
+                {
+                    "tag": "p",
+                    "children": [
+                        "📈 ", {"tag": "b", "children": ["Rentabilidad Estimada (ROI): "]}, f"{val.roi:.1f}%"
+                    ]
+                },
+                {
+                    "tag": "p",
+                    "children": [
+                        "⚖️ ", {"tag": "b", "children": ["Valoración Judicial Oficial: "]}, f"{auction.valuation_amount:,.2f} €"
+                    ]
+                },
+                {
+                    "tag": "p",
+                    "children": [
+                        "🚚 ", {"tag": "b", "children": ["Gastos Estimados de Logística (ELC): "]}, f"{val.logistics_costs:,.2f} €"
+                    ]
+                },
+                {
+                    "tag": "p",
+                    "children": [
+                        "🏛️ ", {"tag": "b", "children": ["Impuestos / Tasas (ETC - 10%): "]}, f"{val.transaction_costs:,.2f} €"
+                    ]
+                },
                 {"tag": "hr"}
             ])
 
