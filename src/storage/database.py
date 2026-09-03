@@ -279,8 +279,8 @@ class DatabaseStorage:
                     portal_name,
                     url,
                     raw_description,
-                    json.dumps(pdf_text_blocks),
-                    json.dumps(basic_info)
+                    json.dumps(pdf_text_blocks, default=str),
+                    json.dumps(basic_info, default=str)
                 ))
                 conn.commit()
                 return True
