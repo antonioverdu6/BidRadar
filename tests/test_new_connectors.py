@@ -1,7 +1,7 @@
 import asyncio
 import pytest
-from src.ingestion.tgss_client import TgssClient
-from src.ingestion.troostwijk_client import TroostwijkClient
+from src.ingestion.connectors.tgss import TgssClient
+from src.ingestion.connectors.troostwijk import TroostwijkClient
 
 def test_tgss_client_parse():
     async def run_test():

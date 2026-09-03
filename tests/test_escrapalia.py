@@ -1,6 +1,6 @@
 import pytest
 from datetime import datetime
-from src.ingestion.escrapalia_parser import EscrapaliaParser
+from src.ingestion.connectors.escrapalia_parser import EscrapaliaParser
 
 def test_escrapalia_parser_tangible_filter():
     tangible_batch = {

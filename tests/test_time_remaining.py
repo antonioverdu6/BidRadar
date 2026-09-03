@@ -1,6 +1,6 @@
 import pytest
 from datetime import datetime, timedelta
-from src.utils.alert_engine import AlertEngine
+from src.alerts.alert_engine import AlertEngine
 
 def test_format_time_remaining_none():
     res = AlertEngine.format_time_remaining(None)

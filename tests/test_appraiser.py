@@ -1,6 +1,6 @@
 import pytest
 from src.core.models import Auction, ItemDetails, LiquidityCategory, OpportunityTier
-from src.processing.appraiser import Appraiser
+from src.valuation.appraiser import Appraiser
 
 def test_appraiser_gold_tier():
     # Auction valued at 1,000 EUR

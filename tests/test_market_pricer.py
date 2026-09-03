@@ -1,7 +1,7 @@
 import pytest
 from unittest.mock import MagicMock, patch
 from src.core.models import Auction, ItemDetails, LiquidityCategory, HandlingCategory, OpportunityTier
-from src.processing.market_pricer import MarketPricer, MarketPriceEstimate
+from src.valuation.market_pricer import MarketPricer, MarketPriceEstimate
 
 def test_market_pricer_fallback_on_error():
     item = ItemDetails(

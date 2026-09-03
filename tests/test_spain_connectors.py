@@ -1,7 +1,7 @@
 import pytest
-from src.ingestion.activos_concursales_client import ActivosConcursalesClient
-from src.ingestion.aeat_client import AeatClient
-from src.ingestion.pnsd_client import PnsdClient
+from src.ingestion.connectors.activos_concursales import ActivosConcursalesClient
+from src.ingestion.connectors.aeat import AeatClient
+from src.ingestion.connectors.pnsd import PnsdClient
 
 def test_activos_concursales_parser():
     client = ActivosConcursalesClient()

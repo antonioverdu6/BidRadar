@@ -1,0 +1,49 @@
+{
+    "auction_id": "SUB-AT-2026-25R2986001105",
+    "portal_id": "boe",
+    "portal_name": "BOE (Judicial)",
+    "url": "https://subastas.boe.es/detalleSubasta.php?idSub=SUB-AT-2026-25R2986001105&idBus=SE4wQlVNNzNSME8vM0ZZY2JSSzZVV0lhRmFVNkpWUVR5NVhGRmpYNVlDMlFTV0RxWE00Z1BhOHBESTVWbnpkSEdXZ3ZYVlM0cC9uQUgzSXhqRkNZRlJIbEk5ZVNieXVEZHE2a0RzcElaMkZDd2hBVHYrTzg2S2tiMVk5cFJRRWp4K0lSenkxQ1pHUk1WMXZ3UnYveDlVWFJUK0Y5d0s0am44UTVrNnNDaXB4cDZtcHJPT1NTNDNEcjJsMEVoeHQ5NVlYM3NUU0RPVWdUb3JTS1AvTlVlK0tnUnFXYlZ3SE5MWG1PRW5mNXcwMURiLzZQanNqRnovZkh6YUtnVlM4SzVibXRleGFPK2FPZnJKeGluOVVhM2ZkbHpZczRhSlU0SVhPamJnWlRPWWs9--50",
+    "image_url": null,
+    "location": "España",
+    "status": "Active",
+    "start_date": null,
+    "end_date": "2026-09-07T18:00:00",
+    "valuation_amount": 63307.74,
+    "claim_amount": 0.0,
+    "minimum_bid": 6330.77,
+    "deposit_amount": 3165.38,
+    "has_pdf_attachments": false,
+    "pdf_attachments_count": 0,
+    "pdf_extracted_text_length": 0,
+    "pdf_extracted_text_preview": null,
+    "pdf_analysis": null,
+    "items": [
+        {
+            "category": "Furniture",
+            "brand": null,
+            "model": null,
+            "specifications": null,
+            "year_or_age": null,
+            "description": "URBANA. FINCA 82. APARTAMENTO NÚMERO 2 SITUADO EN LA PLANTA 9 ALTA DEL EDIFICIO DE APARTAMENTOS, RADICADA EN LA ZONA D DE LA URBANIZACIÓN Y C-2 DEL PLAN PARCIAL DE TORREQUEBRADA, EN BENALMÁDENA, SEGÚN CERTIFICACIÓN CATASTRAL, EN CALLE RONDA GOLF ESTE 2-C-, ES:1 PL:09 PT:02 BENALMADENA. DE SUPERFICIE CONSTRUIDA APROXIMADA 66,16M2. SE DISTRIBUYE EN HALL CON ARMARIO, COCINA, SALÓN, COMEDOR, DORMITORIO, VESTIDOR, BAÑO Y TERRAZA. TIENE SU ACCESO A TRAVÉS DEL PASILLO DISTRIBUIDOR COMÚN Y LINDA: POR SU FRENTE, CON DICHO PASILLO ENTRANDO, CON APARTAMENTO 3 DE SU PLANTA AL FONDO, CON FACHADA ESTE DEL EDIFICIO, Y POR SU IZQUIERDA, CON APARTAMENTO 1 DE SU PLANTA.",
+            "quantity": 1,
+            "condition": "Unknown",
+            "estimated_market_value": 0.0,
+            "market_price_min": 0.0,
+            "market_price_max": 0.0,
+            "liquidity": "LOW",
+            "handling_type": "MANAGEABLE"
+        }
+    ],
+    "valuation": {
+        "expected_bid_price": 31653.87,
+        "transaction_costs": 3165.387,
+        "logistics_costs": 350.0,
+        "risk_contingency_costs": 0.0,
+        "expected_net_profit": -35169.257,
+        "roi": -100.0,
+        "tier": "TRASH",
+        "is_vip_brand_match": false,
+        "is_local_opportunity": false
+    },
+    "processed_at": "2026-09-03T18:23:24.004002"
+}

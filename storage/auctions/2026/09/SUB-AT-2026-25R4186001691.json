@@ -1,0 +1,49 @@
+{
+    "auction_id": "SUB-AT-2026-25R4186001691",
+    "portal_id": "boe",
+    "portal_name": "BOE (Judicial)",
+    "url": "https://subastas.boe.es/detalleSubasta.php?idSub=SUB-AT-2026-25R4186001691&idBus=SE4wQlVNNzNSME8vM0ZZY2JSSzZVV0lhRmFVNkpWUVR5NVhGRmpYNVlDMlFTV0RxWE00Z1BhOHBESTVWbnpkSEdXZ3ZYVlM0cC9uQUgzSXhqRkNZRlJIbEk5ZVNieXVEZHE2a0RzcElaMkZDd2hBVHYrTzg2S2tiMVk5cFJRRWp4K0lSenkxQ1pHUk1WMXZ3UnYveDlVWFJUK0Y5d0s0am44UTVrNnNDaXB4cDZtcHJPT1NTNDNEcjJsMEVoeHQ5NVlYM3NUU0RPVWdUb3JTS1AvTlVlK0tnUnFXYlZ3SE5MWG1PRW5mNXcwMURiLzZQanNqRnovZkh6YUtnVlM4SzVibXRleGFPK2FPZnJKeGluOVVhM2ZkbHpZczRhSlU0SVhPamJnWlRPWWs9--50",
+    "image_url": null,
+    "location": "España",
+    "status": "Active",
+    "start_date": null,
+    "end_date": "2026-09-07T18:00:00",
+    "valuation_amount": 28065.42,
+    "claim_amount": 0.0,
+    "minimum_bid": 2806.54,
+    "deposit_amount": 1403.27,
+    "has_pdf_attachments": false,
+    "pdf_attachments_count": 0,
+    "pdf_extracted_text_length": 0,
+    "pdf_extracted_text_preview": null,
+    "pdf_analysis": null,
+    "items": [
+        {
+            "category": "Commercial Stock",
+            "brand": null,
+            "model": null,
+            "specifications": null,
+            "year_or_age": null,
+            "description": "100% PLENO DOMINIO. LOCAL COMERCIAL LETRA B, SITUADO EN LA PLANTA BAJA DE LA CASA NÚMERO 1 DE LA CALLE CRONISTA CAZABÁN DE ÚBEDA, CON SUPERFICIE COSNTRUIDA DE 53'47 M2.",
+            "quantity": 1,
+            "condition": "Unknown",
+            "estimated_market_value": 0.0,
+            "market_price_min": 0.0,
+            "market_price_max": 0.0,
+            "liquidity": "LOW",
+            "handling_type": "MANAGEABLE"
+        }
+    ],
+    "valuation": {
+        "expected_bid_price": 14032.71,
+        "transaction_costs": 1403.271,
+        "logistics_costs": 350.0,
+        "risk_contingency_costs": 0.0,
+        "expected_net_profit": -15785.981,
+        "roi": -100.0,
+        "tier": "TRASH",
+        "is_vip_brand_match": false,
+        "is_local_opportunity": false
+    },
+    "processed_at": "2026-09-03T18:23:51.261144"
+}

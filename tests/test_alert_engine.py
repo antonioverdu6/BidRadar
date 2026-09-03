@@ -1,7 +1,7 @@
 import pytest
 from unittest.mock import patch, MagicMock
 from src.core.models import Auction, ItemDetails, AuctionValuation, OpportunityTier, LiquidityCategory
-from src.utils.alert_engine import AlertEngine
+from src.alerts.alert_engine import AlertEngine
 
 def test_format_auction_message():
     auction = Auction(

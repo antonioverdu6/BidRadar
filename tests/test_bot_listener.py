@@ -1,7 +1,7 @@
 import pytest
 from unittest.mock import MagicMock, patch
 from src.core.models import Auction, ItemDetails, PdfAnalysis, HandlingCategory
-from src.utils.bot_listener import TelegramBotListener
+from src.alerts.bot_listener import TelegramBotListener
 
 @pytest.fixture
 def mock_auction():
@@ -60,7 +60,7 @@ def test_bot_listener_handle_callback_query(mock_auction):
         "message": {"message_id": 999}
     }
     
-    with patch("src.utils.bot_listener.Storage.load_auction", return_value=mock_auction):
+    with patch("src.alerts.bot_listener.Storage.load_auction", return_value=mock_auction):
         res = listener.handle_callback_query(cb_data)
         assert res is True
         listener.send_message.assert_called_once()
@@ -69,10 +69,10 @@ def test_bot_listener_slash_commands(mock_auction):
     listener = TelegramBotListener(bot_token="fake_token", chat_id="12345")
     listener.send_message = MagicMock(return_value=True)
 
-    with patch("src.utils.database.DatabaseStorage.query_top_opportunities", return_value=[mock_auction]), \
-         patch("src.utils.database.DatabaseStorage.search_auctions", return_value=[mock_auction]), \
-         patch("src.utils.database.DatabaseStorage.query_by_budget", return_value=[mock_auction]), \
-         patch("src.utils.database.DatabaseStorage.get_stats", return_value={"total": 10, "gold": 2, "silver": 3, "trash": 5, "portals": {"BOE": 10}}):
+    with patch("src.storage.database.DatabaseStorage.query_top_opportunities", return_value=[mock_auction]), \
+         patch("src.storage.database.DatabaseStorage.search_auctions", return_value=[mock_auction]), \
+         patch("src.storage.database.DatabaseStorage.query_by_budget", return_value=[mock_auction]), \
+         patch("src.storage.database.DatabaseStorage.get_stats", return_value={"total": 10, "gold": 2, "silver": 3, "trash": 5, "portals": {"BOE": 10}}):
 
         res_top = listener.handle_command("/top")
         assert "TOP OPORTUNIDADES" in res_top
