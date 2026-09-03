@@ -3,6 +3,9 @@ name: Deploy Test to Production
 on:
   workflow_dispatch: # Manual trigger button in GitHub Actions UI
 
+permissions:
+  contents: write
+
 jobs:
   deploy-to-pro:
     name: Merge Test to Pro Branch
