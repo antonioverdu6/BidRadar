@@ -13,6 +13,13 @@ class Config:
     STORAGE_DIR: Path = Path("storage/auctions")
     BOE_BASE_URL: str = "https://subastas.boe.es"
     
+    # LLM & Extraction Engine Settings
+    GROQ_API_KEY: Optional[str] = os.getenv("GROQ_API_KEY")
+    GROQ_MODEL: str = os.getenv("GROQ_MODEL", "qwen/qwen3.6-27b")
+    EXTRACTOR_PROVIDER: str = os.getenv("EXTRACTOR_PROVIDER", "chain")
+    OLLAMA_HOST: str = os.getenv("OLLAMA_HOST", "http://localhost:11434/v1")
+    OLLAMA_MODEL: str = os.getenv("OLLAMA_MODEL", "qwen2.5:latest")
+    
     # User location for local transport & geofenced logistics cost scaling
     USER_LOCATION: str = os.getenv("USER_LOCATION", "Madrid")
 

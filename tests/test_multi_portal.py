@@ -1,7 +1,7 @@
 import pytest
 from src.core.models import RawAuction
-from src.ingestion.eactivos_client import EActivosClient
-from src.ingestion.gobid_client import GobidClient
+from src.ingestion.connectors.eactivos import EActivosClient
+from src.ingestion.connectors.gobid import GobidClient
 
 def test_raw_auction_instantiation():
     raw = RawAuction(

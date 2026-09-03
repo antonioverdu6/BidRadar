@@ -1,8 +1,8 @@
 import pytest
 import tempfile
 from pathlib import Path
-from src.processing.price_cache import PriceCache
-from src.processing.appraiser import Appraiser
+from src.valuation.price_cache import PriceCache
+from src.valuation.appraiser import Appraiser
 from src.core.models import ItemDetails
 
 def test_price_cache_hit_and_miss():

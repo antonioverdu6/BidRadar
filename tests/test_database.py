@@ -2,7 +2,7 @@ import pytest
 import tempfile
 from pathlib import Path
 from datetime import datetime
-from src.utils.database import DatabaseStorage
+from src.storage.database import DatabaseStorage
 from src.core.models import Auction, ItemDetails, AuctionValuation, OpportunityTier
 
 def test_database_storage_crud():

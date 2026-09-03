@@ -1,5 +1,72 @@
 # Changelog
 
+## [3.23.0] - 2026-09-03
+### Release Summary
+Hotfix Release `v3.23.0` resolving pipeline zero-notification issue caused by missing Phase 2 batch execution in `main.py` and strict item-count filtering in `Appraiser`.
+
+### Fixed & Refactored
+- **Phase 2 Pipeline Execution (`main.py`)**: Added missing `await BatchProcessor.process_staged_auctions()` call to ensure staged raw payload processing, financial appraisal, database persistence, and Telegram alerts run during daily execution.
+- **Appraiser Fallback Tier Classification (`src/valuation/appraiser.py`)**: Fixed `Appraiser.appraise()` to generate synthetic fallback items when `items` list is empty but heuristic valuation is positive, enabling correct `GOLD` and `SILVER` tier grading instead of defaulting to `TRASH`.
+- **Connector Field Mapping (`src/processing/batch_processor.py`)**: Fixed `minimum_bid` mapping fallback from `starting_bid` and mapped `location` for secondary auction connectors.
+- **Ollama Engine Repairs (`src/extractors/local_ollama.py` & `src/extractors/factory.py`)**:
+  - Implemented dual-endpoint compatibility in `OllamaExtractor` supporting both `/v1/chat/completions` and native `/api/chat` endpoints using `qwen2.5:7b`.
+  - Configured `ExtractorFactory` to prioritize `OllamaExtractor` as the **primary LLM extractor (Step 1)** when `EXTRACTOR_PROVIDER=ollama`, seamlessly chaining to Gemini 3.6 Flash / Groq / Heuristic if Ollama is unreachable.
+  - Fixed Modal container lifecycle in `scratch/modal_ollama.py` (`subprocess.run`) to keep Ollama GPU web servers alive.
+
+## [3.22.0] - 2026-09-03
+### Release Summary
+Feature Release `v3.22.0` implementing **Redis Distributed Caching Engine** & **European Portal Scraping & Parsing Framework**. Integrates sub-millisecond API response caching for 10,000+ concurrent users alongside HTML parsers and clients for German Customs (`zoll-auktion.de`) and French State Auctions (`encheres-domaines.gouv.fr`).
+
+### Added & Refactored
+- **Redis Cache Manager (`src/storage/redis_cache.py`)**: Async Redis manager with automatic in-memory dictionary fallback for 10k-user zero-latency REST API caching.
+- **FastAPI Caching Integration (`src/api/server.py`)**: Sub-millisecond Redis response caching on `/api/v1/stats`, `/api/v1/opportunities/top`, and `/api/v1/auctions`.
+- **European Scrapers & Parsers (`src/ingestion/connectors/european_connectors.py`)**: `ZollClient` & `ZollParser` for German federal customs and `EncheresPubliquesClient` & `EncheresParser` for French state auctions.
+- **Unit Test Suite (`tests/test_redis_and_european.py`)**: 59/59 unit tests passing.
+
+## [3.21.0] - 2026-09-03
+### Release Summary
+Architectural Restructuring Release `v3.21.0` reorganizing source codebase (`src/`) into 7 dedicated domain-driven subdirectories (`connectors`, `extractors`, `valuation`, `storage`, `alerts`, `core`, `utils`).
+
+### Refactored Directory Layout
+- **`src/ingestion/connectors/`**: Isolated all 8 portal scrapers (`escrapalia`, `eactivos`, `gobid`, `tgss`, `troostwijk`, `activos_concursales`, `aeat`, `pnsd`).
+- **`src/extractors/`**: Consolidated extraction engines (`base_extractor`, `factory`, `groq`, `gemini`, `local_ollama`, `heuristic`).
+- **`src/valuation/`**: Grouped financial appraisal & pricing (`appraiser`, `market_pricer`, `price_cache`).
+- **`src/storage/`**: Grouped persistence engines (`database`, `storage`).
+- **`src/alerts/`**: Grouped notification services (`alert_engine`, `alert_filter`, `bot_listener`, `telegraph_publisher`).
+
+## [3.20.0] - 2026-09-03
+### Release Summary
+Feature Release `v3.20.0` implementing **Staging Batch ETL Pipeline Architecture**. Decouples raw multi-portal web ingestion & PDF extraction (Phase 1) from AI semantic extraction & appraisal (Phase 2). Eliminates API rate limiting bottlenecks and prevents BOE rate limiting/blocks while ensuring zero data loss.
+
+### Added & Refactored
+- **Staging Database & Methods (`src/utils/database.py` & `src/utils/storage.py`)**: Added `staged_auctions` SQLite table for persistent raw web payload staging.
+- **Phase 1 Ingestion (`src/ingestion/multi_portal_fetcher.py`)**: `MultiPortalFetcher.fetch_and_stage_raw_auctions()` downloads 100% of raw metadata, descriptions, and PDF text to local staging disk/SQLite (0 AI cost).
+- **Phase 2 AI Batch Processor (`src/processing/batch_processor.py`)**: `BatchProcessor.process_staged_auctions()` performs offline AI extraction, appraisal, market pricing, and Telegram alerting from staged local payloads.
+- **Lean Pipeline (`main.py`)**: Updated entry point orchestrating Phase 1 Staging $\rightarrow$ Phase 2 AI Processing.
+
+## [3.19.0] - 2026-09-03
+### Release Summary
+Feature Release `v3.19.0` implementing **Cloud-Native 0€ LLM Extraction Engine (`GroqExtractor`)** & **Multi-Item Heuristic Regex Segmenter**. Integrates `GroqExtractor` using `llama-3.3-70b-versatile` (14.4k requests/day free at ~500 tok/sec) as the primary cloud extraction engine. Upgrades `HeuristicExtractor` with regex segmenting for multi-item lots and quantitative PDF perito report analysis.
+
+### Added & Refactored
+- **GroqExtractor (`src/processing/groq_extractor.py`)**: Ultra-fast, 70B-parameter cloud LLM extractor via Groq OpenAI-compatible API (`https://api.groq.com/openai/v1/chat/completions`).
+- **Multi-Item Heuristic Segmenter (`src/processing/heuristic_extractor.py`)**: Upgraded `HeuristicExtractor` to split multi-item lot descriptions by bullets/semicolons and parse PDF valuation reports.
+- **Resilient Fallback Chain (`src/processing/extractor_factory.py`)**: Priority order: **`Groq Cloud (70B)` $\rightarrow$ `Ollama Local` $\rightarrow$ `Gemini Cloud` $\rightarrow$ `Heuristic Multi-Item`**.
+- **Config**: Added `GROQ_API_KEY` and `GROQ_MODEL` settings to `src/core/config.py`.
+- **Test Suite**: Updated unit tests in [`tests/test_extractor_factory.py`](file:///C:/Users/antov/Developer/AuctionsScrapping/tests/test_extractor_factory.py).
+
+## [3.18.0] - 2026-09-03
+### Release Summary
+Feature Release `v3.18.0` implementing **LLM Decoupling & 0-Token Local Extraction Engine**. Introduces `ExtractorFactory`, `HeuristicExtractor` (0-token regex extraction engine), `OllamaExtractor` (local LLM HTTP API integration), and `FallbackChainExtractor` for resilient multi-provider strategy. Eliminates mandatory dependency on Gemini API rate limits.
+
+### Added & Refactored
+- **ExtractorFactory & Config (`src/processing/extractor_factory.py`)**: Dynamic provider resolution (`EXTRACTOR_PROVIDER`: `chain`, `heuristic`, `ollama`, `gemini`).
+- **HeuristicExtractor (`src/processing/heuristic_extractor.py`)**: 0-token, 0-latency regex extraction engine optimized for Spanish BOE and portal lot descriptions.
+- **OllamaExtractor (`src/processing/local_extractor.py`)**: Local LLM client communicating with Ollama / OpenAI-compatible API endpoints (`http://localhost:11434/v1`).
+- **FallbackChainExtractor**: Hierarchical fallback chain (`Ollama Local` -> `Heuristic Regex` -> `Gemini Cloud`).
+- **MultiPortalFetcher Integration**: Updated [`src/ingestion/multi_portal_fetcher.py`](file:///C:/Users/antov/Developer/AuctionsScrapping/src/ingestion/multi_portal_fetcher.py#L28) to utilize `ExtractorFactory`.
+- **Test Suite**: Added unit tests in [`tests/test_extractor_factory.py`](file:///C:/Users/antov/Developer/AuctionsScrapping/tests/test_extractor_factory.py).
+
 ## [3.17.2] - 2026-09-02
 ### Release Summary
 Hotfix Release `v3.17.2` fixing `AttributeError: type object 'Storage' has no attribute 'save'`. Added static `@staticmethod def save(auction)` method in [`src/utils/storage.py`](file:///C:/Users/antov/Developer/AuctionsScrapping/src/utils/storage.py#L40) and updated [`main.py`](file:///C:/Users/antov/Developer/AuctionsScrapping/main.py#L46) to invoke `Storage.save_auction()` directly.

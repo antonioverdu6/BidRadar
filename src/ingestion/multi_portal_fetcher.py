@@ -1,39 +1,32 @@
 import logging
 import asyncio
-from typing import List
-from src.core.models import Auction
+from typing import List, Dict, Any
 from src.utils.http_client import get_async_client
-from src.ingestion.client import BoeClient
-from src.ingestion.parser import BoeParser
-from src.ingestion.escrapalia_client import EscrapaliaClient
-from src.ingestion.escrapalia_parser import EscrapaliaParser
-from src.ingestion.eactivos_client import EActivosClient
-from src.ingestion.gobid_client import GobidClient
-from src.ingestion.tgss_client import TgssClient
-from src.ingestion.troostwijk_client import TroostwijkClient
-from src.ingestion.activos_concursales_client import ActivosConcursalesClient
-from src.ingestion.aeat_client import AeatClient
-from src.ingestion.pnsd_client import PnsdClient
+from src.ingestion.boe_client import BoeClient
+from src.ingestion.boe_parser import BoeParser
+from src.ingestion.connectors.escrapalia_client import EscrapaliaClient
+from src.ingestion.connectors.escrapalia_parser import EscrapaliaParser
+from src.ingestion.connectors.eactivos import EActivosClient
+from src.ingestion.connectors.gobid import GobidClient
+from src.ingestion.connectors.tgss import TgssClient
+from src.ingestion.connectors.troostwijk import TroostwijkClient
+from src.ingestion.connectors.activos_concursales import ActivosConcursalesClient
+from src.ingestion.connectors.aeat import AeatClient
+from src.ingestion.connectors.pnsd import PnsdClient
 from src.ingestion.pdf_parser import PdfParser
-from src.processing.gemini_extractor import GeminiExtractor
-from src.processing.appraiser import Appraiser
+from src.storage.storage import Storage
 
 logger = logging.getLogger(__name__)
 
 class MultiPortalFetcher:
-    """Orchestrates ingestion from all 9 auction portals into normalized Auction models."""
+    """Orchestrates Phase 1 raw data ingestion & staging from all 9 auction portals without AI calls."""
 
     @classmethod
-    async def fetch_all_active_auctions(cls) -> List[Auction]:
+    async def fetch_and_stage_raw_auctions(cls) -> int:
+        """Downloads 100% of raw auction metadata, descriptions, and PDF texts and stages them to disk (0 AI cost)."""
         shared_client = get_async_client()
         found_auctions: List[dict] = []
         seen_ids = set()
-
-        extractor = None
-        try:
-            extractor = GeminiExtractor()
-        except ValueError as e:
-            logger.warning(f"GeminiExtractor disabled: {e}")
 
         # 1. Fetch BOE judicial auctions
         try:
@@ -110,13 +103,23 @@ class MultiPortalFetcher:
 
         logger.info(f"Collected {len(found_auctions)} raw auction candidates across all 9 portals.")
 
-        # Build normalized Auction contracts
-        normalized_auctions: List[Auction] = []
+        staged_count = 0
 
+        # Stage raw data into local database / disk without any LLM calls
         for data in found_auctions:
             try:
                 source = data.get("source", "BOE")
                 auction_id = data["auction_id"]
+
+                if Storage.exists(auction_id):
+                    continue
+
+                raw_desc = ""
+                pdf_text_blocks: List[str] = []
+                basic_info: Dict[str, Any] = {}
+                portal_id = "boe"
+                portal_name = "BOE (Judicial)"
+                target_url = data.get("url", "")
 
                 if source == "ESCRAPALIA":
                     esc_client = EscrapaliaClient(client=shared_client)
@@ -124,66 +127,32 @@ class MultiPortalFetcher:
                     if not raw_detail:
                         continue
                     esc_parsed = EscrapaliaParser.parse_batch_detail(raw_detail)
-                    
-                    if not Appraiser.is_promising_candidate(esc_parsed["valuation_amount"], esc_parsed["minimum_bid"], "mercaderías"):
-                        continue
-
-                    auc = Auction(
-                        auction_id=auction_id,
-                        portal_id="escrapalia",
-                        portal_name="Escrapalia",
-                        url=esc_parsed["url"],
-                        status=esc_parsed["status"],
-                        start_date=esc_parsed["start_date"],
-                        end_date=esc_parsed["end_date"],
-                        valuation_amount=esc_parsed["valuation_amount"],
-                        minimum_bid=esc_parsed["minimum_bid"],
-                        deposit_amount=esc_parsed["deposit_amount"],
-                        location=esc_parsed.get("location_province") or "España"
-                    )
+                    portal_id = "escrapalia"
+                    portal_name = "Escrapalia"
+                    target_url = esc_parsed["url"]
                     raw_desc = esc_parsed["raw_description"]
-                    auc.items = extractor.extract_items_from_text(raw_desc) if extractor else []
-                    auc.valuation = Appraiser.appraise(auc)
-                    normalized_auctions.append(auc)
+                    basic_info = esc_parsed
 
                 elif source in ["E-ACTIVOS", "GOBID", "TGSS", "TROOSTWIJK", "ACTIVCOSCONCURSALES", "AEAT", "PNSD"]:
-                    val_amt = data.get("starting_bid", 0.0) * 2.0
-                    min_bid = data.get("starting_bid", 0.0)
-
-                    if not Appraiser.is_promising_candidate(val_amt, min_bid, "concursal"):
-                        continue
-
-                    auc = Auction(
-                        auction_id=auction_id,
-                        portal_id=data.get("portal_id", source.lower()),
-                        portal_name=data.get("portal_name", source.title()),
-                        url=data["url"],
-                        status="Active",
-                        end_date=data.get("end_date"),
-                        valuation_amount=val_amt,
-                        minimum_bid=min_bid,
-                        location=data.get("location") or "España"
-                    )
-                    desc_text = f"{data.get('title', '')}\n\n{data.get('description', '')}"
-                    auc.items = extractor.extract_items_from_text(desc_text) if extractor else []
-                    auc.valuation = Appraiser.appraise(auc)
-                    normalized_auctions.append(auc)
+                    portal_id = data.get("portal_id", source.lower())
+                    portal_name = data.get("portal_name", source.title())
+                    target_url = data["url"]
+                    raw_desc = f"{data.get('title', '')}\n\n{data.get('description', '')}"
+                    basic_info = {
+                        "starting_bid": data.get("starting_bid", 0.0),
+                        "end_date": str(data.get("end_date")) if data.get("end_date") else None,
+                        "location": data.get("location")
+                    }
 
                 else:  # BOE
                     boe_client = BoeClient(client=shared_client)
                     detail_html = await boe_client.fetch_page(data["url"])
                     basic_info = BoeParser.parse_auction_detail(detail_html)
-
-                    val_amt = basic_info.get("valuation_amount", 0.0)
-                    min_bid = basic_info.get("minimum_bid", 0.0)
-
-                    if not Appraiser.is_promising_candidate(val_amt, min_bid, "general"):
-                        continue
+                    target_url = f"https://subastas.boe.es/{data['url'].lstrip('./')}"
 
                     bienes_rel_url = BoeParser.extract_bienes_url(detail_html)
-                    raw_description = BoeParser.parse_items_description(await boe_client.fetch_page(bienes_rel_url)) if bienes_rel_url else ""
+                    raw_desc = BoeParser.parse_items_description(await boe_client.fetch_page(bienes_rel_url)) if bienes_rel_url else ""
 
-                    pdf_text_blocks = []
                     docs_rel_url = BoeParser.extract_documentos_url(detail_html)
                     html_sources = [detail_html]
                     if docs_rel_url:
@@ -197,30 +166,20 @@ class MultiPortalFetcher:
                                 if text:
                                     pdf_text_blocks.append(text)
 
-                    auc = Auction(
-                        auction_id=auction_id,
-                        portal_id="boe",
-                        portal_name="BOE (Judicial)",
-                        url=f"https://subastas.boe.es/{data['url'].lstrip('./')}",
-                        status=basic_info.get("status", "Active"),
-                        end_date=basic_info.get("end_date"),
-                        valuation_amount=val_amt,
-                        minimum_bid=min_bid,
-                        deposit_amount=basic_info.get("deposit_amount", 0.0),
-                        has_pdf_attachments=len(pdf_text_blocks) > 0,
-                        pdf_attachments_count=len(pdf_text_blocks)
-                    )
-
-                    combined_pdf_text = "\n\n".join(pdf_text_blocks)
-                    if combined_pdf_text and extractor:
-                        auc.pdf_analysis = extractor.analyze_pdf_report(combined_pdf_text)
-
-                    auc.items = extractor.extract_items_from_text(raw_description) if extractor else []
-                    auc.valuation = Appraiser.appraise(auc)
-                    normalized_auctions.append(auc)
+                Storage.save_staged_auction(
+                    auction_id=auction_id,
+                    portal_id=portal_id,
+                    portal_name=portal_name,
+                    url=target_url,
+                    raw_description=raw_desc,
+                    pdf_text_blocks=pdf_text_blocks,
+                    basic_info=basic_info
+                )
+                staged_count += 1
 
             except Exception as e:
-                logger.warning(f"Error building normalized auction for {data.get('auction_id')}: {e}")
+                logger.warning(f"Error staging raw auction {data.get('auction_id')}: {e}")
                 continue
 
-        return normalized_auctions
+        logger.info(f"Phase 1 Complete: Staged {staged_count} new raw auctions locally (0 AI cost).")
+        return staged_count

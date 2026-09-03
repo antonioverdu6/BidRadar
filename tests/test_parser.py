@@ -1,5 +1,5 @@
 import pytest
-from src.ingestion.parser import BoeParser
+from src.ingestion.boe_parser import BoeParser
 
 def test_clean_currency():
     assert BoeParser._clean_currency("1.234,56 €") == 1234.56

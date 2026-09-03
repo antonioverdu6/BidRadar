@@ -1,7 +1,7 @@
 import pytest
 from unittest.mock import patch
 from src.core.models import Auction, ItemDetails, AuctionValuation, OpportunityTier, HandlingCategory
-from src.utils.alert_filter import AlertFilter
+from src.alerts.alert_filter import AlertFilter
 from src.core.config import Config
 
 @pytest.fixture

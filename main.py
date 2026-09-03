@@ -2,22 +2,15 @@ import asyncio
 import logging
 import time
 from src.ingestion.multi_portal_fetcher import MultiPortalFetcher
-from src.processing.market_pricer import MarketPricer
-from src.utils.alert_engine import AlertEngine
-from src.utils.storage import Storage
+from src.processing.batch_processor import BatchProcessor
+from src.alerts.alert_engine import AlertEngine
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s - %(name)s - %(levelname)s - %(message)s")
 logger = logging.getLogger(__name__)
 
 async def main():
-    logger.info("Starting Multi-Portal Auction Tracker pipeline...")
+    logger.info("Starting Staging Batch ETL Multi-Portal Auction Tracker pipeline...")
     start_time = time.time()
-
-    pricer = None
-    try:
-        pricer = MarketPricer()
-    except ValueError as e:
-        logger.warning(f"MarketPricer disabled: {e}.")
 
     alert_engine = None
     try:
@@ -25,41 +18,29 @@ async def main():
     except ValueError as e:
         logger.warning(f"AlertEngine disabled: {e}.")
 
-    # 1. Ingest & normalize active tangible auctions across all 9 portals
-    auctions = await MultiPortalFetcher.fetch_all_active_auctions()
-    
-    gold_count = 0
-    silver_count = 0
-    total_processed = 0
+    # Phase 1: Ingest 100% of raw auction metadata & PDF texts and stage to disk (0 AI cost)
+    logger.info("--- Phase 1: Ingestion & Raw Staging ---")
+    staged_count = await MultiPortalFetcher.fetch_and_stage_raw_auctions()
 
-    # 2. Enrich, save, and alert
-    for auction in auctions:
-        if Storage.exists(auction.auction_id):
-            logger.info(f"Auction {auction.auction_id} already processed. Skipping.")
-            continue
+    # Phase 2: Offline AI Batch Processing & Appraisal from local staged files
+    logger.info("--- Phase 2: Offline AI Batch Processing & Appraisal ---")
+    processed_auctions = await BatchProcessor.process_staged_auctions()
 
-        total_processed += 1
-
-        if pricer:
-            auction = pricer.enrich_auction_items(auction)
-
-        Storage.save_auction(auction)
-
-        if auction.valuation:
-            tier_val = auction.valuation.tier.value
-            if tier_val == "GOLD":
-                gold_count += 1
-            elif tier_val == "SILVER":
-                silver_count += 1
-
-            if alert_engine and tier_val in ["GOLD", "SILVER"]:
-                await alert_engine.send_auction_alert(auction)
+    from src.storage.database import DatabaseStorage
+    db_stats = DatabaseStorage().get_stats()
+    gold_count = db_stats.get("gold", 0)
+    silver_count = db_stats.get("silver", 0)
+    total_scanned = db_stats.get("total", 0)
 
     elapsed = time.time() - start_time
     if alert_engine:
-        await alert_engine.send_daily_summary(len(auctions), gold_count, silver_count, elapsed)
+        await alert_engine.send_daily_summary(total_scanned, gold_count, silver_count, elapsed)
 
-    logger.info(f"Pipeline executed cleanly in {elapsed:.1f}s. Scanned: {len(auctions)}, GOLD: {gold_count}, SILVER: {silver_count}.")
+    logger.info(
+        f"Pipeline executed cleanly in {elapsed:.1f}s. "
+        f"Staged: {staged_count}, Processed with AI: {len(processed_auctions)}, "
+        f"GOLD: {gold_count}, SILVER: {silver_count}."
+    )
 
 if __name__ == "__main__":
     asyncio.run(main())

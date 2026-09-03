@@ -1,7 +1,7 @@
 import pytest
 from unittest.mock import MagicMock, patch
 from src.core.models import Auction, ItemDetails, PdfAnalysis, HandlingCategory
-from src.utils.telegraph_publisher import TelegraphPublisher
+from src.alerts.telegraph_publisher import TelegraphPublisher
 
 @pytest.fixture
 def mock_auction():

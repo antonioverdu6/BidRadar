@@ -1,6 +1,6 @@
 import pytest
 from unittest.mock import patch, MagicMock
-from src.utils.alert_engine import AlertEngine
+from src.alerts.alert_engine import AlertEngine
 
 @pytest.mark.anyio
 async def test_send_daily_summary():

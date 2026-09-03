@@ -1,11 +1,11 @@
 from unittest.mock import MagicMock, patch
 import pytest
 from src.core.models import ItemDetails, LiquidityCategory
-from src.processing.gemini_extractor import GeminiExtractor, ItemDetailsList
+from src.extractors.gemini import GeminiExtractor, ItemDetailsList
 
 def test_gemini_extractor_empty_text():
     with patch.dict("os.environ", {"GOOGLE_API_KEY": "fake_key"}):
-        with patch("src.processing.gemini_extractor.genai.Client"):
+        with patch("src.extractors.gemini.genai.Client"):
             extractor = GeminiExtractor()
             items = extractor.extract_items("")
             assert items == []
@@ -24,7 +24,7 @@ def test_gemini_extractor_mocked_success():
     ]
     
     with patch.dict("os.environ", {"GOOGLE_API_KEY": "fake_key"}):
-        with patch("src.processing.gemini_extractor.genai.Client") as mock_client_cls:
+        with patch("src.extractors.gemini.genai.Client") as mock_client_cls:
             mock_client_instance = MagicMock()
             mock_client_cls.return_value = mock_client_instance
             

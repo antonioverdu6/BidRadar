@@ -1,0 +1,49 @@
+{
+    "auction_id": "SUB-JA-2026-259715",
+    "portal_id": "boe",
+    "portal_name": "BOE (Judicial)",
+    "url": "https://subastas.boe.es/detalleSubasta.php?idSub=SUB-JA-2026-259715&idBus=OExjZENPWkRJay9RNmRuc2ZVSW9pak5YQXdUQ2tFVjAvV29aL1lLNUFLTExuL3ViSjBmd0Ezd1hLcWdmcC9rMGovbFIvbHF3YnNlRW8wbUljR2J6SUpvd1N4OXN6M3dTU3d3YkI4c0lKTzUyNDNJQU9vdnFqazFTSFJVQlZiYStHUStoT20xcUY0UkhHWE0wbGlkRDhZVms2K2hIa3VPUzdxcUw5RHpBLytkVndveDRheG9kRHFXbVFsaDlQRzg3T0NQNUIxQkdxOEZEQU1oN1FFbVVBazI4MFlvQklXdXdrZHJld2xnU2IxbmxWeStuRU9tdXNKNEl1VE9adkN6OFhsRWRZb1BmenJtbXZxTFZvMTc2QkNHV0R3N1hyaUo0b2FZL0RKdzZQR2s9--50",
+    "image_url": null,
+    "location": "España",
+    "status": "Active",
+    "start_date": "2026-09-03T19:22:35.979367",
+    "end_date": null,
+    "valuation_amount": 0.0,
+    "claim_amount": 0.0,
+    "minimum_bid": 0.0,
+    "deposit_amount": 0.0,
+    "has_pdf_attachments": true,
+    "pdf_attachments_count": 1,
+    "pdf_extracted_text_length": 0,
+    "pdf_extracted_text_preview": null,
+    "pdf_analysis": null,
+    "items": [
+        {
+            "category": "Real Estate",
+            "brand": null,
+            "model": null,
+            "specifications": null,
+            "year_or_age": null,
+            "description": "URBANA. Plaza de aparcamiento nº 3 situada en la planta sótano del Conjunto Residencial señalado con el nº 29 en la calle General Prim y números 1-3 en la calle Aneto, de la Urbanización La Barquera-Creixell, sector urbanístico S-3 del término municipal de Roda de Barà. Tiene una superficie útil de 15,75 m2. LINDA: a frente, con la zona común de acceso, paso y maniobra; a la izquierda entrando con plaza de aparcamiento nº2; a la derecha, en parte, con trastero nº 3, anejo a esta plaza de aparcamiento y, en parte, con trastero nº 4; y, al fondo con muro del edificio. CUOTA: tiene una cuota dentro de la ENTIDAD Nº1 de 2,53%; y cuota general del total inmueble 0,55%. ANEJO: le corresponde, como anejo privativo el uso exclusivo y excluyente del Trastero nº 3 situado en la planta sótano del Conjunto Residencial, señalando con los nº 25 y 27 de la Calle General Prim y con el nº 23 de la calle Teide, de la Urbanización La Barquera-Creixell, sector urbanístico S-3 del término municipal de Roda de Barà. Tiene una superficie útil de 4,64 m2. Dicha entidad es anejo inseparable de la plaza de aparcamiento nº3. LINDA: al frente con la plaza de aparcamiento 3; a la izquierda, con muro del edificio; a la derecha, con trastero 4; y, al fondo, con plaza de aparcamiento 4.",
+            "quantity": 1,
+            "condition": "Unknown",
+            "estimated_market_value": 0.0,
+            "market_price_min": 0.0,
+            "market_price_max": 0.0,
+            "liquidity": "LOW",
+            "handling_type": "MANAGEABLE"
+        }
+    ],
+    "valuation": {
+        "expected_bid_price": 0.0,
+        "transaction_costs": 0.0,
+        "logistics_costs": 350.0,
+        "risk_contingency_costs": 0.0,
+        "expected_net_profit": -350.0,
+        "roi": -100.0,
+        "tier": "TRASH",
+        "is_vip_brand_match": false,
+        "is_local_opportunity": false
+    },
+    "processed_at": "2026-09-03T19:22:35.979404"
+}
