@@ -8,10 +8,9 @@ Hotfix Release `v3.23.0` resolving pipeline zero-notification issue caused by mi
 - **Phase 2 Pipeline Execution (`main.py`)**: Added missing `await BatchProcessor.process_staged_auctions()` call to ensure staged raw payload processing, financial appraisal, database persistence, and Telegram alerts run during daily execution.
 - **Appraiser Fallback Tier Classification (`src/valuation/appraiser.py`)**: Fixed `Appraiser.appraise()` to generate synthetic fallback items when `items` list is empty but heuristic valuation is positive, enabling correct `GOLD` and `SILVER` tier grading instead of defaulting to `TRASH`.
 - **Connector Field Mapping (`src/processing/batch_processor.py`)**: Fixed `minimum_bid` mapping fallback from `starting_bid` and mapped `location` for secondary auction connectors.
-- **Ollama Engine Repairs (`src/extractors/local_ollama.py` & `src/extractors/factory.py`)**:
-  - Implemented dual-endpoint compatibility in `OllamaExtractor` supporting both `/v1/chat/completions` and native `/api/chat` endpoints using `qwen2.5:7b`.
-  - Configured `ExtractorFactory` to prioritize `OllamaExtractor` as the **primary LLM extractor (Step 1)** when `EXTRACTOR_PROVIDER=ollama`, seamlessly chaining to Gemini 3.6 Flash / Groq / Heuristic if Ollama is unreachable.
-  - Fixed Modal container lifecycle in `scratch/modal_ollama.py` (`subprocess.run`) to keep Ollama GPU web servers alive.
+- **Active Portfolio Daily Summary (`src/alerts/alert_engine.py`)**:
+  - Enhanced Telegram daily execution summary to report total active `GOLD` and `SILVER` opportunities stored in DB.
+  - Added formatted listings of top active `GOLD` and `SILVER` opportunities with ROI %, expected net profit, titles, and direct links to official auction portals.
 
 ## [3.22.0] - 2026-09-03
 ### Release Summary
