@@ -32,8 +32,8 @@ class RedisCacheManager:
 
             self._redis_client = aioredis.from_url(
                 self.redis_url,
-                socket_timeout=2.0,
-                socket_connect_timeout=2.0,
+                socket_timeout=1.0,
+                socket_connect_timeout=1.0,
                 decode_responses=True,
             )
             self._is_redis_available = True
@@ -57,7 +57,7 @@ class RedisCacheManager:
                     logger.info("Successfully connected to Redis server.")
                     return True
             except Exception as e:
-                logger.warning(f"Redis connect/ping failed ({e}). Falling back to in-memory cache.")
+                logger.warning(f"Redis connect/ping failed ({e}). Operating under in-memory cache fallback.")
                 self._is_redis_available = False
         return False
 
@@ -81,7 +81,7 @@ class RedisCacheManager:
                     self._hits += 1
                     return val if isinstance(val, str) else val.decode("utf-8")
             except Exception as e:
-                logger.warning(f"Redis GET failed for key '{key}': {e}. Falling back to memory.")
+                logger.warning(f"Redis GET failed for key '{key}': {e}. Falling back to in-memory cache.")
                 self._is_redis_available = False
 
         # In-memory fallback lookup
@@ -107,11 +107,10 @@ class RedisCacheManager:
                     await self._redis_client.set(key, value, ex=ttl_seconds)
                 else:
                     await self._redis_client.set(key, value)
-                return True
             except Exception as e:
-                logger.warning(f"Redis SET failed for key '{key}': {e}.")
+                logger.warning(f"Redis SET failed for key '{key}': {e}. Operating under in-memory cache fallback.")
                 self._is_redis_available = False
-                return False
+
         return True
 
     async def get_json(self, key: str) -> Optional[Any]:
@@ -148,6 +147,7 @@ class RedisCacheManager:
                 redis_deleted = bool(res > 0)
             except Exception as e:
                 logger.warning(f"Redis DELETE failed for key '{key}': {e}.")
+                self._is_redis_available = False
 
         return in_memory_deleted or redis_deleted
 
@@ -176,6 +176,7 @@ class RedisCacheManager:
                     deleted_count += res
             except Exception as e:
                 logger.warning(f"Redis scan/delete pattern failed for pattern '{pattern}': {e}.")
+                self._is_redis_available = False
 
         return deleted_count
 
@@ -188,6 +189,7 @@ class RedisCacheManager:
                 return True
             except Exception as e:
                 logger.warning(f"Redis FLUSHDB failed: {e}.")
+                self._is_redis_available = False
                 return False
         return True
 
