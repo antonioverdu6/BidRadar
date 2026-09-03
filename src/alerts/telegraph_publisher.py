@@ -57,8 +57,8 @@ class TelegraphPublisher:
                 {"tag": "p", "children": [f"💰 <b>Beneficio Neto Estimado (ENP):</b> {val.expected_net_profit:,.2f} €"]},
                 {"tag": "p", "children": [f"📈 <b>Rentabilidad Estimada (ROI):</b> {val.roi:.1f}%"]},
                 {"tag": "p", "children": [f"⚖️ <b>Valoración Judicial Oficial:</b> {auction.valuation_amount:,.2f} €"]},
-                {"tag": "p", "children": [f"🚚 <b>Gastos Estimados de Logística (ELC):</b> {val.estimated_logistics_cost:,.2f} €"]},
-                {"tag": "p", "children": [f"🏛️ <b>Impuestos / Tasas (ETC - 10%):</b> {val.estimated_transaction_costs:,.2f} €"]},
+                {"tag": "p", "children": [f"🚚 <b>Gastos Estimados de Logística (ELC):</b> {val.logistics_costs:,.2f} €"]},
+                {"tag": "p", "children": [f"🏛️ <b>Impuestos / Tasas (ETC - 10%):</b> {val.transaction_costs:,.2f} €"]},
                 {"tag": "hr"}
             ])
 

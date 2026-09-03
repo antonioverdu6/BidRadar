@@ -1,5 +1,15 @@
 """Auction Connectors and Parsers Package."""
 
-from src.ingestion.connectors.international_parsers import ZollParser, EncheresParser
+from src.ingestion.connectors.european_connectors import (
+    EncheresParser,
+    EncheresPubliquesClient,
+    ZollClient,
+    ZollParser,
+)
 
-__all__ = ["ZollParser", "EncheresParser"]
+__all__ = [
+    "ZollParser",
+    "EncheresParser",
+    "ZollClient",
+    "EncheresPubliquesClient",
+]

@@ -15,10 +15,22 @@ class AlertFilter:
         if auction.valuation.tier == OpportunityTier.TRASH:
             return False, f"Auction tier is {OpportunityTier.TRASH.value}."
 
-        # 1. Exclude Vehicles (Explicit user preference: no cars/vehicles)
+        if not auction.items:
+            return False, "Auction has zero extracted items."
+
+        # 1. Exclude Real Estate & Vehicles (High-rotation movable goods focus)
+        real_estate_keywords = {"inmueble", "inmuebles", "vivienda", "local comercial", "finca", "terreno", "garaje", "trastero", "piso", "chalet"}
         for item in auction.items:
-            if item.category and item.category.lower() in ["vehicles", "vehículos", "vehiculos", "cars", "coches"]:
+            cat_lower = (item.category or "").lower()
+            desc_lower = (item.description or "").lower()
+
+            if cat_lower in ["vehicles", "vehículos", "vehiculos", "cars", "coches"]:
                 reason = f"Auction lot contains vehicle item '{item.brand or ''} {item.model or ''}' (user preference: no vehicles)."
+                logger.info(f"Alert filter skipped auction {auction.auction_id}: {reason}")
+                return False, reason
+
+            if any(rek in cat_lower or rek in desc_lower for rek in real_estate_keywords):
+                reason = f"Auction lot is real estate / property (user preference: high-rotation movable goods only)."
                 logger.info(f"Alert filter skipped auction {auction.auction_id}: {reason}")
                 return False, reason
 

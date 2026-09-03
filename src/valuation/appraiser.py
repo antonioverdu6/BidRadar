@@ -55,8 +55,8 @@ class Appraiser:
         """Calculates deterministic financial baseline with geofenced transport & VIP Watchlist intelligence."""
         
         # 1. Expected Bid Price (EBP)
-        # Standard legal award baseline of 50% of valuation if minimum_bid is 0
-        ebp = max(auction.minimum_bid, auction.valuation_amount * 0.50)
+        # Use minimum_bid if provided (> 0), otherwise standard legal 50% valuation baseline
+        ebp = auction.minimum_bid if auction.minimum_bid > 0 else (auction.valuation_amount * 0.50)
         
         # 2. Transaction Costs (ETC) - Default 10%
         etc = ebp * config.DEFAULT_TRANSACTION_COST_PCT
@@ -85,6 +85,11 @@ class Appraiser:
             if item_brand and any(tb in item_brand for tb in config.TARGET_BRANDS):
                 is_vip_brand_match = True
 
+        # Fallback to category heuristic EMV if items have 0.0 EMV
+        if total_emv <= 0.0 and auction.valuation_amount > 0:
+            category_hint = auction.items[0].category if auction.items else "general"
+            total_emv = Appraiser.estimate_heuristic_market_value(auction.valuation_amount, category_hint)
+
         # 4. Expected Net Profit (ENP)
         total_investment = ebp + etc + total_elc
         enp = total_emv - total_investment
@@ -94,15 +99,18 @@ class Appraiser:
         
         # 6. Tier classification & VIP Watchlist upgrade
         tier = OpportunityTier.TRASH
-        if roi >= config.GOLD_ROI_THRESHOLD and enp >= config.GOLD_MIN_PROFIT:
-            tier = OpportunityTier.GOLD
-        elif roi >= config.SILVER_ROI_THRESHOLD and enp >= config.SILVER_MIN_PROFIT:
-            tier = OpportunityTier.SILVER
-            
-        # Upgrade tier if lot contains high-demand VIP Watchlist brand
-        if is_vip_brand_match and tier == OpportunityTier.SILVER:
-            tier = OpportunityTier.GOLD
-            logger.info(f"VIP Watchlist Boost: Upgraded auction {auction.auction_id} to GOLD tier.")
+
+        # Require at least 1 extracted item to qualify for GOLD or SILVER tier
+        if len(auction.items) > 0:
+            if roi >= config.GOLD_ROI_THRESHOLD and enp >= config.GOLD_MIN_PROFIT:
+                tier = OpportunityTier.GOLD
+            elif roi >= config.SILVER_ROI_THRESHOLD and enp >= config.SILVER_MIN_PROFIT:
+                tier = OpportunityTier.SILVER
+                
+            # Upgrade tier if lot contains high-demand VIP Watchlist brand
+            if is_vip_brand_match and tier == OpportunityTier.SILVER:
+                tier = OpportunityTier.GOLD
+                logger.info(f"VIP Watchlist Boost: Upgraded auction {auction.auction_id} to GOLD tier.")
 
         return AuctionValuation(
             expected_bid_price=ebp,

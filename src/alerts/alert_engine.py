@@ -31,11 +31,12 @@ class AlertEngine:
         instant_view_url = TelegraphPublisher.create_auction_page(auction)
 
         portal_short = auction.portal_name.split(" ")[0] if auction.portal_name else "BOE"
+        clean_url = auction.url.replace("boe.es.", "boe.es").replace("/./", "/")
         keyboard_buttons = []
         if instant_view_url:
             keyboard_buttons.append([{"text": "⚡ Instant View Desplegable (Mercado & PDF)", "url": instant_view_url}])
         
-        keyboard_buttons.append([{"text": f"🌐 Ficha Oficial ({portal_short})", "url": auction.url}])
+        keyboard_buttons.append([{"text": f"🌐 Ficha Oficial ({portal_short})", "url": clean_url}])
 
         payload = {
             "chat_id": self.chat_id,
