@@ -97,7 +97,7 @@ class GeminiExtractor(BaseExtractor):
                     time.sleep(sleep_time)
                 else:
                     logger.error(f"All {max_retries} attempts failed in GeminiExtractor.extract_items: {e}")
-                    return []
+                    raise RuntimeError(f"Gemini Cloud extraction failed: {e}") from e
 
     def analyze_pdf_text(self, pdf_text: str) -> Optional["PdfAnalysis"]:
         """Performs quantitative risk, valuation, and defect analysis on text extracted from PDF edicts/perito reports."""
