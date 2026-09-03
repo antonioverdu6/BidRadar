@@ -30,7 +30,7 @@ class MarketPriceEstimate(BaseModel):
 class MarketPricer:
     """Engine for estimating second-hand market re-sale values across Spanish & European recommerce channels."""
 
-    def __init__(self, model_name: str = "gemini-2.0-flash"):
+    def __init__(self, model_name: str = "gemini-3.6-flash"):
         raw_key = config.GOOGLE_API_KEY or config.GEMINI_API_KEY or os.getenv("GOOGLE_API_KEY") or os.getenv("GEMINI_API_KEY")
         if not raw_key or not raw_key.strip() or "TU_API_KEY" in raw_key or "YOUR_API_KEY" in raw_key or "AQU" in raw_key:
             raise ValueError("GOOGLE_API_KEY or GEMINI_API_KEY must be configured with a valid API key.")
