@@ -41,6 +41,7 @@ class HeuristicExtractor(BaseExtractor):
         ]
 
         self.category_keywords = {
+            "Real Estate": [r"finca", r"terreno", r"parcela", r"suelo", r"rústica", r"rustica", r"urbana", r"inmueble", r"vivienda", r"local", r"piso", r"garaje", r"trastero", r"land", r"plot", r"parcel", r"rustic", r"surface area", r"square meters"],
             "Electronics": [r"ordenador", r"portátil", r"laptop", r"impresora", r"servidor", r"pantalla", r"monitor", r"móvil", r"telefono", r"tablet", r"electrónica", r"pc"],
             "Vehicles": [r"vehículo", r"coche", r"furgoneta", r"camión", r"remolque", r"motocicleta", r"moto", r"turismo", r"automóvil"],
             "Machinery": [r"maquinaria", r"torno", r"fresadora", r"prensa", r"compresor", r"grupo electrógeno", r"carretilla"],

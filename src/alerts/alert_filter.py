@@ -19,7 +19,13 @@ class AlertFilter:
             return False, "Auction has zero extracted items."
 
         # 1. Exclude Real Estate & Vehicles (High-rotation movable goods focus)
-        real_estate_keywords = {"inmueble", "inmuebles", "vivienda", "local comercial", "finca", "terreno", "garaje", "trastero", "piso", "chalet"}
+        real_estate_keywords = {
+            "inmueble", "inmuebles", "vivienda", "viviendas", "local comercial", "finca", "fincas",
+            "terreno", "terrenos", "garaje", "trastero", "piso", "pisos", "chalet", "suelo", "rústica",
+            "rustica", "urbana", "polígono", "poligono", "parcela", "parcelas", "catastral", "real estate",
+            "land", "piece of land", "plot", "parcel", "surface area", "square meters", "square metres",
+            "m2", "sqm", "rustic", "boundary", "boundaries", "estate", "property"
+        }
         for item in auction.items:
             cat_lower = (item.category or "").lower()
             desc_lower = (item.description or "").lower()
