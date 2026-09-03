@@ -1,0 +1,25 @@
+name: Deploy Test to Production
+
+on:
+  workflow_dispatch: # Manual trigger button in GitHub Actions UI
+
+jobs:
+  deploy-to-pro:
+    name: Merge Test to Pro Branch
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Configure Git User
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+
+      - name: Merge test into pro
+        run: |
+          git checkout pro
+          git merge origin/test --no-ff -m "chore(deploy): merge branch 'test' into pro via manual pipeline trigger"
+          git push origin pro
