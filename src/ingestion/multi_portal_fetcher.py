@@ -2,6 +2,7 @@ import logging
 import asyncio
 from typing import List, Dict, Any
 from src.utils.http_client import get_async_client
+from src.core.config import config
 from src.ingestion.boe_client import BoeClient
 from src.ingestion.boe_parser import BoeParser
 from src.ingestion.connectors.escrapalia_client import EscrapaliaClient
@@ -21,6 +22,19 @@ logger = logging.getLogger(__name__)
 class MultiPortalFetcher:
     """Orchestrates Phase 1 raw data ingestion & staging from all 9 auction portals without AI calls."""
 
+    REAL_ESTATE_KEYWORDS = {
+        "inmueble", "inmuebles", "vivienda", "viviendas", "local comercial", "finca", "fincas",
+        "terreno", "terrenos", "garaje", "trastero", "piso", "pisos", "chalet", "suelo", "rústica",
+        "rustica", "urbana", "polígono", "poligono", "parcela", "parcelas", "catastral", "real estate",
+        "land", "piece of land", "plot", "parcel", "surface area", "square meters", "square metres",
+        "m2", "sqm", "rustic", "boundary", "boundaries", "estate", "property"
+    }
+
+    @classmethod
+    def _contains_real_estate_signals(cls, text: str) -> bool:
+        text_lower = (text or "").lower()
+        return any(keyword in text_lower for keyword in cls.REAL_ESTATE_KEYWORDS)
+
     @classmethod
     async def fetch_and_stage_raw_auctions(cls) -> int:
         """Downloads 100% of raw auction metadata, descriptions, and PDF texts and stages them to disk (0 AI cost)."""
@@ -33,20 +47,21 @@ class MultiPortalFetcher:
             boe_client = BoeClient(client=shared_client)
             await boe_client.initialize_session()
             for state_code in ["PU", "EJ"]:
-                search_form = {
-                    "campo[0]": "SUBASTA.ORIGEN", "dato[0]": "",
-                    "campo[1]": "SUBASTA.AUTORIDAD", "dato[1]": "",
-                    "campo[2]": "SUBASTA.ESTADO.CODIGO", "dato[2]": state_code,
-                    "campo[3]": "BIEN.TIPO", "dato[3]": "",
-                    "campo[4]": "BIEN.SUBTIPO", "dato[4]": "",
-                    "page_hits": "50", "accion": "Buscar"
-                }
-                list_html = await boe_client.post_search("/subastas_ava.php", form_data=search_form)
-                for item in BoeParser.parse_auction_list(list_html):
-                    if item["auction_id"] not in seen_ids:
-                        seen_ids.add(item["auction_id"])
-                        item["source"] = "BOE"
-                        found_auctions.append(item)
+                for subcategory in config.TARGET_SUBCATEGORIES:
+                    search_form = {
+                        "campo[0]": "SUBASTA.ORIGEN", "dato[0]": "",
+                        "campo[1]": "SUBASTA.AUTORIDAD", "dato[1]": "",
+                        "campo[2]": "SUBASTA.ESTADO.CODIGO", "dato[2]": state_code,
+                        "campo[3]": "BIEN.TIPO", "dato[3]": "",
+                        "campo[4]": "BIEN.SUBTIPO", "dato[4]": subcategory,
+                        "page_hits": "50", "accion": "Buscar"
+                    }
+                    list_html = await boe_client.post_search("/subastas_ava.php", form_data=search_form)
+                    for item in BoeParser.parse_auction_list(list_html):
+                        if item["auction_id"] not in seen_ids:
+                            seen_ids.add(item["auction_id"])
+                            item["source"] = "BOE"
+                            found_auctions.append(item)
         except Exception as e:
             logger.error(f"Failed to fetch BOE auctions: {e}")
 
@@ -133,7 +148,7 @@ class MultiPortalFetcher:
                     raw_desc = esc_parsed["raw_description"]
                     basic_info = esc_parsed
 
-                elif source in ["E-ACTIVOS", "GOBID", "TGSS", "TROOSTWIJK", "ACTIVCOSCONCURSALES", "AEAT", "PNSD"]:
+                elif source != "BOE" and data.get("portal_id"):
                     portal_id = data.get("portal_id", source.lower())
                     portal_name = data.get("portal_name", source.title())
                     target_url = data["url"]
@@ -152,6 +167,8 @@ class MultiPortalFetcher:
 
                     bienes_rel_url = BoeParser.extract_bienes_url(detail_html)
                     raw_desc = BoeParser.parse_items_description(await boe_client.fetch_page(bienes_rel_url)) if bienes_rel_url else ""
+                    if cls._contains_real_estate_signals(raw_desc):
+                        continue
 
                     docs_rel_url = BoeParser.extract_documentos_url(detail_html)
                     html_sources = [detail_html]
