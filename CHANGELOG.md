@@ -1,5 +1,15 @@
 # Changelog
 
+## [3.24.0] - 2026-09-07
+### Release Summary
+Hotfix Release `v3.24.0` addressing zero-opportunity drift by tightening movable-asset ingestion scope, fixing secondary source routing, and preventing synthetic immediate-close timestamps from non-BOE connectors.
+
+### Fixed
+- **BOE Search Scope (`src/ingestion/multi_portal_fetcher.py`)**: Updated BOE search requests to iterate `config.TARGET_SUBCATEGORIES` in both active states (`PU`, `EJ`) so ingestion prioritizes target movable categories instead of broad mixed inventory.
+- **Secondary Source Routing (`src/ingestion/multi_portal_fetcher.py`)**: Replaced brittle source-name list matching with portal-id-based routing (`source != "BOE" and portal_id present`), fixing Activos Concursales processing path selection.
+- **Real Estate Stage Guard (`src/ingestion/multi_portal_fetcher.py`)**: Added explicit real-estate keyword guard before BOE staging to avoid polluting Phase 2 with non-target property lots.
+- **Connector Deadline Normalization (`src/ingestion/connectors/*.py`)**: Set unknown connector `end_date` values to `None` instead of `datetime.now()` for TGSS, Troostwijk, e-Activos, Gobid, and Activos Concursales to avoid immediate-expired semantics and downstream signal distortion.
+
 ## [3.23.0] - 2026-09-03
 ### Release Summary
 Hotfix Release `v3.23.0` resolving pipeline zero-notification issue caused by missing Phase 2 batch execution in `main.py` and strict item-count filtering in `Appraiser`.
