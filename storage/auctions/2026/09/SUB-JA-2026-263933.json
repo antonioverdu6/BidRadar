@@ -1,0 +1,66 @@
+{
+    "auction_id": "SUB-JA-2026-263933",
+    "portal_id": "boe",
+    "portal_name": "BOE (Judicial)",
+    "url": "https://subastas.boe.es/detalleSubasta.php?idSub=SUB-JA-2026-263933&idBus=SE4wQlVNNzNSME8vM0ZZY2JSSzZVV0lhRmFVNkpWUVR5NVhGRmpYNVlDMlFTV0RxWE00Z1BhOHBESTVWbnpkSEdXZ3ZYVlM0cC9uQUgzSXhqRkNZRlJIbEk5ZVNieXVEZHE2a0RzcElaMkZDd2hBVHYrTzg2S2tiMVk5cFJRRWp4K0lSenkxQ1pHUk1WMXZ3UnYveDlVWFJUK0Y5d0s0am44UTVrNnNDaXB4cDZtcHJPT1NTNDNEcjJsMEVoeHQ5NVlYM3NUU0RPVWdUb3JTS1AvTlVlK0tnUnFXYlZ3SE5MWG1PRW5mNXcwMURiLzZQanNqRnovZkh6YUtnVlM4SzVibXRleGFPK2FPZnJKeGluOVVhM2ZkbHpZczRhSlU0SVhPamJnWlRPWWs9--50",
+    "image_url": null,
+    "location": "",
+    "status": "Active",
+    "start_date": "2026-09-03T20:31:53.980654",
+    "end_date": "2026-09-06T15:35:55",
+    "valuation_amount": 130000.0,
+    "claim_amount": 0.0,
+    "minimum_bid": 0.0,
+    "deposit_amount": 6500.0,
+    "has_pdf_attachments": true,
+    "pdf_attachments_count": 2,
+    "pdf_extracted_text_length": 0,
+    "pdf_extracted_text_preview": null,
+    "pdf_analysis": {
+        "document_type": "Pericial Valuation Report",
+        "appraiser_valuation_amount": 0.0,
+        "asset_condition_score": "EXCELLENT",
+        "operational_status": "Operational",
+        "identified_defects_and_liabilities": [],
+        "key_risk_factors": [
+            "Revisar condiciones de entrega y estado de conservación."
+        ],
+        "quantitative_metrics": [
+            {
+                "name": "appraiser_val_eur",
+                "value": 0.0,
+                "unit": "EUR"
+            }
+        ],
+        "executive_summary": "Análisis heurístico de PDF pericial. Valoración estimada del tasador: 0.00€."
+    },
+    "items": [
+        {
+            "category": "Real Estate",
+            "brand": null,
+            "model": null,
+            "specifications": "Superficie construida total de 98,81 m² (55,66 m² en planta baja y 43,15 m² en planta alta). Consta de 3 dormitorios, 2 baños, cocina, salón, terraza, patio y jardín. Finca registral nº 16.720, IDUFIR 35019000446189.",
+            "year_or_age": null,
+            "description": "Vivienda dúplex tipo B en Residencial Iris I, nº 37, C/ Puerto Cabras nº 9, Urbanización San Marcial del Rubicón, Playa Blanca, Yaiza (Las Palmas)",
+            "quantity": 1,
+            "condition": "Unknown",
+            "estimated_market_value": 0.0,
+            "market_price_min": 0.0,
+            "market_price_max": 0.0,
+            "liquidity": "LOW",
+            "handling_type": "BULK_WAREHOUSE"
+        }
+    ],
+    "valuation": {
+        "expected_bid_price": 65000.0,
+        "transaction_costs": 6500.0,
+        "logistics_costs": 350.0,
+        "risk_contingency_costs": 0.0,
+        "expected_net_profit": -6850.0,
+        "roi": -9.533750869867779,
+        "tier": "TRASH",
+        "is_vip_brand_match": false,
+        "is_local_opportunity": false
+    },
+    "processed_at": "2026-09-03T20:31:53.980694"
+}
