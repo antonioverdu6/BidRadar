@@ -39,7 +39,17 @@ class AlertFilter:
                 logger.info(f"Alert filter skipped auction {auction.auction_id}: {reason}")
                 return False, reason
 
-        # 2. Check Maximum Expected Bid Price (EBP Budget Limit)
+        # 2. Exclude Subjective / Low-liquidity Art, Paintings & Collectibles
+        art_keywords = {"arte", "art", "pintura", "pinturas", "painting", "paintings", "cuadro", "cuadros", "escultura", "esculturas", "obras de arte"}
+        for item in auction.items:
+            cat_lower = (item.category or "").lower()
+            desc_lower = (item.description or "").lower()
+            if any(ak in cat_lower or ak in desc_lower for ak in art_keywords):
+                reason = f"Auction lot contains subjective art/painting item '{item.description}' (user preference: exclude subjective art)."
+                logger.info(f"Alert filter skipped auction {auction.auction_id}: {reason}")
+                return False, reason
+
+        # 3. Check Maximum Expected Bid Price (EBP Budget Limit)
         if config.ALERT_MAX_BID is not None and config.ALERT_MAX_BID > 0:
             if auction.valuation.expected_bid_price > config.ALERT_MAX_BID:
                 reason = f"Expected bid price ({auction.valuation.expected_bid_price:,.2f} €) exceeds budget limit ({config.ALERT_MAX_BID:,.2f} €)."

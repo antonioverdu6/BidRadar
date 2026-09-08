@@ -165,7 +165,12 @@ class AlertEngine:
         from src.core.models import HandlingCategory
         items_summary = []
         for idx, item in enumerate(auction.items, start=1):
-            brand_model = html.escape(f"{item.brand or ''} {item.model or ''}".strip() or "Sin marca/modelo especificado")
+            from src.utils.text_cleaner import clean_html_text
+            extracted_title = f"{item.brand or ''} {item.model or ''}".strip()
+            if not extracted_title or len(extracted_title) < 3:
+                extracted_title = clean_html_text(item.description, max_length=50) if item.description else "Bien Mueble"
+
+            brand_model = html.escape(extracted_title)
             category = html.escape(item.category or "General")
             specs = f"\n  ▫️ <b>Especificaciones:</b> <i>{html.escape(item.specifications)}</i>" if item.specifications else ""
             handling_badge = "🚗 Manejable (Coche / Casa)" if item.handling_type == HandlingCategory.MANAGEABLE else "🚚 Requiere Almacén / Furgoneta"

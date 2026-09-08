@@ -24,16 +24,50 @@ class TgssClient(BaseAuctionClient):
         return "tgss"
 
     async def fetch_active_auctions(self) -> List[RawAuction]:
-        """Fetches active tangible movable auctions from Seguridad Social TGSS."""
+        """Fetches active tangible movable auctions from Seguridad Social TGSS across all pagination pages."""
         logger.info("Fetching active seized asset auctions from TGSS (Seguridad Social)...")
         auctions: List[RawAuction] = []
         try:
-            url = build_url("/subastas/SubaSeControladorInter?opcion=6&avanzada=1", self.BASE_URL, self.client)
-            response = await self.client.get(url)
-            if response.status_code == 200:
-                html = response.text
-                auctions = self.parse_auction_list(html)
-            logger.info(f"Successfully fetched {len(auctions)} active auctions from TGSS.")
+            # Step 1: Establish session and load search form
+            session_url = build_url("/subastas/SubaSeControladorInter?opcion=5", self.BASE_URL, self.client)
+            await self.client.get(session_url)
+
+            step1_url = build_url("/subastas/SubaSeControladorInter?opcion=2", self.BASE_URL, self.client)
+            await self.client.get(step1_url)
+
+            # Step 2: Submit search payload for movable categories (0211 Vehicles, 0212 Boats, 0215 Movable Goods)
+            search_url = build_url("/subastas/SubaSeControladorInter", self.BASE_URL, self.client)
+            search_payload = {
+                "opcion": "10",
+                "EMB_TIPOBIEN": ["0211", "0212", "0215"],
+                "ok": "Continuar"
+            }
+            await self.client.post(search_url, data=search_payload)
+
+            # Step 3: Paginate through TGSS auction result pages
+            seen_ids = set()
+            for page in range(1, 15):
+                list_path = "/subastas/SubaSeControladorInter?opcion=8&tipoOperacion=1" if page == 1 else f"/subastas/SubaSeControladorInter?pagina={page}&opcion=8&tipoOperacion=1"
+                list_url = build_url(list_path, self.BASE_URL, self.client)
+                response = await self.client.get(list_url)
+                if response.status_code != 200:
+                    break
+
+                page_auctions = self.parse_auction_list(response.text)
+                if not page_auctions:
+                    break
+
+                new_count = 0
+                for auc in page_auctions:
+                    if auc.source_auction_id not in seen_ids:
+                        seen_ids.add(auc.source_auction_id)
+                        auctions.append(auc)
+                        new_count += 1
+
+                if new_count == 0:
+                    break
+
+            logger.info(f"Successfully fetched {len(auctions)} active seized movable auctions from TGSS across pages.")
         except httpx.HTTPError as e:
             logger.error(f"Error fetching auctions from TGSS: {e}")
         except Exception as e:
@@ -45,37 +79,54 @@ class TgssClient(BaseAuctionClient):
         tree = HTMLParser(html)
         results: List[RawAuction] = []
 
-        cards = tree.css(".item-subasta, tr.fila-subasta, div.subasta-row, article, a[href*='SubaSeControladorInter']")
-        for idx, card in enumerate(cards, 1):
+        items_to_process = []
+        cards = tree.css(".item-subasta, tr.fila-subasta, div.subasta-row, article")
+        if cards:
+            for c in cards:
+                a = c.css_first("a[href]")
+                if a:
+                    items_to_process.append((a, c))
+        else:
+            links = [a for a in tree.css("a") if a.attributes.get("href") and ("EMB_ID=" in a.attributes.get("href") or "subasta" in a.attributes.get("href").lower())]
+            for a in links:
+                items_to_process.append((a, None))
+
+        for idx, (link, card) in enumerate(items_to_process, 1):
             try:
-                title_node = card.css_first("h3, h4, .titulo") or card
-                title = title_node.text(strip=True) if title_node else "Subasta TGSS"
+                title_node = card.css_first("h3, h4, .titulo") if card else link
+                title = title_node.text(strip=True) if title_node else link.text(strip=True)
+                if not title:
+                    title = "Subasta TGSS"
+
                 lower_title = title.lower()
 
-                if any(kw in lower_title for kw in ["finca", "vivienda", "piso", "local", "chalet", "parcela", "garaje"]):
+                # Filter out real estate assets
+                if any(kw in lower_title for kw in ["finca", "vivienda", "piso", "local", "chalet", "parcela", "garaje", "nave", "suelo"]):
                     continue
 
-                link_node = card if card.tag == "a" else card.css_first("a[href]")
-                href = link_node.attributes.get("href", "") if link_node else ""
+                href = link.attributes.get("href", "")
                 full_url = href if href.startswith("http") else f"{self.BASE_URL}{href}"
 
                 source_id = f"TGSS-{idx}"
-                if href and "id=" in href:
+                if href and "EMB_ID=" in href:
+                    source_id = f"TGSS-{href.split('EMB_ID=')[-1].split('&')[0]}"
+                elif href and "id=" in href:
                     source_id = f"TGSS-{href.split('id=')[-1].split('&')[0]}"
 
-                desc_node = card.css_first(".descripcion, p, td:nth-child(2)")
+                desc_node = card.css_first(".descripcion, p, td:nth-child(2)") if card else None
                 description = desc_node.text(strip=True) if desc_node else title
 
-                price_node = card.css_first(".precio, .tipo-subasta, td:nth-child(3)")
                 starting_bid = 0.0
-                if price_node:
-                    price_text = price_node.text(strip=True).replace(".", "").replace(",", ".").replace("€", "").strip()
-                    try:
-                        starting_bid = float(''.join(c for c in price_text if c.isdigit() or c == '.'))
-                    except ValueError:
-                        starting_bid = 0.0
+                if card:
+                    price_node = card.css_first(".precio, .tipo-subasta, td:nth-child(3)")
+                    if price_node:
+                        price_text = price_node.text(strip=True).replace(".", "").replace(",", ".").replace("€", "").strip()
+                        try:
+                            starting_bid = float(''.join(c for c in price_text if c.isdigit() or c == '.'))
+                        except ValueError:
+                            starting_bid = 0.0
 
-                location_node = card.css_first(".provincia, .delegacion, td:nth-child(1)")
+                location_node = card.css_first(".provincia, .delegacion, td:nth-child(1)") if card else None
                 location = location_node.text(strip=True) if location_node else "España"
 
                 raw_auction = RawAuction(

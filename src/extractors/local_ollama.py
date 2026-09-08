@@ -70,19 +70,7 @@ class OllamaExtractor(BaseExtractor):
         }
 
         with httpx.Client(timeout=self.timeout) as client:
-            try:
-                response = client.post(v1_url, json=v1_payload)
-                if response.status_code == 200:
-                    data = response.json()
-                    content = data["choices"][0]["message"]["content"]
-                    parsed_json = json.loads(content)
-                    item_list = ItemDetailsList.model_validate(parsed_json)
-                    logger.info(f"OllamaExtractor (/v1) successfully extracted {len(item_list.items)} item(s).")
-                    return item_list.items
-            except Exception as e:
-                logger.debug(f"OllamaExtractor /v1 endpoint failed: {e}. Trying native /api/chat...")
-
-            # 2. Attempt Native Ollama /api/chat endpoint
+            # 1. Attempt Native Ollama /api/chat endpoint (Primary)
             api_url = f"{self.base_url.rstrip('/v1')}/api/chat"
             api_payload = {
                 "model": self.model_name,
@@ -97,14 +85,37 @@ class OllamaExtractor(BaseExtractor):
 
             try:
                 response = client.post(api_url, json=api_payload)
+                if response.status_code == 200:
+                    data = response.json()
+                    content = data.get("message", {}).get("content", "")
+                    parsed_json = json.loads(content)
+                    item_list = ItemDetailsList.model_validate(parsed_json)
+                    logger.info(f"OllamaExtractor (/api) successfully extracted {len(item_list.items)} item(s).")
+                    return item_list.items
+            except Exception as e:
+                logger.debug(f"OllamaExtractor /api chat endpoint skipped/failed: {e}. Trying /v1/chat/completions...")
+
+            # 2. Attempt OpenAI-compatible /v1/chat/completions endpoint (Fallback)
+            v1_url = f"{self.base_url}/v1/chat/completions" if not self.base_url.endswith("/v1") else f"{self.base_url}/chat/completions"
+            v1_payload = {
+                "model": self.model_name,
+                "messages": [
+                    {"role": "system", "content": "You are a JSON-only legal auction asset extraction assistant. Respond with valid JSON only."},
+                    {"role": "user", "content": prompt}
+                ],
+                "response_format": {"type": "json_object"},
+                "temperature": 0.1
+            }
+
+            try:
+                response = client.post(v1_url, json=v1_payload)
                 response.raise_for_status()
                 data = response.json()
-                content = data.get("message", {}).get("content", "")
+                content = data["choices"][0]["message"]["content"]
                 parsed_json = json.loads(content)
                 item_list = ItemDetailsList.model_validate(parsed_json)
-                logger.info(f"OllamaExtractor (/api) successfully extracted {len(item_list.items)} item(s).")
+                logger.info(f"OllamaExtractor (/v1) successfully extracted {len(item_list.items)} item(s).")
                 return item_list.items
-
             except Exception as e:
                 logger.warning(f"OllamaExtractor failed on both endpoints: {e}")
                 raise RuntimeError(f"Ollama local extraction failed: {e}") from e

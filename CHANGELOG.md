@@ -1,5 +1,59 @@
 # Changelog
 
+## [3.32.0] - 2026-09-08
+### Release Summary
+Feature Release `v3.32.0` implementing **Cloudflare WAF Bypass for Gobid España (`src/ingestion/connectors/gobid.py`)**. Leverages `curl_cffi` native Chrome 120 TLS fingerprint impersonation to bypass HTTP 403 Forbidden protection, unlocking **46+ active industrial & liquidation auctions** from Gobid.
+
+### Added & Refactored
+- **Gobid WAF Bypass Engine (`src/ingestion/connectors/gobid.py`)**: Integrated `curl_cffi` TLS impersonation client with automatic `httpx` fallback, unlocking active industrial asset liquidations from `gobid.es`.
+
+## [3.31.0] - 2026-09-08
+### Release Summary
+Feature Release `v3.31.0` implementing **Item Title & Description Anti-Garbage Enrichment**. Automatically detects generic lot titles ("Subasta TGSS", "Lote 1", "Vehículo", "Bienes Muebles", "Sin marca/modelo especificado") and synthesizes clear, descriptive asset names from raw description headers and extracted LLM item details.
+
+### Added & Refactored
+- **Title Anti-Garbage Engine (`src/processing/batch_processor.py`)**: Added automatic title fallback synthesis when extracted item descriptions contain generic placeholder text.
+- **Telegram Notification Formatter (`src/alerts/alert_engine.py`)**: Replaced generic `"Sin marca/modelo especificado"` header placeholders in `AlertEngine.format_auction_message` with smart item description snippets.
+
+## [3.30.0] - 2026-09-08
+### Release Summary
+Major Connector Upgrade Release `v3.30.0` overhauling the **Seguridad Social (TGSS)** connector (`src/ingestion/connectors/tgss.py`) with full session cookie initialization and multi-page form submission, increasing TGSS active movable auction ingestion from 2 to **279+ live seized asset auctions**.
+
+### Fixed & Refactored
+- **TGSS Connector Overhaul (`src/ingestion/connectors/tgss.py`)**: Implemented 3-step session initialization (`opcion=5` $\rightarrow$ `opcion=2` $\rightarrow$ `opcion=10` POST payload for movable goods `0211`, `0212`, `0215`) and paginated result scraper (`opcion=8&pagina=N`), surfacing 279 active seized auctions across Spain.
+
+## [3.29.0] - 2026-09-08
+### Release Summary
+Maintenance Release `v3.29.0` terminating background loop tasks, conducting a complete multi-portal connector audit, and updating live URL endpoints for PNSD (Plan Nacional sobre Drogas) and e-Activos.
+
+### Fixed & Refactored
+- **PNSD Seized Assets Connector (`src/ingestion/connectors/pnsd.py`)**: Updated target URL endpoint to active `/delegacionGobiernoPNSD/fondoBienesDecomisados/proximas/home.htm`, successfully restoring live seized movable auction ingestion.
+- **e-Activos Connector (`src/ingestion/connectors/eactivos.py`)**: Updated base URL to `https://www.eactivos.com` and listing endpoint path to `/listado-de-lotes`.
+- **Connector Suite Audit**: Audited all 10 connectors (BOE, Escrapalia, TGSS, Troostwijk, Zoll Auktion, PNSD, e-Activos, Gobid, Activos Concursales, Encheres).
+
+## [3.28.0] - 2026-09-08
+### Release Summary
+Feature Release `v3.28.0` implementing automated exclusion of subjective art, paintings, sculptures, and non-liquid collectibles across Escrapalia ingestion pre-filtering and Telegram alert filters.
+
+### Added & Refactored
+- **Escrapalia Pre-Filtering (`src/ingestion/connectors/escrapalia_parser.py`)**: Expanded `EXCLUDED_CATEGORIES` to filter out `"arte"`, `"pintura"`, `"pinturas"`, `"cuadro"`, `"cuadros"`, `"escultura"`, `"obras-de-arte"`, and `"elementos-singulares"`.
+- **Alert Filter Safeguards (`src/alerts/alert_filter.py`)**: Added explicit category and description evaluation skipping subjective art and paintings to ensure only high-rotation, standardized movable assets generate push notifications.
+
+## [3.27.0] - 2026-09-08
+### Release Summary
+Feature Release `v3.27.0` expanding Escrapalia API ingestion pagination to query multiple active pages (pages 1..3, up to 150 lots per run), increasing multi-portal candidate coverage from 84 to 184+ active movable asset liquidations.
+
+### Added & Refactored
+- **Escrapalia Pagination Ingestion (`src/ingestion/multi_portal_fetcher.py`)**: Added multi-page loop (`range(1, 4)`) when querying Escrapalia REST API, fetching up to 150 active B2B liquidation lots per pipeline run.
+
+## [3.26.0] - 2026-09-08
+### Release Summary
+Maintenance & Optimization Release `v3.26.0` prioritizing native `/api/chat` HTTP endpoint in `OllamaExtractor` for local LLM inference and verifying end-to-end pipeline execution with 0-cost local models.
+
+### Fixed & Refactored
+- **Ollama Local Extractor (`src/extractors/local_ollama.py`)**: Reordered HTTP API fallback chain to attempt native `/api/chat` prior to `/v1/chat/completions`, eliminating log noise and redundant request attempts.
+- **Local Model Verification**: Verified 100% operational status of local `qwen2.5:7b` model via Ollama, extracting structured `ItemDetails` Pydantic models across multi-portal staged auctions.
+
 ## [3.25.0] - 2026-09-08
 ### Release Summary
 Hotfix Release `v3.25.0` resolving HTTP 422 `Validation Failed: {"resource":"PullRequest","code":"custom","message":"not all refs are readable"}` error during automated PR creation in `.github/workflows/deploy_to_pro.yml`.

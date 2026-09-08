@@ -50,22 +50,25 @@ class MultiPortalFetcher:
         except Exception as e:
             logger.error(f"Failed to fetch BOE auctions: {e}")
 
-        # 2. Fetch Escrapalia batches
+        # 2. Fetch Escrapalia batches (pages 1 to 3, up to 150 lots)
         try:
             esc_client = EscrapaliaClient(client=shared_client)
-            esc_data = await esc_client.fetch_active_batches(page=1, page_size=50)
-            batches = esc_data.get("data", []) or esc_data.get("items", []) or []
-            for b in batches:
-                if EscrapaliaParser.is_tangible_movable_lot(b):
-                    summary = EscrapaliaParser.parse_batch_summary(b)
-                    if summary["auction_id"] not in seen_ids:
-                        seen_ids.add(summary["auction_id"])
-                        found_auctions.append({
-                            "source": "ESCRAPALIA",
-                            "auction_id": summary["auction_id"],
-                            "hash": summary["hash"],
-                            "url": summary["url"]
-                        })
+            for page in range(1, 4):
+                esc_data = await esc_client.fetch_active_batches(page=page, page_size=50)
+                batches = esc_data.get("data", []) or esc_data.get("items", []) or []
+                if not batches:
+                    break
+                for b in batches:
+                    if EscrapaliaParser.is_tangible_movable_lot(b):
+                        summary = EscrapaliaParser.parse_batch_summary(b)
+                        if summary["auction_id"] not in seen_ids:
+                            seen_ids.add(summary["auction_id"])
+                            found_auctions.append({
+                                "source": "ESCRAPALIA",
+                                "auction_id": summary["auction_id"],
+                                "hash": summary["hash"],
+                                "url": summary["url"]
+                            })
         except Exception as e:
             logger.error(f"Failed to fetch Escrapalia lots: {e}")
 
