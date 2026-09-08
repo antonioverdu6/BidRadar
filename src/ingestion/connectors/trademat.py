@@ -8,6 +8,22 @@ from src.utils.http_client import get_async_client, build_url
 
 logger = logging.getLogger(__name__)
 
+EXCLUDED_KEYWORDS = [
+    "piso", "vivienda", "finca", "terreno", "local", "nave", "edificio",
+    "solar", "garaje", "parking", "parcela", "chatarra", "viviendas",
+    "obras en curso", "suelo", "inmueble", "trastero"
+]
+
+VEHICLE_MACHINERY_KEYWORDS = [
+    "maquinaria", "vehiculo", "coche", "furgoneta", "camion", "remolque",
+    "carretilla", "torno", "cnc", "prensa", "linea de produccion", "herramientas"
+]
+
+IT_ELECTRONICS_KEYWORDS = [
+    "ordenador", "portatil", "laptop", "servidor", "impresora", "movil",
+    "informatica", "telefonia", "pantalla", "lote de portatiles"
+]
+
 class TradematClient(BaseAuctionClient):
     """Client for ingesting insolvency & liquidation auctions from Subastas Trademat (subastastrademat.com)."""
 
@@ -42,7 +58,7 @@ class TradematClient(BaseAuctionClient):
         return auctions
 
     def parse_auction_api(self, data: dict) -> List[RawAuction]:
-        """Parses API response payload into normalized RawAuction records."""
+        """Parses API response payload into normalized RawAuction records with strict heuristic filtering."""
         results: List[RawAuction] = []
         
         response_obj = data.get("response", {})
@@ -58,10 +74,18 @@ class TradematClient(BaseAuctionClient):
                 location = item.get("province", "España") or "España"
                 starting_bid = float(item.get("price", 0.0) or 0.0)
 
-                # Filter out real estate
                 lower_title = title.lower()
-                if any(kw in lower_title for kw in ["piso", "vivienda", "finca", "terreno", "local", "nave"]):
+                # Strict noise & real estate heuristic exclusion
+                if any(kw in lower_title for kw in EXCLUDED_KEYWORDS):
                     continue
+
+                # Category classification
+                if any(kw in lower_title for kw in VEHICLE_MACHINERY_KEYWORDS):
+                    category_hint = "Vehicles & Industrial Machinery"
+                elif any(kw in lower_title for kw in IT_ELECTRONICS_KEYWORDS):
+                    category_hint = "IT & Electronics"
+                else:
+                    category_hint = "Insolvency & Industrial Liquidation"
 
                 full_url = f"{self.BASE_URL}/subasta/{auction_id}"
 
@@ -71,7 +95,7 @@ class TradematClient(BaseAuctionClient):
                     url=full_url,
                     title=title,
                     description=title,
-                    category_hint="Insolvency & Industrial",
+                    category_hint=category_hint,
                     end_date=datetime.now(),
                     starting_bid=starting_bid,
                     location=location,

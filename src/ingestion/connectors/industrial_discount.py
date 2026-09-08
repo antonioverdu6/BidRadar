@@ -9,6 +9,23 @@ from src.utils.http_client import get_async_client, build_url
 
 logger = logging.getLogger(__name__)
 
+EXCLUDED_KEYWORDS = [
+    "piso", "vivienda", "finca", "terreno", "local", "nave", "edificio",
+    "solar", "garaje", "parking", "parcela", "chatarra", "obras de arte",
+    "escultura", "cuadro", "pintura", "real estate"
+]
+
+VEHICLE_MACHINERY_KEYWORDS = [
+    "car", "truck", "van", "excavator", "machinery", "lathe", "t-roc", "bmw",
+    "iveco", "volvo", "caterpillar", "forklift", "pump", "cutter", "press",
+    "industrial", "tractor", "crane", "scanner"
+]
+
+CONSUMER_STOCK_KEYWORDS = [
+    "clothing", "shoes", "cosmetics", "furniture", "food", "bottles",
+    "stock", "antiques", "book", "stationery", "lighting", "watches"
+]
+
 class IndustrialDiscountClient(BaseAuctionClient):
     """Client for ingesting industrial machinery & commercial liquidation auctions from Industrial Discount (industrialdiscount.es)."""
 
@@ -42,7 +59,7 @@ class IndustrialDiscountClient(BaseAuctionClient):
         return auctions
 
     def parse_auction_list(self, html: str) -> List[RawAuction]:
-        """Parses HTML listing page from Industrial Discount into normalized RawAuction records."""
+        """Parses HTML listing page from Industrial Discount into normalized RawAuction records with strict heuristic filtering."""
         tree = HTMLParser(html)
         results: List[RawAuction] = []
         seen_urls = set()
@@ -64,17 +81,24 @@ class IndustrialDiscountClient(BaseAuctionClient):
                 full_url = href if href.startswith("http") else f"{self.BASE_URL}{href}"
                 source_id = href.rstrip("/").split("/")[-1] or f"ind-disc-{idx}"
 
-                # Extract title from slug or element text
+                # Extract title from link text or slug
                 title = link.text(strip=True)
                 if not title or len(title) < 4:
-                    # Synthesize clean title from URL slug
                     slug = href.rstrip("/").split("/")[-1]
                     title = slug.replace("-", " ").capitalize()
 
-                # Filter out real estate
                 lower_title = title.lower()
-                if any(kw in lower_title for kw in ["piso", "vivienda", "finca", "terreno", "local"]):
+                # Strict noise & real estate heuristic exclusion
+                if any(kw in lower_title for kw in EXCLUDED_KEYWORDS):
                     continue
+
+                # Category classification
+                if any(kw in lower_title for kw in VEHICLE_MACHINERY_KEYWORDS):
+                    category_hint = "Vehicles & Heavy Industrial Equipment"
+                elif any(kw in lower_title for kw in CONSUMER_STOCK_KEYWORDS):
+                    category_hint = "Commercial Stock & Consumer Goods"
+                else:
+                    category_hint = "Industrial Liquidation"
 
                 raw_auction = RawAuction(
                     portal_id=self.portal_id,
@@ -82,7 +106,7 @@ class IndustrialDiscountClient(BaseAuctionClient):
                     url=full_url,
                     title=title,
                     description=title,
-                    category_hint="Industrial & Stock Liquidation",
+                    category_hint=category_hint,
                     end_date=datetime.now(),
                     starting_bid=0.0,
                     location="España / UE",

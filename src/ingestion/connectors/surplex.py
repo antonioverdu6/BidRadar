@@ -9,6 +9,23 @@ from src.utils.http_client import get_async_client, build_url
 
 logger = logging.getLogger(__name__)
 
+EXCLUDED_KEYWORDS = [
+    "piso", "vivienda", "finca", "terreno", "local", "nave", "edificio",
+    "solar", "garaje", "parking", "parcela", "chatarra", "obras de arte",
+    "escultura", "cuadro", "pintura"
+]
+
+VEHICLE_MACHINERY_KEYWORDS = [
+    "tractor", "camion", "truck", "carretilla", "excavadora", "grua",
+    "remolque", "furgo", "volkswagen", "audi", "bmw", "iveco", "caterpillar",
+    "massey ferguson", "forklift", "lathe", "torno", "cnc", "prensa"
+]
+
+IT_ELECTRONICS_KEYWORDS = [
+    "ordenador", "laptop", "pc", "servidor", "impresora", "scanner",
+    "pantalla", "robot", "transcranial", "elastography", "medical"
+]
+
 class SurplexClient(BaseAuctionClient):
     """Client for ingesting industrial machinery & B2B liquidation auctions from Surplex (surplex.com)."""
 
@@ -42,7 +59,7 @@ class SurplexClient(BaseAuctionClient):
         return auctions
 
     def parse_auction_list(self, html: str) -> List[RawAuction]:
-        """Parses HTML listing page from Surplex into normalized RawAuction records."""
+        """Parses HTML listing page from Surplex into normalized RawAuction records with strict heuristic filtering."""
         tree = HTMLParser(html)
         results: List[RawAuction] = []
         seen_urls = set()
@@ -68,10 +85,18 @@ class SurplexClient(BaseAuctionClient):
                 if not title or len(title) < 4 or title.lower() in ["view all auctions", "ver más", "ver todas"]:
                     continue
 
-                # Filter out real estate
                 lower_title = title.lower()
-                if any(kw in lower_title for kw in ["piso", "vivienda", "finca", "terreno", "local"]):
+                # Strict noise & real estate heuristic exclusion
+                if any(kw in lower_title for kw in EXCLUDED_KEYWORDS):
                     continue
+
+                # Category classification
+                if any(kw in lower_title for kw in VEHICLE_MACHINERY_KEYWORDS):
+                    category_hint = "Vehicles & Heavy Equipment"
+                elif any(kw in lower_title for kw in IT_ELECTRONICS_KEYWORDS):
+                    category_hint = "IT & Electronics"
+                else:
+                    category_hint = "Industrial Machinery & Equipment"
 
                 raw_auction = RawAuction(
                     portal_id=self.portal_id,
@@ -79,7 +104,7 @@ class SurplexClient(BaseAuctionClient):
                     url=full_url,
                     title=title,
                     description=title,
-                    category_hint="Industrial Machinery & Equipment",
+                    category_hint=category_hint,
                     end_date=datetime.now(),
                     starting_bid=0.0,
                     location="Europa",
