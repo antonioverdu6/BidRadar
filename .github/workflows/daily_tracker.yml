@@ -33,9 +33,9 @@ jobs:
         uses: actions/cache/restore@v4
         with:
           path: storage/
-          key: auction-storage-v1-${{ github.run_id }}
+          key: auction-storage-v2-${{ github.run_id }}
           restore-keys: |
-            auction-storage-v1-
+            auction-storage-v2-
 
       - name: Execute Auction Tracker Pipeline
         env:

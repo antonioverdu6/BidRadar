@@ -21,6 +21,9 @@ Hotfix Release `v3.23.0` resolving pipeline zero-notification issue caused by mi
 - **Active Portfolio Daily Summary (`src/alerts/alert_engine.py`)**:
   - Enhanced Telegram daily execution summary to report total active `GOLD` and `SILVER` opportunities stored in DB.
   - Added formatted listings of top active `GOLD` and `SILVER` opportunities with ROI %, expected net profit, titles, and direct links to official auction portals.
+- **Documentation & Architecture Notes (`Documentation/pending_tasks.md`)**:
+  - Documented that direct `git merge` / push to `pro` branch is unfeasible due to GitHub Branch Protection rules (`Changes must be made through a pull request`).
+  - Flagged urgent priority task to overhaul auction pre-filtering, item title extraction, and valuation scoring to eliminate low-quality/irrelevant lots ("basura").
 
 ## [3.22.0] - 2026-09-03
 ### Release Summary
