@@ -13,13 +13,16 @@ from src.ingestion.connectors.troostwijk import TroostwijkClient
 from src.ingestion.connectors.activos_concursales import ActivosConcursalesClient
 from src.ingestion.connectors.aeat import AeatClient
 from src.ingestion.connectors.pnsd import PnsdClient
+from src.ingestion.connectors.surplex import SurplexClient
+from src.ingestion.connectors.trademat import TradematClient
+from src.ingestion.connectors.industrial_discount import IndustrialDiscountClient
 from src.ingestion.pdf_parser import PdfParser
 from src.storage.storage import Storage
 
 logger = logging.getLogger(__name__)
 
 class MultiPortalFetcher:
-    """Orchestrates Phase 1 raw data ingestion & staging from all 9 auction portals without AI calls."""
+    """Orchestrates Phase 1 raw data ingestion & staging from all 12 auction portals without AI calls."""
 
     @classmethod
     async def fetch_and_stage_raw_auctions(cls) -> int:
@@ -72,7 +75,7 @@ class MultiPortalFetcher:
         except Exception as e:
             logger.error(f"Failed to fetch Escrapalia lots: {e}")
 
-        # 3. Fetch secondary connectors (e-Activos, Gobid, TGSS, Troostwijk, Activos Concursales, AEAT, PNSD)
+        # 3. Fetch secondary connectors (e-Activos, Gobid, TGSS, Troostwijk, Activos Concursales, AEAT, PNSD, Surplex, Trademat, Industrial Discount)
         secondary_connectors = [
             ("e-Activos", EActivosClient(client=shared_client)),
             ("Gobid", GobidClient(client=shared_client)),
@@ -80,7 +83,10 @@ class MultiPortalFetcher:
             ("Troostwijk", TroostwijkClient(client=shared_client)),
             ("ActivosConcursales", ActivosConcursalesClient(client=shared_client)),
             ("AEAT", AeatClient(client=shared_client)),
-            ("PNSD", PnsdClient(client=shared_client))
+            ("PNSD", PnsdClient(client=shared_client)),
+            ("Surplex", SurplexClient(client=shared_client)),
+            ("Trademat", TradematClient(client=shared_client)),
+            ("IndustrialDiscount", IndustrialDiscountClient(client=shared_client))
         ]
 
         for name, conn in secondary_connectors:

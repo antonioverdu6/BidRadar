@@ -1,5 +1,16 @@
 # Changelog
 
+## [3.33.0] - 2026-09-08
+### Release Summary
+Feature Release `v3.33.0` adding **3 new high-yield B2B and industrial liquidation auction connectors**: **Surplex** (`src/ingestion/connectors/surplex.py`), **Subastas Trademat** (`src/ingestion/connectors/trademat.py`), and **Industrial Discount** (`src/ingestion/connectors/industrial_discount.py`). Expands multi-portal coverage to 12 concurrent auction sources.
+
+### Added & Refactored
+- **Surplex Connector (`src/ingestion/connectors/surplex.py`)**: Added client for parsing B2B industrial machinery and foreclosure auctions from `surplex.com`.
+- **Subastas Trademat Connector (`src/ingestion/connectors/trademat.py`)**: Added REST API client for parsing insolvency and liquidation auctions from `subastastrademat.com`.
+- **Industrial Discount Connector (`src/ingestion/connectors/industrial_discount.py`)**: Added client for parsing industrial machinery, stock, and equipment liquidations from `industrialdiscount.es`.
+- **MultiPortalFetcher Integration (`src/ingestion/multi_portal_fetcher.py`)**: Registered all 3 new connectors, expanding active phase 1 staging coverage across 12 auction portals.
+- **Unit Test Suite (`tests/test_expansion_portals.py`)**: Added full unit test coverage for new connectors, ensuring 67/67 Pytest tests passing 100%.
+
 ## [3.32.0] - 2026-09-08
 ### Release Summary
 Feature Release `v3.32.0` implementing **Cloudflare WAF Bypass for Gobid España (`src/ingestion/connectors/gobid.py`)**. Leverages `curl_cffi` native Chrome 120 TLS fingerprint impersonation to bypass HTTP 403 Forbidden protection, unlocking **46+ active industrial & liquidation auctions** from Gobid.
