@@ -1,5 +1,20 @@
 # Changelog
 
+## [3.25.0] - 2026-09-08
+### Release Summary
+Hotfix Release `v3.25.0` resolving HTTP 422 `Validation Failed: {"resource":"PullRequest","code":"custom","message":"not all refs are readable"}` error during automated PR creation in `.github/workflows/deploy_to_pro.yml`.
+
+### Fixed & Refactored
+- **Qualified Head Reference (`.github/workflows/deploy_to_pro.yml`)**: Explicitly qualified head branch parameter as `${owner}:${head}` in `github.rest.pulls.create` payload to match `github.rest.pulls.list` resolution and satisfy Octokit REST API reference scope requirements.
+
+## [3.24.0] - 2026-09-08
+### Release Summary
+Hotfix Release `v3.24.0` resolving `GitHub Actions is not permitted to create or approve pull requests` 403 HTTP error in `.github/workflows/deploy_to_pro.yml`.
+
+### Fixed & Refactored
+- **Workflow Permissions (`.github/workflows/deploy_to_pro.yml`)**: Explicitly added `contents: write` alongside `pull-requests: write` permissions block to support `actions/github-script@v7` automated pull request creation.
+- **Repository Configuration Protocol**: Identified repository-level security restriction requiring enabling "Allow GitHub Actions to create and approve pull requests" under Repository Settings > Actions > General > Workflow permissions.
+
 ## [3.23.0] - 2026-09-03
 ### Release Summary
 Hotfix Release `v3.23.0` resolving pipeline zero-notification issue caused by missing Phase 2 batch execution in `main.py` and strict item-count filtering in `Appraiser`.
