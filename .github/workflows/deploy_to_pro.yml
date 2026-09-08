@@ -4,25 +4,43 @@ on:
   workflow_dispatch: # Manual trigger button in GitHub Actions UI
 
 permissions:
-  contents: write
+  pull-requests: write
 
 jobs:
   deploy-to-pro:
-    name: Merge Test to Pro Branch
+    name: Open Test to Pro Pull Request
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
+      - name: Create or reuse pull request from test to pro
+        uses: actions/github-script@v7
         with:
-          fetch-depth: 0
+          script: |
+            const owner = context.repo.owner;
+            const repo = context.repo.repo;
+            const base = "pro";
+            const head = "test";
 
-      - name: Configure Git User
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "github-actions[bot]@users.noreply.github.com"
+            const existing = await github.rest.pulls.list({
+              owner,
+              repo,
+              state: "open",
+              base,
+              head: `${owner}:${head}`,
+              per_page: 1
+            });
 
-      - name: Merge test into pro
-        run: |
-          git checkout pro
-          git merge origin/test --no-ff -m "chore(deploy): merge branch 'test' into pro via manual pipeline trigger"
-          git push origin pro
+            if (existing.data.length > 0) {
+              core.info(`Open PR already exists: #${existing.data[0].number} ${existing.data[0].html_url}`);
+              return;
+            }
+
+            const created = await github.rest.pulls.create({
+              owner,
+              repo,
+              title: "chore(deploy): promote test to pro",
+              body: "Automated PR opened by Deploy Test to Production workflow.",
+              head,
+              base
+            });
+
+            core.info(`Created PR: #${created.data.number} ${created.data.html_url}`);
