@@ -2,7 +2,6 @@ import logging
 from typing import List, Optional
 import httpx
 from selectolax.parser import HTMLParser
-from datetime import datetime
 from src.ingestion.base_client import BaseAuctionClient
 from src.core.models import RawAuction
 from src.utils.http_client import get_async_client, build_url
@@ -92,7 +91,7 @@ class TroostwijkClient(BaseAuctionClient):
                     title=title,
                     description=description,
                     category_hint="Industrial/Liquidation",
-                    end_date=datetime.now(),
+                    end_date=None,
                     starting_bid=starting_bid,
                     location=location,
                     raw_payload={"title": title, "url": full_url}

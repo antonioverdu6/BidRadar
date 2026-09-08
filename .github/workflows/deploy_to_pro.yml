@@ -4,7 +4,6 @@ on:
   workflow_dispatch: # Manual trigger button in GitHub Actions UI
 
 permissions:
-  contents: write
   pull-requests: write
 
 jobs:
@@ -40,7 +39,7 @@ jobs:
               repo,
               title: "chore(deploy): promote test to pro",
               body: "Automated PR opened by Deploy Test to Production workflow.",
-              head: `${owner}:${head}`,
+              head,
               base
             });
 
