@@ -1,7 +1,7 @@
 import logging
 from typing import List, Optional
 import httpx
-from selectolax.parser import HTMLParser
+from selectolax.lexbor import LexborHTMLParser as HTMLParser
 from src.ingestion.base_client import BaseAuctionClient
 from src.core.models import RawAuction
 from src.utils.http_client import get_async_client, build_url

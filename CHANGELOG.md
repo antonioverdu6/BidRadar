@@ -1,5 +1,23 @@
 # Changelog
 
+## [3.35.4] - 2026-11-02
+### Release Summary
+Hotfix Release `v3.35.4` resolving **Selectolax Modest Parser Deprecation in CI/CD Pipeline**. Migrates all secondary auction connectors from `selectolax.parser.HTMLParser` (deprecated Modest backend removed/disabled in selectolax >= 1.0) to `selectolax.lexbor.LexborHTMLParser` adhering strictly to HTML5 parsing standards and unblocking GitHub Actions automated package import validation.
+
+### Added & Fixed
+- **Lexbor Parser Engine Standardization across Ingestion Connectors**:
+  - Replaced legacy `selectolax.parser.HTMLParser` with `selectolax.lexbor.LexborHTMLParser` across all 9 secondary scrapers:
+    - `src/ingestion/connectors/activos_concursales.py`
+    - `src/ingestion/connectors/aeat.py`
+    - `src/ingestion/connectors/eactivos.py`
+    - `src/ingestion/connectors/gobid.py`
+    - `src/ingestion/connectors/industrial_discount.py`
+    - `src/ingestion/connectors/pnsd.py`
+    - `src/ingestion/connectors/surplex.py`
+    - `src/ingestion/connectors/tgss.py`
+    - `src/ingestion/connectors/troostwijk.py`
+- **CI/CD Import Validation Passing**: Successfully verified `pkgutil.walk_packages` imports across all packages and 80/80 pytest unit tests passing.
+
 ## [3.35.3] - 2026-11-02
 ### Release Summary
 Hotfix Release `v3.35.3` implementing **TGSS Direct Lot Link Session Helper & Alert Instructions**. Introduces a dedicated "🏛️ Activar Sesión (Bienes Embargados)" action button alongside the direct product button on Telegram keyboards, and adds inline instructional notes informing the user how to seamlessly initialize their browser session and access direct TGSS lot pages without session loss errors.
