@@ -85,12 +85,11 @@ class BatchProcessor:
                         if title_hint and len(title_hint.strip()) > 3:
                             it.description = clean_html_text(title_hint, max_length=150)
 
-                # 3. Financial appraisal
-                auc.valuation = Appraiser.appraise(auc)
-
-                # 4. Secondary market pricing enrichment
+                # 3. Secondary market pricing enrichment & Financial appraisal
                 if pricer:
                     auc = pricer.enrich_auction_items(auc)
+                else:
+                    auc.valuation = Appraiser.appraise(auc)
 
                 # 5. Save finalized Auction contract
                 Storage.save_auction(auc)

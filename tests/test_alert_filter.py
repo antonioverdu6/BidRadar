@@ -55,8 +55,29 @@ def test_alert_filter_category_match(base_auction):
         should_send, reason = AlertFilter.should_alert(base_auction)
         assert should_send is True
 
-def test_alert_filter_excludes_vehicles(base_auction):
+def test_alert_filter_allows_vehicles(base_auction):
     base_auction.items[0].category = "Vehicles"
     should_send, reason = AlertFilter.should_alert(base_auction)
+    assert should_send is True
+    assert "satisfies all alert criteria" in reason
+
+def test_alert_filter_excludes_corporate_shares(base_auction):
+    base_auction.items[0].description = "100 participaciones sociales de Empresa S.L."
+    should_send, reason = AlertFilter.should_alert(base_auction)
     assert should_send is False
-    assert "user preference: no vehicles" in reason
+    assert "no corporate participations" in reason
+
+def test_alert_filter_excludes_art_and_prints(base_auction):
+    base_auction.items[0].description = "L.A.W French Nueva serie, impresiones limitadas a 30 ejemplares"
+    base_auction.items[0].specifications = "Impresión en vinilo sobre aluminio"
+    should_send, reason = AlertFilter.should_alert(base_auction)
+    assert should_send is False
+    assert "exclude subjective art & prints" in reason
+
+def test_alert_filter_excludes_valuation_anomaly(base_auction):
+    base_auction.valuation.roi = 1114185.0
+    base_auction.valuation.expected_net_profit = 1949825.0
+    base_auction.valuation.expected_bid_price = 150.0
+    should_send, reason = AlertFilter.should_alert(base_auction)
+    assert should_send is False
+    assert "unrealistic anomaly" in reason

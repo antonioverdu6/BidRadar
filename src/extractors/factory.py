@@ -71,31 +71,10 @@ class ExtractorFactory:
         if chosen_provider == "heuristic":
             return HeuristicExtractor()
 
-        if chosen_provider == "ollama":
-            chain = FallbackChainExtractor()
-            chain.add_extractor(OllamaExtractor())
-            try:
-                chain.add_extractor(GeminiExtractor())
-            except ValueError as e:
-                logger.debug(f"GeminiExtractor not queued: {e}")
-            try:
-                chain.add_extractor(GroqExtractor())
-            except ValueError as e:
-                logger.debug(f"GroqExtractor not queued: {e}")
-            chain.add_extractor(HeuristicExtractor())
-            return chain
-
-        if chosen_provider == "gemini":
-            try:
-                return GeminiExtractor()
-            except ValueError as e:
-                logger.warning(f"GeminiExtractor disabled ({e}). Falling back to HeuristicExtractor.")
-                return HeuristicExtractor()
-
-        if chosen_provider in ["chain", "fallback", "default"]:
+        if chosen_provider in ["chain", "fallback", "default", "local", "ollama"]:
             chain = FallbackChainExtractor()
 
-            # Step 1: Ollama Local/Cloud SLM Engine (0 API cost, Qwen 2.5 7B)
+            # Step 1: Ollama Local SLM Engine (100% local, 0 API cost)
             try:
                 import httpx
                 host = (getattr(config, "OLLAMA_HOST", None) or os.getenv("OLLAMA_HOST") or "http://localhost:11434").rstrip("/")
@@ -103,25 +82,21 @@ class ExtractorFactory:
                 with httpx.Client(timeout=1.0) as client:
                     if client.get(ping_url).status_code == 200:
                         chain.add_extractor(OllamaExtractor())
+                        logger.info("Queued Ollama local extractor into active pipeline.")
             except Exception as e:
-                logger.debug(f"Ollama server ping check skipped: {e}")
+                logger.debug(f"Ollama local server ping check skipped: {e}")
 
-            # Step 2: Gemini Cloud LLM (Google GenAI gemini-3.6-flash)
-            try:
-                chain.add_extractor(GeminiExtractor())
-            except ValueError as e:
-                logger.debug(f"GeminiExtractor not queued into fallback chain: {e}")
-
-            # Step 3: Groq Cloud API (llama-3.3-70b-versatile, ~500 tok/sec, 0€)
-            try:
-                chain.add_extractor(GroqExtractor())
-            except ValueError as e:
-                logger.debug(f"GroqExtractor not queued into fallback chain: {e}")
-
-            # Step 4: Heuristic Multi-Item Engine (Deterministic Regex, 0 tokens, safety net)
+            # Step 2: Heuristic Multi-Item Engine (Deterministic Regex, 0 tokens, safety net, 100% local)
             chain.add_extractor(HeuristicExtractor())
-
             return chain
+
+        if chosen_provider == "gemini":
+            logger.warning("Gemini cloud provider requested. Note: Cloud LLM APIs are deprecated in favor of local extraction.")
+            try:
+                return GeminiExtractor()
+            except ValueError as e:
+                logger.warning(f"GeminiExtractor disabled ({e}). Falling back to HeuristicExtractor.")
+                return HeuristicExtractor()
 
         logger.warning(f"Unknown EXTRACTOR_PROVIDER '{chosen_provider}'. Defaulting to HeuristicExtractor.")
         return HeuristicExtractor()

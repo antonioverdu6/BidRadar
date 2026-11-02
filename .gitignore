@@ -16,6 +16,7 @@ storage/*.db
 storage/*.db-wal
 storage/*.db-shm
 storage/*.json
+storage/auctions/
 !storage/.gitkeep
 
 # IDE & Editor files

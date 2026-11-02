@@ -95,15 +95,20 @@ class MultiPortalFetcher:
                 for raw in raw_list:
                     if raw.source_auction_id not in seen_ids:
                         seen_ids.add(raw.source_auction_id)
+                        raw_id = raw.source_auction_id
+                        prefix = f"{conn.portal_id.upper()}-"
+                        staged_id = raw_id.upper() if raw_id.upper().startswith(prefix) else f"{prefix}{raw_id}"
                         found_auctions.append({
                             "source": name.upper(),
                             "portal_id": conn.portal_id,
                             "portal_name": name,
-                            "auction_id": f"{conn.portal_id.upper()}-{raw.source_auction_id}",
+                            "auction_id": staged_id,
                             "url": raw.url,
                             "title": raw.title,
                             "description": raw.description,
                             "starting_bid": raw.starting_bid,
+                            "valuation_amount": raw.valuation_amount,
+                            "deposit_amount": raw.deposit_amount,
                             "end_date": raw.end_date,
                             "location": raw.location
                         })
@@ -142,18 +147,9 @@ class MultiPortalFetcher:
                     raw_desc = esc_parsed["raw_description"]
                     basic_info = esc_parsed
 
-                elif source in ["E-ACTIVOS", "GOBID", "TGSS", "TROOSTWIJK", "ACTIVCOSCONCURSALES", "AEAT", "PNSD"]:
-                    portal_id = data.get("portal_id", source.lower())
-                    portal_name = data.get("portal_name", source.title())
-                    target_url = data["url"]
-                    raw_desc = f"{data.get('title', '')}\n\n{data.get('description', '')}"
-                    basic_info = {
-                        "starting_bid": data.get("starting_bid", 0.0),
-                        "end_date": str(data.get("end_date")) if data.get("end_date") else None,
-                        "location": data.get("location")
-                    }
-
-                else:  # BOE
+                elif source == "BOE":
+                    if not data.get("url"):
+                        continue
                     boe_client = BoeClient(client=shared_client)
                     detail_html = await boe_client.fetch_page(data["url"])
                     basic_info = BoeParser.parse_auction_detail(detail_html)
@@ -174,6 +170,21 @@ class MultiPortalFetcher:
                                 text = PdfParser.extract_text_from_pdf_bytes(pdf_bytes)
                                 if text:
                                     pdf_text_blocks.append(text)
+
+                else:
+                    # All secondary connectors (e-Activos, Gobid, TGSS, Troostwijk, Activos Concursales, AEAT, PNSD, Surplex, Trademat, Industrial Discount, etc.)
+                    portal_id = data.get("portal_id", source.lower())
+                    portal_name = data.get("portal_name", source.title())
+                    target_url = data.get("url", "")
+                    raw_desc = f"{data.get('title', '')}\n\n{data.get('description', '')}".strip()
+                    basic_info = {
+                        "title": data.get("title", ""),
+                        "starting_bid": data.get("starting_bid", 0.0),
+                        "valuation_amount": data.get("valuation_amount", 0.0),
+                        "deposit_amount": data.get("deposit_amount", 0.0),
+                        "end_date": str(data.get("end_date")) if data.get("end_date") else None,
+                        "location": data.get("location")
+                    }
 
                 Storage.save_staged_auction(
                     auction_id=auction_id,

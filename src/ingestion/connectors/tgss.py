@@ -1,4 +1,5 @@
 import logging
+import re
 from typing import List, Optional
 import httpx
 from selectolax.parser import HTMLParser
@@ -75,76 +76,187 @@ class TgssClient(BaseAuctionClient):
         return auctions
 
     def parse_auction_list(self, html: str) -> List[RawAuction]:
-        """Parses TGSS HTML results into normalized RawAuction records."""
+        """Parses TGSS HTML results into normalized RawAuction records with table structure support."""
         tree = HTMLParser(html)
         results: List[RawAuction] = []
+        seen_ids = set()
 
-        items_to_process = []
-        cards = tree.css(".item-subasta, tr.fila-subasta, div.subasta-row, article")
-        if cards:
-            for c in cards:
-                a = c.css_first("a[href]")
-                if a:
-                    items_to_process.append((a, c))
-        else:
-            links = [a for a in tree.css("a") if a.attributes.get("href") and ("EMB_ID=" in a.attributes.get("href") or "subasta" in a.attributes.get("href").lower())]
-            for a in links:
-                items_to_process.append((a, None))
-
-        for idx, (link, card) in enumerate(items_to_process, 1):
+        def clean_price(s: str) -> float:
+            if not s or s == "-":
+                return 0.0
+            clean = re.sub(r"[^\d,]", "", s).replace(",", ".")
             try:
-                title_node = card.css_first("h3, h4, .titulo") if card else link
-                title = title_node.text(strip=True) if title_node else link.text(strip=True)
-                if not title:
-                    title = "Subasta TGSS"
+                return float(clean)
+            except ValueError:
+                return 0.0
 
-                lower_title = title.lower()
+        # Step 1: Priority parsing from TGSS data tables
+        for table in tree.css("table"):
+            caption_node = table.css_first("caption")
+            caption = caption_node.text(strip=True) if caption_node else ""
+            category_hint = "TGSS Embargos"
+            location = "España"
+            if "-" in caption:
+                parts = caption.split("-")
+                category_hint = parts[0].strip()
+                if len(parts) > 1:
+                    location = parts[1].strip()
 
-                # Filter out real estate assets
-                if any(kw in lower_title for kw in ["finca", "vivienda", "piso", "local", "chalet", "parcela", "garaje", "nave", "suelo"]):
+            for row in table.css("tr"):
+                cells = row.css("td")
+                if len(cells) < 3:
                     continue
 
-                href = link.attributes.get("href", "")
+                link_node = row.css_first("a[href]")
+                if not link_node:
+                    continue
+
+                href = link_node.attributes.get("href", "")
+                if "EMB_ID=" not in href:
+                    continue
+
+                emb_id = href.split("EMB_ID=")[-1].split("&")[0]
+                source_id = f"TGSS-{emb_id}"
+                if source_id in seen_ids:
+                    continue
+
+                title = link_node.text(strip=True)
+                if not title:
+                    continue
+
+                lower_title = title.lower()
+                # Filter out real estate assets
+                if any(kw in lower_title for kw in ["finca", "vivienda", "piso", "local", "chalet", "parcela", "garaje", "nave", "suelo", "trastero", "aparcamiento"]):
+                    continue
+
                 full_url = href if href.startswith("http") else f"{self.BASE_URL}{href}"
 
-                source_id = f"TGSS-{idx}"
-                if href and "EMB_ID=" in href:
-                    source_id = f"TGSS-{href.split('EMB_ID=')[-1].split('&')[0]}"
-                elif href and "id=" in href:
-                    source_id = f"TGSS-{href.split('id=')[-1].split('&')[0]}"
+                model = cells[1].text(strip=True) if len(cells) > 1 else ""
+                tasacion_str = cells[2].text(strip=True) if len(cells) > 2 else ""
+                cargas_str = cells[3].text(strip=True) if len(cells) > 3 else ""
+                lote_str = cells[4].text(strip=True) if len(cells) > 4 else ""
+                tipo_enajenac_str = cells[5].text(strip=True) if len(cells) > 5 else ""
+                fecha_subasta_str = cells[6].text(strip=True) if len(cells) > 6 else ""
 
-                desc_node = card.css_first(".descripcion, p, td:nth-child(2)") if card else None
-                description = desc_node.text(strip=True) if desc_node else title
+                valuation_amount = clean_price(tasacion_str)
+                starting_bid = clean_price(tipo_enajenac_str)
+                if starting_bid == 0.0 and valuation_amount > 0:
+                    starting_bid = valuation_amount
 
-                starting_bid = 0.0
-                if card:
-                    price_node = card.css_first(".precio, .tipo-subasta, td:nth-child(3)")
-                    if price_node:
-                        price_text = price_node.text(strip=True).replace(".", "").replace(",", ".").replace("€", "").strip()
+                end_date = None
+                if fecha_subasta_str:
+                    for fmt in ("%d/%m/%Y %H:%M", "%d/%m/%Y"):
                         try:
-                            starting_bid = float(''.join(c for c in price_text if c.isdigit() or c == '.'))
+                            end_date = datetime.strptime(fecha_subasta_str.strip(), fmt)
+                            break
                         except ValueError:
-                            starting_bid = 0.0
+                            pass
+                if not end_date:
+                    end_date = datetime.now()
 
-                location_node = card.css_first(".provincia, .delegacion, td:nth-child(1)") if card else None
-                location = location_node.text(strip=True) if location_node else "España"
+                desc_parts = [title]
+                if model and model != "-":
+                    desc_parts.append(f"Modelo/Matrícula: {model}")
+                if tasacion_str and tasacion_str != "-":
+                    desc_parts.append(f"Tasación: {tasacion_str}")
+                if cargas_str and cargas_str != "-":
+                    desc_parts.append(f"Cargas: {cargas_str}")
+                clean_lote = re.sub(r"\s+", " ", lote_str).strip()
+                if clean_lote:
+                    desc_parts.append(clean_lote)
+                if fecha_subasta_str:
+                    desc_parts.append(f"Fecha Subasta: {fecha_subasta_str}")
+                description = ". ".join(desc_parts)
 
-                raw_auction = RawAuction(
+                seen_ids.add(source_id)
+                results.append(RawAuction(
                     portal_id=self.portal_id,
                     source_auction_id=source_id,
                     url=full_url,
                     title=title,
                     description=description,
-                    category_hint="TGSS Embargos",
-                    end_date=datetime.now(),
+                    category_hint=category_hint,
+                    end_date=end_date,
                     starting_bid=starting_bid,
+                    valuation_amount=valuation_amount,
                     location=location,
-                    raw_payload={"title": title, "url": full_url}
-                )
-                results.append(raw_auction)
-            except Exception as e:
-                logger.warning(f"Error parsing TGSS listing item: {e}")
-                continue
+                    raw_payload={
+                        "title": title,
+                        "url": full_url,
+                        "model": model,
+                        "tasacion": valuation_amount,
+                        "cargas": cargas_str,
+                        "fecha_subasta": fecha_subasta_str
+                    }
+                ))
+
+        # Step 2: Fallback for generic card containers (and unit test mocks)
+        if not results:
+            cards = tree.css(".item-subasta, tr.fila-subasta, div.subasta-row, article")
+            items_to_process = []
+            if cards:
+                for c in cards:
+                    a = c.css_first("a[href]")
+                    if a:
+                        items_to_process.append((a, c))
+            else:
+                links = [a for a in tree.css("a") if a.attributes.get("href") and "EMB_ID=" in a.attributes.get("href")]
+                for a in links:
+                    items_to_process.append((a, None))
+
+            for idx, (link, card) in enumerate(items_to_process, 1):
+                try:
+                    title_node = card.css_first("h3, h4, .titulo") if card else link
+                    title = title_node.text(strip=True) if title_node else link.text(strip=True)
+                    if not title or len(title) < 3:
+                        title = "Subasta TGSS"
+
+                    lower_title = title.lower()
+                    if any(kw in lower_title for kw in ["finca", "vivienda", "piso", "local", "chalet", "parcela", "garaje", "nave", "suelo", "trastero"]):
+                        continue
+
+                    href = link.attributes.get("href", "")
+                    full_url = href if href.startswith("http") else f"{self.BASE_URL}{href}"
+
+                    source_id = f"TGSS-{idx}"
+                    if href and "EMB_ID=" in href:
+                        source_id = f"TGSS-{href.split('EMB_ID=')[-1].split('&')[0]}"
+                    elif href and "id=" in href:
+                        source_id = f"TGSS-{href.split('id=')[-1].split('&')[0]}"
+
+                    if source_id in seen_ids:
+                        continue
+                    seen_ids.add(source_id)
+
+                    desc_node = card.css_first(".descripcion, p, td:nth-child(2)") if card else None
+                    description = desc_node.text(strip=True) if desc_node else title
+
+                    starting_bid = 0.0
+                    if card:
+                        price_node = card.css_first(".precio, .tipo-subasta, td:nth-child(3)")
+                        if price_node:
+                            starting_bid = clean_price(price_node.text(strip=True))
+
+                    location_node = card.css_first(".provincia, .delegacion, td:nth-child(1)") if card else None
+                    location = location_node.text(strip=True) if location_node else "España"
+
+                    raw_auction = RawAuction(
+                        portal_id=self.portal_id,
+                        source_auction_id=source_id,
+                        url=full_url,
+                        title=title,
+                        description=description,
+                        category_hint="TGSS Embargos",
+                        end_date=datetime.now(),
+                        starting_bid=starting_bid,
+                        valuation_amount=starting_bid,
+                        location=location,
+                        raw_payload={"title": title, "url": full_url}
+                    )
+                    results.append(raw_auction)
+                except Exception as e:
+                    logger.warning(f"Error parsing TGSS fallback item: {e}")
+                    continue
 
         return results
 

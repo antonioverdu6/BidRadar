@@ -72,3 +72,44 @@ def test_appraiser_trash_tier():
     valuation = Appraiser.appraise(auction)
     assert valuation.expected_net_profit < 0
     assert valuation.tier == OpportunityTier.TRASH
+
+def test_appraiser_demotes_art_and_prints_to_trash():
+    auction = Auction(
+        auction_id="TEST-ART-PRINT",
+        url="https://www.escrapalia.com/es/lote/street-angel",
+        status="Active",
+        valuation_amount=300.0,
+        minimum_bid=150.0,
+        items=[
+            ItemDetails(
+                category="Commercial Stock",
+                description="L.A.W French Nueva serie, impresiones limitadas",
+                specifications="Impresión en vinilo sobre aluminio",
+                quantity=30,
+                estimated_market_value=1000.0,
+                liquidity=LiquidityCategory.HIGH
+            )
+        ]
+    )
+    val = Appraiser.appraise(auction)
+    assert val.tier == OpportunityTier.TRASH
+
+def test_appraiser_demotes_hallucinated_anomaly_roi_to_trash():
+    auction = Auction(
+        auction_id="TEST-ANOMALY-ROI",
+        url="http://example.com/lot",
+        status="Active",
+        valuation_amount=200.0,
+        minimum_bid=100.0,
+        items=[
+            ItemDetails(
+                category="Tools",
+                description="Generic set of screwdrivers",
+                quantity=1,
+                estimated_market_value=500000.0,  # Insane hallucination on 100€ bid
+                liquidity=LiquidityCategory.MEDIUM
+            )
+        ]
+    )
+    val = Appraiser.appraise(auction)
+    assert val.tier == OpportunityTier.TRASH

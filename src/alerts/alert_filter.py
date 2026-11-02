@@ -17,7 +17,7 @@ class AlertFilter:
         if not auction.items:
             return False, "Auction has zero extracted items."
 
-        # 1. Exclude Real Estate & Vehicles (High-rotation movable goods focus)
+        # 1. Exclude Real Estate (High-rotation movable goods and vehicles focus)
         real_estate_keywords = {
             "inmueble", "inmuebles", "vivienda", "viviendas", "local comercial", "finca", "fincas",
             "terreno", "terrenos", "garaje", "trastero", "piso", "pisos", "chalet", "suelo", "rústica",
@@ -29,23 +29,69 @@ class AlertFilter:
             cat_lower = (item.category or "").lower()
             desc_lower = (item.description or "").lower()
 
-            if cat_lower in ["vehicles", "vehículos", "vehiculos", "cars", "coches"]:
-                reason = f"Auction lot contains vehicle item '{item.brand or ''} {item.model or ''}' (user preference: no vehicles)."
-                logger.info(f"Alert filter skipped auction {auction.auction_id}: {reason}")
-                return False, reason
-
             if any(rek in cat_lower or rek in desc_lower for rek in real_estate_keywords):
-                reason = f"Auction lot is real estate / property (user preference: high-rotation movable goods only)."
+                reason = f"Auction lot is real estate / property (user preference: high-rotation movable goods and vehicles only)."
                 logger.info(f"Alert filter skipped auction {auction.auction_id}: {reason}")
                 return False, reason
 
-        # 2. Exclude Subjective / Low-liquidity Art, Paintings & Collectibles
-        art_keywords = {"arte", "art", "pintura", "pinturas", "painting", "paintings", "cuadro", "cuadros", "escultura", "esculturas", "obras de arte"}
+        # 2. Exclude Corporate Shares / Company Participations (User preference: no equity/shares)
+        corporate_shares_keywords = {
+            "participaciones", "participación social", "participaciones sociales", "participacion social",
+            "participación en entidad", "participacion en entidad", "acciones", "sociedad limitada",
+            "s.l.", "sociedad anónima", "sociedad anonima", "s.a.", "capital social", "cuotas participativas",
+            "derechos de crédito", "derechos de credito", "crédito litigioso", "credito litigioso",
+            "equity", "shares", "corporate shares", "social shares"
+        }
         for item in auction.items:
             cat_lower = (item.category or "").lower()
             desc_lower = (item.description or "").lower()
-            if any(ak in cat_lower or ak in desc_lower for ak in art_keywords):
-                reason = f"Auction lot contains subjective art/painting item '{item.description}' (user preference: exclude subjective art)."
+
+            if any(csk in cat_lower or csk in desc_lower for csk in corporate_shares_keywords):
+                reason = f"Auction lot contains corporate shares / company participations '{item.description}' (user preference: no corporate participations)."
+                logger.info(f"Alert filter skipped auction {auction.auction_id}: {reason}")
+                return False, reason
+
+        # 3. Exclude Art, Prints, Paintings, Sculptures & Subjective Collectibles
+        art_and_prints_keywords = {
+            # Prints, lithographs, digital & graphic works
+            "print", "prints", "lámina", "láminas", "lamina", "laminas", "litografía", "litografia",
+            "litografías", "litografias", "serigrafía", "serigrafia", "serigrafías", "serigrafias",
+            "giclée", "giclee", "grabado", "grabados", "xilografía", "aguafuerte", "impresión", "impresion",
+            "impresiones", "obra gráfica", "obra grafica", "póster", "poster", "posters", "cartel", "carteles",
+            "tirada limitada", "edición limitada", "edicion limitada", "ejemplar numerado", "ejemplares numerados",
+            # Fine art, paintings, canvas
+            "arte", "art", "pintura", "pinturas", "cuadro", "cuadros", "óleo", "oleo", "lienzo", "lienzos",
+            "canvas", "acrílico", "acrilico", "acuarela", "acuarelas", "dibujo", "dibujos", "boceto", "bocetos",
+            "obra de arte", "obras de arte", "obra pictórica", "obra pictorica", "obra original", "obra única",
+            "obra unica", "firmada a mano", "firmado por el artista", "certificado de autenticidad", "autenticidad",
+            # Pop art, street art & sculptures
+            "pop art", "street art", "street angel", "escultura", "esculturas", "sculpture", "sculptures",
+            "estatua", "estatuas", "talla en madera", "figuras de pop art", "figura decorativa", "figuras decorativas",
+            # Collectibles & Jewelry
+            "antigüedad", "antiguedad", "antigüedades", "antiguedades", "numismática", "numismatica",
+            "filatelia", "reliquia", "reliquias", "joya", "joyas", "joyería", "joyeria", "lingote", "lingotes"
+        }
+
+        context_texts = [
+            (auction.url or "").lower(),
+            (auction.auction_id or "").lower()
+        ]
+        for item in auction.items:
+            combined_item = f"{(item.category or '').lower()} {(item.description or '').lower()} {(item.specifications or '').lower()}"
+            context_texts.append(combined_item)
+
+        for text in context_texts:
+            for ak in art_and_prints_keywords:
+                if ak in text:
+                    reason = f"Auction lot contains art, print, painting, or decorative collectible keyword '{ak}' (user preference: exclude subjective art & prints)."
+                    logger.info(f"Alert filter skipped auction {auction.auction_id}: {reason}")
+                    return False, reason
+
+        # 4. Exclude Anomaly Valuations (Unrealistic / Hallucinated ROIs & Outliers)
+        val = auction.valuation
+        if val:
+            if val.roi > 2000.0 or (val.expected_net_profit > 100000.0 and val.expected_bid_price < 1000.0):
+                reason = f"Auction valuation flagged as unrealistic anomaly (ROI: {val.roi:.0f}%, ENP: {val.expected_net_profit:,.0f}€, EBP: {val.expected_bid_price:,.2f}€)."
                 logger.info(f"Alert filter skipped auction {auction.auction_id}: {reason}")
                 return False, reason
 

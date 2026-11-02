@@ -10,8 +10,19 @@ from src.core.config import config
 
 logger = logging.getLogger(__name__)
 
+def _clean_json_str(raw: str) -> str:
+    cleaned = raw.strip()
+    if cleaned.startswith("```"):
+        lines = cleaned.splitlines()
+        if lines[0].startswith("```"):
+            lines = lines[1:]
+        if lines and lines[-1].startswith("```"):
+            lines = lines[:-1]
+        cleaned = "\n".join(lines).strip()
+    return cleaned
+
 class GroqExtractor(BaseExtractor):
-    """Cloud-Native LLM Extractor using Groq API (0€ Free Tier, llama-3.3-70b-versatile, ~500 tok/sec)."""
+    """Cloud-Native LLM Extractor using Groq API (0€ Free Tier, groq/compound-mini, ~500 tok/sec)."""
 
     def __init__(
         self,
@@ -74,7 +85,8 @@ class GroqExtractor(BaseExtractor):
                 {"role": "user", "content": prompt}
             ],
             "response_format": {"type": "json_object"},
-            "temperature": 0.1
+            "temperature": 0.1,
+            "max_tokens": 600
         }
 
         try:
@@ -83,7 +95,8 @@ class GroqExtractor(BaseExtractor):
                 response.raise_for_status()
                 data = response.json()
                 content = data["choices"][0]["message"]["content"]
-                parsed_json = json.loads(content)
+                clean_content = _clean_json_str(content)
+                parsed_json = json.loads(clean_content)
                 item_list = ItemDetailsList.model_validate(parsed_json)
                 logger.info(f"GroqExtractor successfully extracted {len(item_list.items)} item(s).")
                 return item_list.items
@@ -106,7 +119,7 @@ class GroqExtractor(BaseExtractor):
           "operational_status": "Operational / Requires Repairs / Non-Operational",
           "identified_defects_and_liabilities": ["list of defects or liabilities"],
           "key_risk_factors": ["list of key risk factors"],
-          "quantitative_metrics": {{"key": "value"}},
+          "quantitative_metrics": [],
           "executive_summary": "Concise quantitative summary"
         }}
 
@@ -126,7 +139,8 @@ class GroqExtractor(BaseExtractor):
                 {"role": "user", "content": prompt}
             ],
             "response_format": {"type": "json_object"},
-            "temperature": 0.1
+            "temperature": 0.1,
+            "max_tokens": 600
         }
 
         try:
@@ -135,7 +149,8 @@ class GroqExtractor(BaseExtractor):
                 response.raise_for_status()
                 data = response.json()
                 content = data["choices"][0]["message"]["content"]
-                parsed_json = json.loads(content)
+                clean_content = _clean_json_str(content)
+                parsed_json = json.loads(clean_content)
                 analysis = PdfAnalysis.model_validate(parsed_json)
                 logger.info(f"GroqExtractor successfully analyzed PDF report ({analysis.document_type}).")
                 return analysis

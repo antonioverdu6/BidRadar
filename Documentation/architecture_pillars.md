@@ -6,21 +6,22 @@
 - **Connection Optimization**: High-performance HTTP connection pooling (`get_async_client()`, `max_keepalive_connections=20`, `max_connections=30`) eliminating socket churn and TLS handshake overhead.
 - **PDF Text Extraction**: Automated download and text extraction of attached judicial edicts & perito valuation reports (`.pdf`) using `PdfParser` (`pypdf`).
 - **Multi-Portal Connector Architecture (`src/ingestion/connectors/`)**: Supports BOE Judicial (`BoeClient`), Escrapalia B2B (`EscrapaliaClient`), e-Activos (`EActivosClient`), Gobid España (`GobidClient`), Seguridad Social TGSS (`TgssClient`), Troostwijk UE (`TroostwijkClient`), Activos Concursales (`ActivosConcursalesClient`), AEAT Adjudicación Directa (`AeatClient`), and PNSD Bienes Incautados (`PnsdClient`).
+- **TGSS Stateful Session & High-Fidelity Table Extraction (`TgssClient`)**: The Seguridad Social portal (`w6.seg-social.es`) relies on stateful Java Servlets requiring cold session initialization (`opcion=5` $\rightarrow$ `opcion=2` $\rightarrow$ `opcion=10`). Ingestion extracts full table datasets (caption province, item model, official appraisal `valuation_amount`, starting bid `tipo_enajenacion`, cargas, lot number, and real auction closing date `end_date`), preserving structured financials during staging (`MultiPortalFetcher`).
 - **Zero-Loss Data Integrity**: Does not drop auctions prior to inspection; 100% of active tangible lots are saved for offline AI analysis.
 
 ## 2. Extraction Pillar (`src/extractors/`)
-- **Strategy**: Decoupled multi-provider extraction architecture managed by `ExtractorFactory` (`src/extractors/factory.py`).
-- **Primary Cloud 0€ Engine (`GroqExtractor`)**: High-performance cloud LLM engine powered by active `qwen/qwen3.6-27b` via Groq Cloud API (~500 tokens/sec, 14.4k requests/day free at 0.00€ cost). Performs multi-item lot extraction and quantitative perito PDF report analysis.
-- **Dedicated Cloud SLM Server (`OllamaExtractor`)**: Connects to dedicated Modal Labs cloud endpoint (`scratch/modal_ollama.py`) running `Qwen 2.5 7B` on Nvidia T4 GPU with scale-to-zero (0.00€ idle cost).
-- **Gemini Cloud Fallback (`GeminiExtractor`)**: Maintained as cloud fallback using `gemini-2.0-flash`.
-- **Multi-Item Heuristic Regex Segmenter (`HeuristicExtractor`)**: Deterministic safety net operating at 0 API token cost and 0 latency. Segments multi-item lot descriptions by bullets/semicolons into distinct `ItemDetails` objects.
-- **Hierarchical Fallback Chain (`FallbackChainExtractor`)**: Multi-tier chain trying **`Groq Cloud` $\rightarrow$ `Modal Dedicated SLM` $\rightarrow$ `Gemini Cloud` $\rightarrow$ `Heuristic Multi-Item`**.
+- **Strategy**: 100% Local decoupled extraction architecture managed by `ExtractorFactory` (`src/extractors/factory.py`), eliminating external Cloud LLM API dependencies.
+- **Local SLM Engine (`OllamaExtractor`)**: Operates against local Ollama runtime (`http://localhost:11434`, `qwen2.5:7b`) for structured JSON item extraction at 0 API cost and full data privacy.
+- **Multi-Item Heuristic Regex Segmenter (`HeuristicExtractor`)**: Ultra-fast deterministic safety net operating at 0 API cost and 0 latency. Segments multi-item lot descriptions by bullets/semicolons and extracts perito PDF report metrics.
+- **Local Daemon & VRAM Lifecycle (`src/utils/ollama_lifecycle.py`)**: Automatic process management for Windows/Linux. Spawns `ollama serve` in background if offline, runs Phase 2 extraction/pricing, and immediately evicts model weights (`keep_alive: 0`) from GPU VRAM upon completion, terminating the background process cleanly if spawned.
+- **Hierarchical Local Fallback Chain (`FallbackChainExtractor`)**: Multi-tier local chain executing **`Ollama Local SLM` $\rightarrow$ `Heuristic Multi-Item (0-token)`**, completely removing cloud API failure modes.
 
 ## 3. Financial & Valuation Pillar (`src/valuation/`)
 - **Strategy**: Deterministic legal formula evaluating financial return and net margin ($ENP = EMV - (EBP + ETC + ELC)$).
 - **Geofenced Logistics Scaling**: Dynamically adjusts transport costs ($ELC$) based on proximity between asset location and user home province (`config.USER_LOCATION`, 50% transport cost discount for local lots).
 - **VIP Target Brand Watchlist**: Automatically scans lot items for high-turnover target brands (`TARGET_BRANDS`: Apple, Lenovo, Dell, Bosch, Fluke, Caterpillar, etc.) and boosts promising SILVER opportunities to GOLD.
-- **Secondary Market Pricing (`MarketPricer`)**: Cross-references lot items with active secondary market listings (Wallapop, eBay, Milanuncios, BackMarket, troc, AutoScout24) and estimates 7-day fast liquidation prices vs B2B wholesale prices.
+- **100% Local Secondary Market Pricing (`MarketPricer`)**: Estimates second-hand market prices using persistent local `PriceCache` (30-day TTL), local Ollama SLM inference, and deterministic category discount curves without cloud LLM API calls or blocking search requests.
+- **Valuation Anomaly Guardrails (`Appraiser`)**: Automatically demotes lots with unrealistic hallucinated ROIs ($ROI > 2,000\%$ or $ENP > 100,000€$ with starting bids $< 1,000€$) or subjective artwork/prints to `TRASH`.
 - **Tier Classification**: Categorizes into GOLD ($ROI \ge 50\%$ & $ENP \ge 500€$), SILVER ($ROI \ge 30\%$ & $ENP \ge 200€$), or TRASH.
 
 ## 4. Storage & Persistence Pillar (`src/storage/`)
@@ -28,8 +29,11 @@
 - **JSON File Backup (`Storage`)**: Partitioned backup directory tree (`storage/auctions/YYYY/MM/ID.json`) ensuring persistent human-readable inspection.
 
 ## 5. Alert & Notification Pillar (`src/alerts/`)
-- **Real-Time Push Engine (`AlertEngine`)**: Sends HTML notifications to Telegram for `GOLD` and `SILVER` opportunity tiers.
+- **Individual Per-Product Alert Dispatcher (`AlertEngine`)**: Sends separate, elegantly structured HTML notifications to Telegram for each individual product/item (`ItemDetails`) contained within `GOLD` and `SILVER` auction lots, displaying product condition, units, logistics category, and unit/total secondary market resale pricing.
+- **Smart Category & Asset Filtering (`AlertFilter`)**: Focuses exclusively on high-turnover movable goods and motor vehicles (cars, vans, industrial fleet), while strictly filtering out real estate, art prints/canvas/pop-art/decorative figurines, corporate shares or company equity ("participaciones en empresas", "participaciones sociales", "acciones"), and valuation anomalies.
+- **Active Summary Quarantine (`AlertEngine.send_daily_summary`)**: Filters candidate database opportunities through `AlertFilter` and active closing dates (`end_date > now`), preventing contaminated historical auctions from entering daily summary digests.
 - **Executive 1-Click Bidding Page (`TelegraphPublisher`)**: Generates instant zero-latency Telegraph Instant View summary pages containing target max bid limits, net profit ROI calculations, secondary market channel recommendations, direct auction URLs, and PDF court edict risk audits.
+- **TGSS Direct Product Routing & Session Activator Helper (`AlertEngine`, `TelegraphPublisher`)**: Direct product links (`opcion=13&EMB_ID=...`) are preserved as the primary target on buttons and headers. For cold browsers lacking server session state, a dedicated secondary button ("🏛️ Activar Sesión (Bienes Embargados)") and inline message instruction enable 1-tap session initialization, allowing the user to refresh or re-click the direct lot link seamlessly. Complete metadata is also mirrored in zero-latency Telegraph Instant Views.
 
 ## 6. Cloud Automation Pillar (Dual CI/CD Pipeline Architecture)
 - **PR & Feature CI Pipeline ([`.github/workflows/ci_pr_validation.yml`](file:///C:/Users/antov/Developer/AuctionsScrapping/.github/workflows/ci_pr_validation.yml))**:
