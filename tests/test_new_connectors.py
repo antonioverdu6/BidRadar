@@ -34,6 +34,64 @@ def test_tgss_client_parse():
 
     asyncio.run(run_test())
 
+def test_tgss_table_parser():
+    async def run_test():
+        sample_html = """
+        <html>
+        <body>
+            <table>
+                <caption>Resto de Bienes Muebles - ALICANTE - (02/11/2026)</caption>
+                <tr>
+                    <th>Razón</th>
+                    <th>Modelo</th>
+                    <th>Importe Tasación</th>
+                    <th>Importe Cargas</th>
+                    <th>LoteNº</th>
+                    <th>TipoEnajenac.</th>
+                    <th>Fecha Subasta</th>
+                </tr>
+                <tr>
+                    <td><a href="/subastas/SubaSeControladorInter?opcion=13&EMB_ID=17&opcion2=1&tipoOperacion=1">RECTIFICADORA KAIR T650</a></td>
+                    <td>KAIR T650</td>
+                    <td>3.355,53 €</td>
+                    <td>Sin Carga</td>
+                    <td>Lote 1</td>
+                    <td>2.500,00 €</td>
+                    <td>18/11/2026 09:30</td>
+                </tr>
+                <tr>
+                    <td><a href="/subastas/SubaSeControladorInter?opcion=13&EMB_ID=99&opcion2=1&tipoOperacion=1">Finca Rustica en Elda</a></td>
+                    <td>-</td>
+                    <td>50.000,00 €</td>
+                    <td>Sin Carga</td>
+                    <td>Lote 2</td>
+                    <td>40.000,00 €</td>
+                    <td>18/11/2026 10:00</td>
+                </tr>
+            </table>
+        </body>
+        </html>
+        """
+        client = TgssClient()
+        results = client.parse_auction_list(sample_html)
+        assert len(results) == 1
+        raw = results[0]
+        assert raw.portal_id == "tgss"
+        assert raw.source_auction_id == "TGSS-17"
+        assert "RECTIFICADORA" in raw.title
+        assert raw.location == "ALICANTE"
+        assert raw.category_hint == "Resto de Bienes Muebles"
+        assert raw.valuation_amount == 3355.53
+        assert raw.starting_bid == 2500.0
+        assert raw.end_date.year == 2026
+        assert raw.end_date.month == 11
+        assert raw.end_date.day == 18
+        assert "KAIR T650" in raw.description
+        assert "Sin Carga" in raw.description
+        await client.close()
+
+    asyncio.run(run_test())
+
 def test_troostwijk_client_parse():
     async def run_test():
         sample_html = """

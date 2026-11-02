@@ -1,7 +1,7 @@
 import logging
 from typing import List, Optional
 import httpx
-from selectolax.parser import HTMLParser
+from selectolax.lexbor import LexborHTMLParser as HTMLParser
 from src.ingestion.base_client import BaseAuctionClient
 from src.core.models import RawAuction
 from src.utils.http_client import get_async_client, build_url
@@ -11,7 +11,7 @@ logger = logging.getLogger(__name__)
 class EActivosClient(BaseAuctionClient):
     """Client for ingesting active auction listings from e-Activos (e-subastas.es)."""
 
-    BASE_URL = "https://www.e-subastas.es"
+    BASE_URL = "https://www.eactivos.com"
 
     def __init__(self, timeout: int = 30, client: Optional[httpx.AsyncClient] = None):
         self.timeout = timeout
@@ -27,10 +27,14 @@ class EActivosClient(BaseAuctionClient):
         logger.info("Fetching active auctions from e-Activos...")
         auctions: List[RawAuction] = []
         try:
-            url = build_url("/es/subastas", self.BASE_URL, self.client)
+            url = build_url("/listado-de-lotes", self.BASE_URL, self.client)
             response = await self.client.get(url)
-            response.raise_for_status()
-            auctions = self.parse_auction_list(response.text)
+            if response.status_code != 200:
+                url = build_url("/listado-de-maquinaria", self.BASE_URL, self.client)
+                response = await self.client.get(url)
+            
+            if response.status_code == 200:
+                auctions = self.parse_auction_list(response.text)
             logger.info(f"Successfully fetched {len(auctions)} active auctions from e-Activos.")
         except httpx.HTTPError as e:
             logger.error(f"Error fetching auctions from e-Activos: {e}")
@@ -43,9 +47,9 @@ class EActivosClient(BaseAuctionClient):
         tree = HTMLParser(html)
         results: List[RawAuction] = []
 
-        cards = tree.css(".subasta-card, .lot-item, .card, div[class*='subasta']")
+        cards = tree.css(".liquidation-card, .subasta-card, .lot-item, .card, div[class*='subasta']")
         if not cards:
-            cards = tree.css("a[href*='/subasta/'], a[href*='/lote/']")
+            cards = tree.css("a[href*='/lote/'], a[href*='/subasta/'], a[href*='/listado-de-']")
 
         for card in cards:
             try:

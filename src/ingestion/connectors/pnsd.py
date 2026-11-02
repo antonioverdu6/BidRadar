@@ -1,7 +1,7 @@
 import logging
 from typing import List, Optional
 import httpx
-from selectolax.parser import HTMLParser
+from selectolax.lexbor import LexborHTMLParser as HTMLParser
 from datetime import datetime
 from src.ingestion.base_client import BaseAuctionClient
 from src.core.models import RawAuction
@@ -28,10 +28,10 @@ class PnsdClient(BaseAuctionClient):
         logger.info("Fetching active seized asset auctions from PNSD (Delegación del Gobierno)...")
         auctions: List[RawAuction] = []
         try:
-            url = build_url("/ciudadanos/subastas/home.htm", self.BASE_URL, self.client)
+            url = build_url("/delegacionGobiernoPNSD/fondoBienesDecomisados/proximas/home.htm", self.BASE_URL, self.client)
             response = await self.client.get(url)
             if response.status_code != 200:
-                url = build_url("/subastas/home.htm", self.BASE_URL, self.client)
+                url = build_url("/delegacionGobiernoPNSD/fondoBienesDecomisados/home.htm", self.BASE_URL, self.client)
                 response = await self.client.get(url)
             
             if response.status_code == 200:

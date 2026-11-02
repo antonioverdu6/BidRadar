@@ -119,15 +119,39 @@ class Appraiser:
             "m2", "sqm", "rustic", "boundary", "boundaries", "estate", "property"
         }
 
-        has_real_estate = False
+        art_and_prints_keywords = {
+            "print", "prints", "lámina", "láminas", "lamina", "laminas", "litografía", "litografia",
+            "serigrafía", "serigrafia", "giclée", "giclee", "grabado", "grabados", "impresión", "impresion",
+            "impresiones", "obra gráfica", "obra grafica", "póster", "poster", "arte", "art", "pintura",
+            "pinturas", "cuadro", "cuadros", "óleo", "oleo", "lienzo", "lienzos", "canvas", "pop art",
+            "street art", "street angel", "escultura", "esculturas", "antigüedad", "antigüedades", "joyas"
+        }
+        corporate_shares_keywords = {
+            "participaciones", "participación social", "participaciones sociales", "participacion social",
+            "acciones", "sociedad limitada", "s.l.", "sociedad anónima", "s.a.", "capital social"
+        }
+
+        has_excluded_asset = False
+        context_texts = [(auction.url or "").lower(), (auction.auction_id or "").lower()]
         for item in auction.items:
-            cat_lower = (item.category or "").lower()
-            desc_lower = (item.description or "").lower()
-            if any(rek in cat_lower or rek in desc_lower for rek in real_estate_keywords):
-                has_real_estate = True
+            combined_text = f"{(item.category or '').lower()} {(item.description or '').lower()} {(item.specifications or '').lower()}"
+            context_texts.append(combined_text)
+
+        for text in context_texts:
+            if any(rek in text for rek in real_estate_keywords):
+                has_excluded_asset = True
+                break
+            if any(ak in text for ak in art_and_prints_keywords):
+                has_excluded_asset = True
+                break
+            if any(csk in text for csk in corporate_shares_keywords):
+                has_excluded_asset = True
                 break
 
-        if not has_real_estate:
+        # Discard extreme anomalies (hallucinated ROIs like 1,000,000% on 150€ bids)
+        is_valuation_anomaly = roi > 2000.0 or (enp > 100000.0 and ebp < 1000.0)
+
+        if not has_excluded_asset and not is_valuation_anomaly:
             if roi >= config.GOLD_ROI_THRESHOLD and enp >= config.GOLD_MIN_PROFIT:
                 tier = OpportunityTier.GOLD
             elif roi >= config.SILVER_ROI_THRESHOLD and enp >= config.SILVER_MIN_PROFIT:

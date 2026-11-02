@@ -76,12 +76,20 @@ class BatchProcessor:
                 raw_desc = item.get("raw_description", "")
                 auc.items = extractor.extract_items_from_text(raw_desc) if extractor else []
 
-                # 3. Financial appraisal
-                auc.valuation = Appraiser.appraise(auc)
+                # Title & Description Anti-Garbage Enrichment
+                from src.utils.text_cleaner import clean_html_text
+                generic_placeholders = {"subasta tgss", "lote 1", "lote", "vehículo", "vehiculo", "bienes muebles", "subasta boe", "sin descripción", "sin descripcion"}
+                for it in auc.items:
+                    if not it.description or it.description.lower().strip() in generic_placeholders:
+                        title_hint = basic_info.get("title") or basic_info.get("raw_title") or raw_desc.split("\n")[0]
+                        if title_hint and len(title_hint.strip()) > 3:
+                            it.description = clean_html_text(title_hint, max_length=150)
 
-                # 4. Secondary market pricing enrichment
+                # 3. Secondary market pricing enrichment & Financial appraisal
                 if pricer:
                     auc = pricer.enrich_auction_items(auc)
+                else:
+                    auc.valuation = Appraiser.appraise(auc)
 
                 # 5. Save finalized Auction contract
                 Storage.save_auction(auc)

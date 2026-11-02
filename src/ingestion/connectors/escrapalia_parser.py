@@ -8,7 +8,8 @@ class EscrapaliaParser:
     """Parser for normalizing Escrapalia REST API JSON payloads into auction contracts."""
 
     EXCLUDED_CATEGORIES = {
-        "inmuebles", "terrenos", "naves-industriales", "locales", "garajes", "trasteros"
+        "inmuebles", "terrenos", "naves-industriales", "locales", "garajes", "trasteros",
+        "arte", "pintura", "pinturas", "cuadro", "cuadros", "escultura", "esculturas", "obras-de-arte", "elementos-singulares"
     }
 
     @classmethod

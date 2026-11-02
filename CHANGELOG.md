@@ -1,5 +1,146 @@
 # Changelog
 
+## [3.35.4] - 2026-11-02
+### Release Summary
+Hotfix Release `v3.35.4` resolving **Selectolax Modest Parser Deprecation in CI/CD Pipeline**. Migrates all secondary auction connectors from `selectolax.parser.HTMLParser` (deprecated Modest backend removed/disabled in selectolax >= 1.0) to `selectolax.lexbor.LexborHTMLParser` adhering strictly to HTML5 parsing standards and unblocking GitHub Actions automated package import validation.
+
+### Added & Fixed
+- **Lexbor Parser Engine Standardization across Ingestion Connectors**:
+  - Replaced legacy `selectolax.parser.HTMLParser` with `selectolax.lexbor.LexborHTMLParser` across all 9 secondary scrapers:
+    - `src/ingestion/connectors/activos_concursales.py`
+    - `src/ingestion/connectors/aeat.py`
+    - `src/ingestion/connectors/eactivos.py`
+    - `src/ingestion/connectors/gobid.py`
+    - `src/ingestion/connectors/industrial_discount.py`
+    - `src/ingestion/connectors/pnsd.py`
+    - `src/ingestion/connectors/surplex.py`
+    - `src/ingestion/connectors/tgss.py`
+    - `src/ingestion/connectors/troostwijk.py`
+- **CI/CD Import Validation Passing**: Successfully verified `pkgutil.walk_packages` imports across all packages and 80/80 pytest unit tests passing.
+
+## [3.35.3] - 2026-11-02
+### Release Summary
+Hotfix Release `v3.35.3` implementing **TGSS Direct Lot Link Session Helper & Alert Instructions**. Introduces a dedicated "🏛️ Activar Sesión (Bienes Embargados)" action button alongside the direct product button on Telegram keyboards, and adds inline instructional notes informing the user how to seamlessly initialize their browser session and access direct TGSS lot pages without session loss errors.
+
+### Added & Fixed
+- **TGSS Session Helper Keyboard Button (`src/alerts/alert_engine.py`)**: Added `🏛️ Activar Sesión (Bienes Embargados)` button pointing to `opcion=5` for TGSS alert messages, enabling 1-tap browser session initialization.
+- **Inline Session Instructions (`src/alerts/alert_engine.py`)**: Embedded an explicit instruction note in `format_product_message` and `format_auction_message` directing users to activate the session in "Bienes Embargados" if a session expiration error appears, and re-click the direct product link.
+- **Live Alert Verification**: Successfully dispatched real TGSS vehicle and machinery alerts to Telegram, validating direct lot access and button functionality.
+
+## [3.35.2] - 2026-11-02
+### Release Summary
+Hotfix Release `v3.35.2` enforcing **Direct Product Link Delivery Across All Portals** and overhauling **TGSS Table Structure Scraping**. Restores exact direct product links on all notification touchpoints (`AlertEngine` buttons, headers, and `TelegraphPublisher`), eliminating portal home page redirections (`opcion=5`). Upgrades `TgssClient` to parse native HTML tables (`caption`, `th`, `td`), extracting real appraisals, starting bids, and auction closing dates.
+
+### Added & Fixed
+- **Direct Product Link Restoration (`src/alerts/alert_engine.py`, `src/alerts/telegraph_publisher.py`)**: Restored direct lot URLs (`clean_url` / `auction.url`) on all Telegram action buttons (`🌐 Ficha Oficial del Producto`), message headers (`📍 FICHA DIRECTA DEL PRODUCTO`), and Telegraph Instant View pages. Eliminated general index / homepage fallbacks (`opcion=5`).
+- **TGSS High-Fidelity Table Parser (`src/ingestion/connectors/tgss.py`)**: Overhauled `TgssClient.parse_auction_list` to parse native `table` elements. Extracts province location from `caption`, appraisal value from `Importe Tasación`, starting bid from `TipoEnajenac.`, auction closing date from `Fecha Subasta`, and rich lot descriptions with vehicle/model details.
+- **Secondary Connector Staging Financials & ID Deduplication (`src/ingestion/multi_portal_fetcher.py`)**: Preserved `valuation_amount` and `deposit_amount` during Phase 1 staging for all secondary connectors, and eliminated double prefixing in staged auction IDs (e.g. `TGSS-TGSS-202` $\rightarrow$ `TGSS-202`).
+- **Unit Test Suite (`tests/test_new_connectors.py`)**: Added unit test `test_tgss_table_parser` verifying table extraction, appraisal parsing, and date handling. 80/80 Pytest tests passing 100%.
+
+## [3.35.1] - 2026-11-02
+### Release Summary
+Hotfix Release `v3.35.1` eliminating **Art Prints & Hallucinated Valuation Anomalies**. Expands the art filter to catch prints, lithographs, digital works, pop art, and canvas, implements valuation anomaly guardrails (ROI > 2,000% or unrealistic ENP outliers), filters daily summary candidates by active expiry and alert preferences, and demotes 44 historical contaminated art auctions in the database to TRASH.
+
+### Added & Fixed
+- **Art Prints & Graphic Works Exclusion (`src/alerts/alert_filter.py`)**: Expanded subjective art exclusion to cover prints, láminas, lithographs, serigraphs, giclée, posters, canvas, pop art, street art, and decorative figurines across categories, descriptions, specifications, and URLs.
+- **Valuation Anomaly Guardrail (`src/alerts/alert_filter.py`, `src/valuation/appraiser.py`)**: Added anomaly protection immediately demoting auctions with hallucinated ROIs (> 2,000% or profit > 100,000€ with bid < 1,000€) to `TRASH`.
+- **Daily Summary Candidate Sanitization (`src/alerts/alert_engine.py`)**: Updated `AlertEngine.send_daily_summary` to enforce `AlertFilter.should_alert` and discard expired auctions (`end_date < now`), preventing outdated or excluded assets from surfacing.
+- **Database Sanitization (`storage/auctions_tracker.db`)**: Purged and demoted 44 historical contaminated art and print auction records from `GOLD` to `TRASH`.
+- **Unit Test Suite (`tests/test_alert_filter.py`, `tests/test_appraiser.py`)**: Added test coverage for art prints, canvas, and ROI anomaly rejections, with 79/79 Pytest tests passing 100%.
+
+## [3.35.0] - 2026-11-02
+### Release Summary
+Feature Release `v3.35.0` transitioning Telegram alerts to **Individual Per-Product Alert Notifications** (`AlertEngine.format_product_message` & `send_auction_alert`) and updating the alert filtering policy to include **Vehicles & Movable Property** while strictly excluding corporate shares, equity, and company participations (`AlertFilter`).
+
+### Added & Refactored
+- **Per-Product Alert Dispatching (`src/alerts/alert_engine.py`)**: Refactored `AlertEngine.send_auction_alert` to iterate over every item in `auction.items`, delivering an individual structured message per product to Telegram with lot counter (`ÍTEM X/N`), secondary market resale valuation, and dedicated Instant View / portal links.
+- **Product-Level Formatter (`src/alerts/alert_engine.py`)**: Added `AlertEngine.format_product_message` isolating individual item metadata (brand, model, category, quantity, condition, logistics handling, market price range, and auction bidding targets).
+- **Vehicles Allowed & Corporate Shares Excluded (`src/alerts/alert_filter.py`)**: Removed vehicle rejection rule, enabling alerts for high-yield vehicle auctions (cars, vans, industrial fleet) while adding keyword exclusions for corporate shares (`"participaciones"`, `"participaciones sociales"`, `"acciones"`, `"sociedad limitada"`, `"s.l."`).
+- **Test Suite Updates (`tests/test_alert_engine.py`, `tests/test_alert_filter.py`)**: Added unit tests for product formatting and multi-item alert calls, verifying 75/75 passing tests (100%).
+
+## [3.34.0] - 2026-11-02
+### Release Summary
+Major Architecture Hardening Release `v3.34.0` fixing **MultiPortalFetcher Ingestion Routing** across secondary auction portals and transitioning the entire pipeline to a **100% Local Inference & Valuation Engine**. Eliminates cloud LLM API dependencies (Google Gemini, Groq Cloud), eliminates blocking HTTP search requests and sleeps, and restores proper staging for Activos Concursales, Surplex, Trademat, and Industrial Discount.
+
+### Fixed & Refactored
+- **MultiPortalFetcher Routing Fix (`src/ingestion/multi_portal_fetcher.py`)**: Fixed secondary connector routing catch-all so that `ActivosConcursales`, `Surplex`, `Trademat`, and `IndustrialDiscount` lots are staged cleanly instead of falling into `BoeClient` scraping collisions.
+- **100% Local Extraction Architecture (`src/extractors/factory.py`)**: Configured default fallback chain to execute exclusively local engines (`Ollama Local SLM` $\rightarrow$ `Heuristic Multi-Item Segmenter`), removing Google GenAI and Groq cloud API failure modes and rate limits.
+- **100% Local MarketPricer Engine (`src/valuation/market_pricer.py`)**: Refactored `MarketPricer` to evaluate item prices locally via `PriceCache`, local Ollama, and deterministic category recommerce curves. Removed blocking DuckDuckGo queries and synchronous `time.sleep()`, reducing test suite execution latency by ~75%.
+- **Automated Local Model Daemon & VRAM Lifecycle (`src/utils/ollama_lifecycle.py`)**: Implemented `OllamaLifecycle` context manager wrapping Phase 2 offline batch processing in `main.py`. Automatically spawns local `ollama serve` if offline, and immediately unloads model weights (`qwen2.5:7b`) from GPU/RAM upon completion via `keep_alive: 0`, terminating the daemon process if it was spawned by the pipeline.
+- **Unit Test Suite**: 72/72 Pytest tests passing 100% in 10.7s.
+
+## [3.33.0] - 2026-09-08
+### Release Summary
+Feature Release `v3.33.0` adding **3 new high-yield B2B and industrial liquidation auction connectors**: **Surplex** (`src/ingestion/connectors/surplex.py`), **Subastas Trademat** (`src/ingestion/connectors/trademat.py`), and **Industrial Discount** (`src/ingestion/connectors/industrial_discount.py`). Expands multi-portal coverage to 12 concurrent auction sources.
+
+### Added & Refactored
+- **Surplex Connector (`src/ingestion/connectors/surplex.py`)**: Added client for parsing B2B industrial machinery and foreclosure auctions from `surplex.com`.
+- **Subastas Trademat Connector (`src/ingestion/connectors/trademat.py`)**: Added REST API client for parsing insolvency and liquidation auctions from `subastastrademat.com`.
+- **Industrial Discount Connector (`src/ingestion/connectors/industrial_discount.py`)**: Added client for parsing industrial machinery, stock, and equipment liquidations from `industrialdiscount.es`.
+- **MultiPortalFetcher Integration (`src/ingestion/multi_portal_fetcher.py`)**: Registered all 3 new connectors, expanding active phase 1 staging coverage across 12 auction portals.
+- **Unit Test Suite (`tests/test_expansion_portals.py`)**: Added full unit test coverage for new connectors, ensuring 67/67 Pytest tests passing 100%.
+
+## [3.32.0] - 2026-09-08
+### Release Summary
+Feature Release `v3.32.0` implementing **Cloudflare WAF Bypass for Gobid España (`src/ingestion/connectors/gobid.py`)**. Leverages `curl_cffi` native Chrome 120 TLS fingerprint impersonation to bypass HTTP 403 Forbidden protection, unlocking **46+ active industrial & liquidation auctions** from Gobid.
+
+### Added & Refactored
+- **Gobid WAF Bypass Engine (`src/ingestion/connectors/gobid.py`)**: Integrated `curl_cffi` TLS impersonation client with automatic `httpx` fallback, unlocking active industrial asset liquidations from `gobid.es`.
+
+## [3.31.0] - 2026-09-08
+### Release Summary
+Feature Release `v3.31.0` implementing **Item Title & Description Anti-Garbage Enrichment**. Automatically detects generic lot titles ("Subasta TGSS", "Lote 1", "Vehículo", "Bienes Muebles", "Sin marca/modelo especificado") and synthesizes clear, descriptive asset names from raw description headers and extracted LLM item details.
+
+### Added & Refactored
+- **Title Anti-Garbage Engine (`src/processing/batch_processor.py`)**: Added automatic title fallback synthesis when extracted item descriptions contain generic placeholder text.
+- **Telegram Notification Formatter (`src/alerts/alert_engine.py`)**: Replaced generic `"Sin marca/modelo especificado"` header placeholders in `AlertEngine.format_auction_message` with smart item description snippets.
+
+## [3.30.0] - 2026-09-08
+### Release Summary
+Major Connector Upgrade Release `v3.30.0` overhauling the **Seguridad Social (TGSS)** connector (`src/ingestion/connectors/tgss.py`) with full session cookie initialization and multi-page form submission, increasing TGSS active movable auction ingestion from 2 to **279+ live seized asset auctions**.
+
+### Fixed & Refactored
+- **TGSS Connector Overhaul (`src/ingestion/connectors/tgss.py`)**: Implemented 3-step session initialization (`opcion=5` $\rightarrow$ `opcion=2` $\rightarrow$ `opcion=10` POST payload for movable goods `0211`, `0212`, `0215`) and paginated result scraper (`opcion=8&pagina=N`), surfacing 279 active seized auctions across Spain.
+
+## [3.29.0] - 2026-09-08
+### Release Summary
+Maintenance Release `v3.29.0` terminating background loop tasks, conducting a complete multi-portal connector audit, and updating live URL endpoints for PNSD (Plan Nacional sobre Drogas) and e-Activos.
+
+### Fixed & Refactored
+- **PNSD Seized Assets Connector (`src/ingestion/connectors/pnsd.py`)**: Updated target URL endpoint to active `/delegacionGobiernoPNSD/fondoBienesDecomisados/proximas/home.htm`, successfully restoring live seized movable auction ingestion.
+- **e-Activos Connector (`src/ingestion/connectors/eactivos.py`)**: Updated base URL to `https://www.eactivos.com` and listing endpoint path to `/listado-de-lotes`.
+- **Connector Suite Audit**: Audited all 10 connectors (BOE, Escrapalia, TGSS, Troostwijk, Zoll Auktion, PNSD, e-Activos, Gobid, Activos Concursales, Encheres).
+
+## [3.28.0] - 2026-09-08
+### Release Summary
+Feature Release `v3.28.0` implementing automated exclusion of subjective art, paintings, sculptures, and non-liquid collectibles across Escrapalia ingestion pre-filtering and Telegram alert filters.
+
+### Added & Refactored
+- **Escrapalia Pre-Filtering (`src/ingestion/connectors/escrapalia_parser.py`)**: Expanded `EXCLUDED_CATEGORIES` to filter out `"arte"`, `"pintura"`, `"pinturas"`, `"cuadro"`, `"cuadros"`, `"escultura"`, `"obras-de-arte"`, and `"elementos-singulares"`.
+- **Alert Filter Safeguards (`src/alerts/alert_filter.py`)**: Added explicit category and description evaluation skipping subjective art and paintings to ensure only high-rotation, standardized movable assets generate push notifications.
+
+## [3.27.0] - 2026-09-08
+### Release Summary
+Feature Release `v3.27.0` expanding Escrapalia API ingestion pagination to query multiple active pages (pages 1..3, up to 150 lots per run), increasing multi-portal candidate coverage from 84 to 184+ active movable asset liquidations.
+
+### Added & Refactored
+- **Escrapalia Pagination Ingestion (`src/ingestion/multi_portal_fetcher.py`)**: Added multi-page loop (`range(1, 4)`) when querying Escrapalia REST API, fetching up to 150 active B2B liquidation lots per pipeline run.
+
+## [3.26.0] - 2026-09-08
+### Release Summary
+Maintenance & Optimization Release `v3.26.0` prioritizing native `/api/chat` HTTP endpoint in `OllamaExtractor` for local LLM inference and verifying end-to-end pipeline execution with 0-cost local models.
+
+### Fixed & Refactored
+- **Ollama Local Extractor (`src/extractors/local_ollama.py`)**: Reordered HTTP API fallback chain to attempt native `/api/chat` prior to `/v1/chat/completions`, eliminating log noise and redundant request attempts.
+- **Local Model Verification**: Verified 100% operational status of local `qwen2.5:7b` model via Ollama, extracting structured `ItemDetails` Pydantic models across multi-portal staged auctions.
+
+## [3.25.0] - 2026-09-08
+### Release Summary
+Hotfix Release `v3.25.0` resolving HTTP 422 `Validation Failed: {"resource":"PullRequest","code":"custom","message":"not all refs are readable"}` error during automated PR creation in `.github/workflows/deploy_to_pro.yml`.
+
+### Fixed & Refactored
+- **Qualified Head Reference (`.github/workflows/deploy_to_pro.yml`)**: Explicitly qualified head branch parameter as `${owner}:${head}` in `github.rest.pulls.create` payload to match `github.rest.pulls.list` resolution and satisfy Octokit REST API reference scope requirements.
+
 ## [3.24.0] - 2026-09-07
 ### Release Summary
 Hotfix Release `v3.24.0` addressing zero-opportunity drift by tightening movable-asset ingestion scope, fixing secondary source routing, and preventing synthetic immediate-close timestamps from non-BOE connectors.

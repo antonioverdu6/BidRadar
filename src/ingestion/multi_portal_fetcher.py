@@ -14,13 +14,16 @@ from src.ingestion.connectors.troostwijk import TroostwijkClient
 from src.ingestion.connectors.activos_concursales import ActivosConcursalesClient
 from src.ingestion.connectors.aeat import AeatClient
 from src.ingestion.connectors.pnsd import PnsdClient
+from src.ingestion.connectors.surplex import SurplexClient
+from src.ingestion.connectors.trademat import TradematClient
+from src.ingestion.connectors.industrial_discount import IndustrialDiscountClient
 from src.ingestion.pdf_parser import PdfParser
 from src.storage.storage import Storage
 
 logger = logging.getLogger(__name__)
 
 class MultiPortalFetcher:
-    """Orchestrates Phase 1 raw data ingestion & staging from all 9 auction portals without AI calls."""
+    """Orchestrates Phase 1 raw data ingestion & staging from all 12 auction portals without AI calls."""
 
     REAL_ESTATE_KEYWORDS = {
         "inmueble", "inmuebles", "vivienda", "viviendas", "local comercial", "finca", "fincas",
@@ -65,26 +68,29 @@ class MultiPortalFetcher:
         except Exception as e:
             logger.error(f"Failed to fetch BOE auctions: {e}")
 
-        # 2. Fetch Escrapalia batches
+        # 2. Fetch Escrapalia batches (pages 1 to 3, up to 150 lots)
         try:
             esc_client = EscrapaliaClient(client=shared_client)
-            esc_data = await esc_client.fetch_active_batches(page=1, page_size=50)
-            batches = esc_data.get("data", []) or esc_data.get("items", []) or []
-            for b in batches:
-                if EscrapaliaParser.is_tangible_movable_lot(b):
-                    summary = EscrapaliaParser.parse_batch_summary(b)
-                    if summary["auction_id"] not in seen_ids:
-                        seen_ids.add(summary["auction_id"])
-                        found_auctions.append({
-                            "source": "ESCRAPALIA",
-                            "auction_id": summary["auction_id"],
-                            "hash": summary["hash"],
-                            "url": summary["url"]
-                        })
+            for page in range(1, 4):
+                esc_data = await esc_client.fetch_active_batches(page=page, page_size=50)
+                batches = esc_data.get("data", []) or esc_data.get("items", []) or []
+                if not batches:
+                    break
+                for b in batches:
+                    if EscrapaliaParser.is_tangible_movable_lot(b):
+                        summary = EscrapaliaParser.parse_batch_summary(b)
+                        if summary["auction_id"] not in seen_ids:
+                            seen_ids.add(summary["auction_id"])
+                            found_auctions.append({
+                                "source": "ESCRAPALIA",
+                                "auction_id": summary["auction_id"],
+                                "hash": summary["hash"],
+                                "url": summary["url"]
+                            })
         except Exception as e:
             logger.error(f"Failed to fetch Escrapalia lots: {e}")
 
-        # 3. Fetch secondary connectors (e-Activos, Gobid, TGSS, Troostwijk, Activos Concursales, AEAT, PNSD)
+        # 3. Fetch secondary connectors (e-Activos, Gobid, TGSS, Troostwijk, Activos Concursales, AEAT, PNSD, Surplex, Trademat, Industrial Discount)
         secondary_connectors = [
             ("e-Activos", EActivosClient(client=shared_client)),
             ("Gobid", GobidClient(client=shared_client)),
@@ -92,7 +98,10 @@ class MultiPortalFetcher:
             ("Troostwijk", TroostwijkClient(client=shared_client)),
             ("ActivosConcursales", ActivosConcursalesClient(client=shared_client)),
             ("AEAT", AeatClient(client=shared_client)),
-            ("PNSD", PnsdClient(client=shared_client))
+            ("PNSD", PnsdClient(client=shared_client)),
+            ("Surplex", SurplexClient(client=shared_client)),
+            ("Trademat", TradematClient(client=shared_client)),
+            ("IndustrialDiscount", IndustrialDiscountClient(client=shared_client))
         ]
 
         for name, conn in secondary_connectors:
@@ -101,15 +110,20 @@ class MultiPortalFetcher:
                 for raw in raw_list:
                     if raw.source_auction_id not in seen_ids:
                         seen_ids.add(raw.source_auction_id)
+                        raw_id = raw.source_auction_id
+                        prefix = f"{conn.portal_id.upper()}-"
+                        staged_id = raw_id.upper() if raw_id.upper().startswith(prefix) else f"{prefix}{raw_id}"
                         found_auctions.append({
                             "source": name.upper(),
                             "portal_id": conn.portal_id,
                             "portal_name": name,
-                            "auction_id": f"{conn.portal_id.upper()}-{raw.source_auction_id}",
+                            "auction_id": staged_id,
                             "url": raw.url,
                             "title": raw.title,
                             "description": raw.description,
                             "starting_bid": raw.starting_bid,
+                            "valuation_amount": raw.valuation_amount,
+                            "deposit_amount": raw.deposit_amount,
                             "end_date": raw.end_date,
                             "location": raw.location
                         })
@@ -148,18 +162,9 @@ class MultiPortalFetcher:
                     raw_desc = esc_parsed["raw_description"]
                     basic_info = esc_parsed
 
-                elif source != "BOE" and data.get("portal_id"):
-                    portal_id = data.get("portal_id", source.lower())
-                    portal_name = data.get("portal_name", source.title())
-                    target_url = data["url"]
-                    raw_desc = f"{data.get('title', '')}\n\n{data.get('description', '')}"
-                    basic_info = {
-                        "starting_bid": data.get("starting_bid", 0.0),
-                        "end_date": str(data.get("end_date")) if data.get("end_date") else None,
-                        "location": data.get("location")
-                    }
-
-                else:  # BOE
+                elif source == "BOE":
+                    if not data.get("url"):
+                        continue
                     boe_client = BoeClient(client=shared_client)
                     detail_html = await boe_client.fetch_page(data["url"])
                     basic_info = BoeParser.parse_auction_detail(detail_html)
@@ -182,6 +187,21 @@ class MultiPortalFetcher:
                                 text = PdfParser.extract_text_from_pdf_bytes(pdf_bytes)
                                 if text:
                                     pdf_text_blocks.append(text)
+
+                else:
+                    # All secondary connectors (e-Activos, Gobid, TGSS, Troostwijk, Activos Concursales, AEAT, PNSD, Surplex, Trademat, Industrial Discount, etc.)
+                    portal_id = data.get("portal_id", source.lower())
+                    portal_name = data.get("portal_name", source.title())
+                    target_url = data.get("url", "")
+                    raw_desc = f"{data.get('title', '')}\n\n{data.get('description', '')}".strip()
+                    basic_info = {
+                        "title": data.get("title", ""),
+                        "starting_bid": data.get("starting_bid", 0.0),
+                        "valuation_amount": data.get("valuation_amount", 0.0),
+                        "deposit_amount": data.get("deposit_amount", 0.0),
+                        "end_date": str(data.get("end_date")) if data.get("end_date") else None,
+                        "location": data.get("location")
+                    }
 
                 Storage.save_staged_auction(
                     auction_id=auction_id,
