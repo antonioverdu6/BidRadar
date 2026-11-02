@@ -123,13 +123,15 @@ Hotfix Release `v3.25.0` resolving HTTP 422 `Validation Failed: {"resource":"Pul
 ### Fixed & Refactored
 - **Qualified Head Reference (`.github/workflows/deploy_to_pro.yml`)**: Explicitly qualified head branch parameter as `${owner}:${head}` in `github.rest.pulls.create` payload to match `github.rest.pulls.list` resolution and satisfy Octokit REST API reference scope requirements.
 
-## [3.24.0] - 2026-09-08
+## [3.24.0] - 2026-09-07
 ### Release Summary
-Hotfix Release `v3.24.0` resolving `GitHub Actions is not permitted to create or approve pull requests` 403 HTTP error in `.github/workflows/deploy_to_pro.yml`.
+Hotfix Release `v3.24.0` addressing zero-opportunity drift by tightening movable-asset ingestion scope, fixing secondary source routing, and preventing synthetic immediate-close timestamps from non-BOE connectors.
 
-### Fixed & Refactored
-- **Workflow Permissions (`.github/workflows/deploy_to_pro.yml`)**: Explicitly added `contents: write` alongside `pull-requests: write` permissions block to support `actions/github-script@v7` automated pull request creation.
-- **Repository Configuration Protocol**: Identified repository-level security restriction requiring enabling "Allow GitHub Actions to create and approve pull requests" under Repository Settings > Actions > General > Workflow permissions.
+### Fixed
+- **BOE Search Scope (`src/ingestion/multi_portal_fetcher.py`)**: Updated BOE search requests to iterate `config.TARGET_SUBCATEGORIES` in both active states (`PU`, `EJ`) so ingestion prioritizes target movable categories instead of broad mixed inventory.
+- **Secondary Source Routing (`src/ingestion/multi_portal_fetcher.py`)**: Replaced brittle source-name list matching with portal-id-based routing (`source != "BOE" and portal_id present`), fixing Activos Concursales processing path selection.
+- **Real Estate Stage Guard (`src/ingestion/multi_portal_fetcher.py`)**: Added explicit real-estate keyword guard before BOE staging to avoid polluting Phase 2 with non-target property lots.
+- **Connector Deadline Normalization (`src/ingestion/connectors/*.py`)**: Set unknown connector `end_date` values to `None` instead of `datetime.now()` for TGSS, Troostwijk, e-Activos, Gobid, and Activos Concursales to avoid immediate-expired semantics and downstream signal distortion.
 
 ## [3.23.0] - 2026-09-03
 ### Release Summary
