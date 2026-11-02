@@ -5,6 +5,7 @@ from src.ingestion.multi_portal_fetcher import MultiPortalFetcher
 from src.processing.batch_processor import BatchProcessor
 from src.alerts.alert_engine import AlertEngine
 from src.utils.ollama_lifecycle import OllamaLifecycle
+from src.storage.gcs_sync import GcsSyncManager
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s - %(name)s - %(levelname)s - %(message)s")
 logger = logging.getLogger(__name__)
@@ -12,6 +13,11 @@ logger = logging.getLogger(__name__)
 async def main():
     logger.info("Starting Staging Batch ETL Multi-Portal Auction Tracker pipeline...")
     start_time = time.time()
+
+    # Step 0: Sync database from Google Cloud Storage if configured
+    gcs_sync = GcsSyncManager()
+    if gcs_sync.is_enabled:
+        gcs_sync.download_db()
 
     alert_engine = None
     try:
@@ -48,6 +54,10 @@ async def main():
     elapsed = time.time() - start_time
     if alert_engine:
         await alert_engine.send_daily_summary(total_scanned, gold_count, silver_count, elapsed)
+
+    # Step Final: Sync updated database back to Google Cloud Storage
+    if gcs_sync.is_enabled:
+        gcs_sync.upload_db()
 
     logger.info(
         f"Pipeline executed cleanly in {elapsed:.1f}s. "

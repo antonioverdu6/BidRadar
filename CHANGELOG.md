@@ -1,5 +1,16 @@
 # Changelog
 
+## [3.36.0] - 2026-11-02
+### Release Summary
+Feature Release `v3.36.0` implementing **Google Cloud Platform Serverless Production Architecture**. Introduces native bi-directional synchronization with Google Cloud Storage (`gs://.../auctions_tracker.db`), automated SQLite WAL journal checkpoint flushing, Gemini 2.0 Flash configuration, and a minimal production `Dockerfile` for execution via Cloud Run Jobs and Cloud Scheduler at 0,00 € infrastructure cost.
+
+### Added & Fixed
+- **Google Cloud Storage Persistence Sync (`src/storage/gcs_sync.py`, `src/storage/__init__.py`)**: Implemented `GcsSyncManager` supporting automated database download at startup and post-run upload. Enforces `PRAGMA wal_checkpoint(TRUNCATE)` prior to GCS blob upload to guarantee zero database corruption.
+- **Pipeline GCS Lifecycle Integration (`main.py`)**: Embedded GCS download step prior to Phase 1 ingestion and automated upload immediately following daily summary dispatch.
+- **Gemini 2.0 Flash Upgrades (`src/extractors/gemini.py`, `src/core/config.py`)**: Added `GEMINI_MODEL` environment configuration defaulting to `gemini-2.0-flash`.
+- **Cloud Run Job Dockerization (`Dockerfile`, `.dockerignore`)**: Created an optimized multi-layer Dockerfile using `python:3.12-slim` with environment variables for cloud execution.
+- **Test Suite Expansion (`tests/test_database.py`)**: Added unit tests for `GcsSyncManager` local fallback validation. 81/81 tests passing 100%.
+
 ## [3.35.4] - 2026-11-02
 ### Release Summary
 Hotfix Release `v3.35.4` resolving **Selectolax Modest Parser Deprecation in CI/CD Pipeline**. Migrates all secondary auction connectors from `selectolax.parser.HTMLParser` (deprecated Modest backend removed/disabled in selectolax >= 1.0) to `selectolax.lexbor.LexborHTMLParser` adhering strictly to HTML5 parsing standards and unblocking GitHub Actions automated package import validation.

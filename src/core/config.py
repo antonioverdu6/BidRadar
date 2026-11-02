@@ -12,8 +12,13 @@ class Config:
     TELEGRAM_CHAT_ID: Optional[str] = os.getenv("TELEGRAM_CHAT_ID")
     STORAGE_DIR: Path = Path("storage/auctions")
     BOE_BASE_URL: str = "https://subastas.boe.es"
+
+    # Google Cloud Platform (GCS) Persistence
+    GCS_BUCKET_NAME: Optional[str] = os.getenv("GCS_BUCKET_NAME")
+    GCS_DB_BLOB_NAME: str = os.getenv("GCS_DB_BLOB_NAME", "auctions_tracker.db")
     
     # LLM & Extraction Engine Settings
+    GEMINI_MODEL: str = os.getenv("GEMINI_MODEL", "gemini-2.0-flash")
     GROQ_API_KEY: Optional[str] = os.getenv("GROQ_API_KEY")
     GROQ_MODEL: str = os.getenv("GROQ_MODEL", "qwen/qwen3.6-27b")
     EXTRACTOR_PROVIDER: str = os.getenv("EXTRACTOR_PROVIDER", "chain")
