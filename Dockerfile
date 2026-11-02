@@ -9,18 +9,15 @@ ENV PYTHONUNBUFFERED=1 \
 
 WORKDIR /app
 
-# Install security certificates & minimal dependencies (procps for process control, curl & tar for Ollama)
+# Install security certificates & process tools
 RUN apt-get update && apt-get install -y --no-install-recommends \
     ca-certificates \
     curl \
-    tar \
     procps \
     && rm -rf /var/lib/apt/lists/*
 
-# Install Ollama static binary directly into /usr
-RUN curl -L https://ollama.com/download/ollama-linux-amd64.tgz -o /tmp/ollama.tgz \
-    && tar -C /usr -xzf /tmp/ollama.tgz \
-    && rm /tmp/ollama.tgz
+# Install Ollama via official installer
+RUN curl -fsSL https://ollama.com/install.sh | sh
 
 # Pre-download the local SLM model (qwen2.5:1.5b) into the Docker image layer (0 API cost, 0 tokens)
 RUN ollama serve & \
