@@ -27,6 +27,7 @@
 
 ## 4. Storage & Persistence Pillar (`src/storage/`)
 - **SQLite Relational Engine (`DatabaseStorage`)**: Thread-safe SQLite relational database (`storage/auctions_tracker.db`) operating under Write-Ahead Logging (WAL) journal mode. Stores `auctions` index, `staged_auctions` raw queue, and performance indexes for instant queries.
+- **Google Cloud Storage (GCS) Cloud Persistence (`GcsSyncManager`)**: Supports serverless execution in Google Cloud Run. Downloads `auctions_tracker.db` on cold starts, flushes transactions via `PRAGMA wal_checkpoint(TRUNCATE)`, and uploads the database back to `gs://<GCS_BUCKET_NAME>/` at 0€ server cost.
 - **JSON File Backup (`Storage`)**: Partitioned backup directory tree (`storage/auctions/YYYY/MM/ID.json`) ensuring persistent human-readable inspection.
 
 ## 5. Alert & Notification Pillar (`src/alerts/`)

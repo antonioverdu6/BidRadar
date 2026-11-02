@@ -19,7 +19,7 @@ class ItemDetailsList(BaseModel):
     )
 
 class GeminiExtractor(BaseExtractor):
-    def __init__(self, model_name: str = "gemini-3.6-flash"):
+    def __init__(self, model_name: Optional[str] = None):
         raw_key = os.getenv("GOOGLE_API_KEY") or os.getenv("GEMINI_API_KEY") or config.GOOGLE_API_KEY or config.GEMINI_API_KEY
         if not raw_key or not raw_key.strip() or "TU_API_KEY" in raw_key or "YOUR_API_KEY" in raw_key or "AQU" in raw_key:
             raw_key = os.getenv("GOOGLE_API_KEY", "")
@@ -32,9 +32,9 @@ class GeminiExtractor(BaseExtractor):
         if not api_key:
             raise ValueError("Valid ASCII GOOGLE_API_KEY or GEMINI_API_KEY must be set in the environment.")
 
-        self.model_name = model_name
+        self.model_name = model_name or getattr(config, "GEMINI_MODEL", None) or os.getenv("GEMINI_MODEL") or "gemini-2.0-flash"
         self.client = genai.Client(api_key=api_key)
-        logger.info(f"Initialized GeminiExtractor with model '{model_name}'.")
+        logger.info(f"Initialized GeminiExtractor with model '{self.model_name}'.")
 
     def extract_items(self, raw_text: str) -> List[ItemDetails]:
         if not raw_text or not raw_text.strip():

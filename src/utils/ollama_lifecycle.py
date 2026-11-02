@@ -23,7 +23,7 @@ class OllamaLifecycle:
         self,
         host: Optional[str] = None,
         model_name: Optional[str] = None,
-        startup_timeout_sec: float = 12.0
+        startup_timeout_sec: float = 20.0
     ):
         raw_host = host or getattr(config, "OLLAMA_HOST", None) or os.getenv("OLLAMA_HOST") or "http://localhost:11434"
         self.host = raw_host.rstrip("/").rstrip("/v1")

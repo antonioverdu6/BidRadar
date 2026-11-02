@@ -56,3 +56,13 @@ def test_database_storage_crud():
             db_path.unlink(missing_ok=True)
     except PermissionError:
         pass
+
+
+def test_gcs_sync_manager_local_fallback():
+    from src.storage.gcs_sync import GcsSyncManager
+    
+    # When no bucket is set, it defaults to safe local no-op
+    mgr = GcsSyncManager(bucket_name=None)
+    assert mgr.is_enabled is False
+    assert mgr.download_db() is True
+    assert mgr.upload_db() is True
