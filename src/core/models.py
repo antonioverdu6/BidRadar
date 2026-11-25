@@ -65,6 +65,8 @@ class Auction(BaseModel):
     url: str = Field(..., description="Direct URL to the auction detail page")
     image_url: Optional[str] = Field(None, description="Direct URL to primary lot photo if available")
     location: Optional[str] = Field("España", description="Province or geographic location of the asset")
+    source_title: Optional[str] = Field(None, description="Original auction or lot title from the source portal")
+    source_details: Optional[str] = Field(None, description="Original identifying metadata from the source portal")
     status: str = Field(..., description="Current status of the auction")
     start_date: Optional[datetime] = None
     end_date: Optional[datetime] = None

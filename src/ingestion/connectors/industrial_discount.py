@@ -1,11 +1,13 @@
 import logging
+import re
 from typing import List, Optional
+from urllib.parse import urljoin
 import httpx
 from selectolax.lexbor import LexborHTMLParser as HTMLParser
 from datetime import datetime
 from src.ingestion.base_client import BaseAuctionClient
 from src.core.models import RawAuction
-from src.utils.http_client import get_async_client, build_url
+from src.utils.http_client import get_async_client, build_url, is_shared_client
 
 logger = logging.getLogger(__name__)
 
@@ -78,11 +80,12 @@ class IndustrialDiscountClient(BaseAuctionClient):
                     continue
 
                 seen_urls.add(href)
-                full_url = href if href.startswith("http") else f"{self.BASE_URL}{href}"
+                full_url = urljoin(self.BASE_URL, href)
                 source_id = href.rstrip("/").split("/")[-1] or f"ind-disc-{idx}"
 
-                # Extract title from link text or slug
-                title = link.text(strip=True)
+                # Extract title from link text or slug, stripping glued CTA suffixes
+                title = re.sub(r"\s+", " ", link.text(strip=True)).strip()
+                title = re.sub(r"(?:Learn(?:\s+more)?|Ver\s+m[aá]s)\s*$", "", title, flags=re.IGNORECASE).strip()
                 if not title or len(title) < 4:
                     slug = href.rstrip("/").split("/")[-1]
                     title = slug.replace("-", " ").capitalize()
@@ -120,5 +123,5 @@ class IndustrialDiscountClient(BaseAuctionClient):
         return results
 
     async def close(self) -> None:
-        if not self.is_external_client:
+        if not self.is_external_client and not is_shared_client(self.client):
             await self.client.aclose()

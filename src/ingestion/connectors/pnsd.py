@@ -1,11 +1,12 @@
 import logging
 from typing import List, Optional
+from urllib.parse import urljoin
 import httpx
 from selectolax.lexbor import LexborHTMLParser as HTMLParser
 from datetime import datetime
 from src.ingestion.base_client import BaseAuctionClient
 from src.core.models import RawAuction
-from src.utils.http_client import get_async_client, build_url
+from src.utils.http_client import get_async_client, build_url, is_shared_client
 
 logger = logging.getLogger(__name__)
 
@@ -28,14 +29,14 @@ class PnsdClient(BaseAuctionClient):
         logger.info("Fetching active seized asset auctions from PNSD (Delegación del Gobierno)...")
         auctions: List[RawAuction] = []
         try:
-            url = build_url("/delegacionGobiernoPNSD/fondoBienesDecomisados/proximas/home.htm", self.BASE_URL, self.client)
-            response = await self.client.get(url)
+            page_url = build_url("/delegacionGobiernoPNSD/fondoBienesDecomisados/proximas/home.htm", self.BASE_URL, self.client)
+            response = await self.client.get(page_url)
             if response.status_code != 200:
-                url = build_url("/delegacionGobiernoPNSD/fondoBienesDecomisados/home.htm", self.BASE_URL, self.client)
-                response = await self.client.get(url)
+                page_url = build_url("/delegacionGobiernoPNSD/fondoBienesDecomisados/home.htm", self.BASE_URL, self.client)
+                response = await self.client.get(page_url)
             
             if response.status_code == 200:
-                auctions = self.parse_auction_list(response.text)
+                auctions = self.parse_auction_list(response.text, base_page_url=str(response.url) or page_url)
             logger.info(f"Successfully fetched {len(auctions)} active auctions from PNSD.")
         except httpx.HTTPError as e:
             logger.error(f"Error fetching auctions from PNSD: {e}")
@@ -43,14 +44,18 @@ class PnsdClient(BaseAuctionClient):
             logger.error(f"Unexpected error during PNSD ingestion: {e}")
         return auctions
 
-    def parse_auction_list(self, html: str) -> List[RawAuction]:
+    def parse_auction_list(self, html: str, base_page_url: Optional[str] = None) -> List[RawAuction]:
         """Parses PNSD HTML results into normalized RawAuction records."""
         tree = HTMLParser(html)
         results: List[RawAuction] = []
+        resolve_base = base_page_url or f"{self.BASE_URL}/delegacionGobiernoPNSD/fondoBienesDecomisados/proximas/home.htm"
 
         cards = tree.css(".item-subasta, tr.fila, article, div.lote-item, div[class*='subasta']")
         if not cards:
-            cards = tree.css("a[href*='subasta'], a[href*='lote']")
+            cards = [
+                a for a in tree.css("a[href]")
+                if any(tok in (a.attributes.get("href") or "").lower() for tok in ("subasta", "lote", "subelec", "fondobienesdecomisados"))
+            ]
 
         seen_cards = set()
         unique_cards = []
@@ -59,6 +64,7 @@ class PnsdClient(BaseAuctionClient):
                 seen_cards.add(c)
                 unique_cards.append(c)
 
+        seen_urls = set()
         for idx, card in enumerate(unique_cards, 1):
             try:
                 title_node = card.css_first("h2, h3, h4, .title, .titulo, a") or card
@@ -68,15 +74,29 @@ class PnsdClient(BaseAuctionClient):
                 title = title_node.text(strip=True)
                 lower_title = title.lower()
 
-                # Filter out real estate assets
-                if any(kw in lower_title for kw in ["piso", "vivienda", "finca", "terreno", "local", "garaje", "nave", "parcela", "chalet", "rústica"]):
+                # Filter out real estate, subjective art/jewelry, and suspended notices
+                if any(kw in lower_title for kw in ["piso", "vivienda", "finca", "terreno", "local", "garaje", "nave", "parcela", "chalet", "rústica", "inmuebles", "suspendida", "cuadros", "escultura", "joyas", "joyería"]):
                     continue
 
                 link_node = card.css_first("a[href]") if card.tag != "a" else card
                 href = link_node.attributes.get("href", "") if link_node else ""
-                full_url = href if href.startswith("http") else f"{self.BASE_URL}{href}"
+                if not href or href == "#" or href.lower().endswith(".pdf"):
+                    continue
 
-                raw_id = href.split("id=")[-1].split("&")[0] if "id=" in href else f"{idx}"
+                full_url = urljoin(resolve_base, href)
+                if (
+                    full_url in seen_urls
+                    or full_url.rstrip("/") == resolve_base.rstrip("/")
+                    or full_url.rstrip("/").endswith("/fondoBienesDecomisados/home.htm")
+                ):
+                    continue
+                seen_urls.add(full_url)
+
+                if "id=" in href:
+                    raw_id = href.split("id=")[-1].split("&")[0]
+                else:
+                    slug_parts = [p for p in full_url.rstrip("/").split("/") if p and not p.endswith(".htm")]
+                    raw_id = slug_parts[-1] if slug_parts else f"{idx}"
                 source_id = raw_id if raw_id.startswith("PNSD") else f"PNSD-{raw_id}"
 
                 desc_node = card.css_first(".description, .descripcion, p, td:nth-child(2)")
@@ -114,5 +134,5 @@ class PnsdClient(BaseAuctionClient):
         return results
 
     async def close(self) -> None:
-        if not self.is_external_client:
+        if not self.is_external_client and not is_shared_client(self.client):
             await self.client.aclose()

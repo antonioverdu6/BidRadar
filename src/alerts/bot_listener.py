@@ -5,6 +5,7 @@ from typing import Optional, Dict, Any
 from src.core.config import config
 from src.storage.storage import Storage
 from src.core.models import Auction
+from src.utils.http_client import resolve_portal_url
 
 logger = logging.getLogger(__name__)
 
@@ -174,11 +175,12 @@ class TelegramBotListener:
             first = auction.items[0]
             item_desc = f"{first.brand or ''} {first.model or first.category}".strip()
 
+        resolved_url = resolve_portal_url(auction.url, auction.portal_id)
         return (
             f"<b>{badge}</b> | <code>{auction.auction_id}</code>\n"
             f"📦 <b>{item_desc}</b> ({auction.portal_name})\n"
             f"💰 <b>Puja Rec:</b> {ebp:,.2f} € | 📈 <b>ROI:</b> {roi:.1f}%\n"
-            f"🔗 <a href='{auction.url}'>Ver Ficha en {auction.portal_name}</a>\n"
+            f"🔗 <a href='{resolved_url}'>Ver Ficha en {auction.portal_name}</a>\n"
         )
 
     def handle_command(self, text: str, last_message_id: Optional[int] = None) -> str:

@@ -4,7 +4,7 @@ import httpx
 from selectolax.lexbor import LexborHTMLParser as HTMLParser
 from src.ingestion.base_client import BaseAuctionClient
 from src.core.models import RawAuction
-from src.utils.http_client import get_async_client, build_url
+from src.utils.http_client import get_async_client, build_url, is_shared_client
 
 logger = logging.getLogger(__name__)
 
@@ -101,5 +101,5 @@ class EActivosClient(BaseAuctionClient):
         return results
 
     async def close(self) -> None:
-        if not self.is_external_client:
+        if not self.is_external_client and not is_shared_client(self.client):
             await self.client.aclose()

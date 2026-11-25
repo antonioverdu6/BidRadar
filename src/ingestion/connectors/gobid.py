@@ -1,10 +1,11 @@
 import logging
 from typing import List, Optional
+from urllib.parse import urljoin
 import httpx
 from selectolax.lexbor import LexborHTMLParser as HTMLParser
 from src.ingestion.base_client import BaseAuctionClient
 from src.core.models import RawAuction
-from src.utils.http_client import get_async_client, build_url
+from src.utils.http_client import get_async_client, build_url, is_shared_client
 
 logger = logging.getLogger(__name__)
 
@@ -64,7 +65,7 @@ class GobidClient(BaseAuctionClient):
 
         cards = tree.css(".auction-item, .lot-item, .card, div[class*='auction-card'], div[class*='asteCard']")
         if not cards:
-            cards = tree.css("a[href*='/subastas/'], a[href*='/lotes/'], a[href*='/categorias/']")
+            cards = tree.css("a[href*='/subastas/'], a[href*='/lotes/']")
 
         for idx, card in enumerate(cards, 1):
             try:
@@ -72,14 +73,24 @@ class GobidClient(BaseAuctionClient):
                 link_node = card.css_first("a") if card.tag != "a" else card
                 
                 href = link_node.attributes.get("href", "") if link_node else ""
-                if not href or href == "#" or href == "/es/subastas/":
+                clean_href = href.rstrip("/")
+                if (
+                    not href
+                    or href == "#"
+                    or "/categorias/" in href.lower()
+                    or clean_href.endswith(("/subastas", "/aste", "/auctions", "/subhastes", "/categorias"))
+                ):
                     continue
 
-                full_url = href if href.startswith("http") else f"{self.BASE_URL}{href}"
+                full_url = urljoin(self.BASE_URL, href)
                 source_id = href.rstrip("/").split("/")[-1] or f"{idx}"
 
                 title = title_node.text(strip=True) if title_node else "Subasta Gobid"
-                if not title or title.lower() in ["subastas", "categorías", "ver mas", "ver más"]:
+                if not title or title.lower() in {
+                    "subastas", "todas las subastas", "categorías", "todas las categorias",
+                    "ver mas", "ver más", "español", "english", "italiano", "català",
+                    "македонски", "русский"
+                }:
                     continue
                 
                 lower_title = title.lower()
@@ -118,5 +129,5 @@ class GobidClient(BaseAuctionClient):
         return results
 
     async def close(self) -> None:
-        if not self.is_external_client:
+        if not self.is_external_client and not is_shared_client(self.client):
             await self.client.aclose()

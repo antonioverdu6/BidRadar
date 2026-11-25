@@ -1,8 +1,12 @@
 import logging
+import re
 from typing import Optional
 import httpx
 
 logger = logging.getLogger(__name__)
+
+TGSS_SEARCH_URL = "https://w6.seg-social.es/subastas/SubaSeControladorInter?opcion=6&avanzada=1"
+TGSS_GUIDED_SEARCH_URL = "https://w6.seg-social.es/subastas/SubaSeControladorInter?opcion=2"
 
 _shared_client: Optional[httpx.AsyncClient] = None
 
@@ -32,6 +36,40 @@ def build_url(path: str, base_fallback: str, client: Optional[httpx.AsyncClient]
         base = str(client.base_url).rstrip("/")
         return f"{base}/{path.lstrip('/')}"
     return f"{base_fallback.rstrip('/')}/{path.lstrip('/')}"
+
+def is_tgss_auction(url: str, portal_id: Optional[str] = None) -> bool:
+    """Returns True if the auction belongs to the TGSS Seguridad Social portal."""
+    return (portal_id or "").lower() == "tgss" or "seg-social.es" in (url or "").lower()
+
+
+def resolve_portal_url(url: str, portal_id: Optional[str] = None) -> str:
+    """Normalizes and repairs portal URLs so user-facing links open valid, accessible pages."""
+    clean_url = (url or "").replace("boe.es.", "boe.es").replace("/./", "/")
+    pid = (portal_id or "").lower()
+
+    if pid == "trademat" or "subastastrademat.com" in clean_url.lower():
+        clean_url = clean_url.replace("/subasta/", "/producto/")
+
+    if pid == "pnsd" or "pnsd.sanidad.gob.es" in clean_url.lower():
+        clean_url = re.sub(r"(https?://pnsd\.sanidad\.gob\.es)(?:\.\./)+", r"\1/", clean_url, flags=re.IGNORECASE)
+
+    if is_tgss_auction(clean_url, pid):
+        lower_url = clean_url.lower()
+        if (
+            "opcion=13" in lower_url
+            or "opcion=8" in lower_url
+            or "opcion=5" in lower_url
+            or "subasecontroladorinter" not in lower_url
+        ):
+            return TGSS_SEARCH_URL
+
+    return clean_url
+
+
+def is_shared_client(client: Optional[httpx.AsyncClient]) -> bool:
+    """Returns True if the given client is the module-level shared pool instance."""
+    return client is not None and client is _shared_client
+
 
 async def close_shared_client() -> None:
     """Closes the shared HTTP connection pool session if active."""

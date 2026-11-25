@@ -1,5 +1,22 @@
 # Changelog
 
+## [3.36.1] - 2026-11-25
+### Release Summary
+Hotfix Release `v3.36.1` fixing **Broken User-Facing Links for TGSS & Subastas Trademat**. Resolves Trademat Angular SPA routing 404s (`/subasta/:id` $\rightarrow$ `/producto/:id` & `/pack/:id`) and eliminates TGSS server-side Java Servlet session errors (`opcion=13&EMB_ID=...` / `opcion=5`) across ingestion, Telegram alerts, daily summaries, bot queries, and Telegraph Instant View pages.
+
+### Added & Fixed
+- **Centralized Portal URL Resolver (`src/utils/http_client.py`)**: Added `resolve_portal_url`, `is_tgss_auction`, `TGSS_SEARCH_URL` (`opcion=6&avanzada=1`), and `TGSS_GUIDED_SEARCH_URL` (`opcion=2`) to normalize legacy or session-bound URLs across all notification channels.
+- **Trademat Active Filtering, SPA Routes & Full Metadata (`src/ingestion/connectors/trademat.py`)**: Filtered `/api/auctions/public/list` to `status=Initiated` (excluding closed historical `Win` lots and expired dates), switched to `/producto/{id}` and `/pack/{id}` Angular SPA routes, used real lot `name` as `title`, and extracted full description, address/city, reference code, deposit, commission fee, images, and PDF attachments.
+- **TGSS Stateless Search Link Routing (`src/ingestion/connectors/tgss.py`, `src/alerts/alert_engine.py`, `src/alerts/telegraph_publisher.py`, `src/alerts/bot_listener.py`)**: Replaced session-bound `opcion=13&EMB_ID=...` and static `opcion=5` links with stateless TGSS search entry points (`opcion=6&avanzada=1` and `opcion=2`) while preserving the raw `detail_url` inside `raw_payload`.
+- **TGSS Dossier Enrichment & Specific Lot Identification (`src/ingestion/connectors/tgss.py`, `src/core/models.py`, `src/processing/batch_processor.py`, `src/alerts/alert_engine.py`, `src/alerts/telegraph_publisher.py`)**: Added concurrent detail-page extraction (`Expediente`, `URE`, `Lugar`, `Matrícula`, `Bastidor`, `Descripción Detallada`) during active TGSS sessions, preserved `source_title` and `source_details` on `Auction`, and displayed exact province, auction date, appraisal, plate, and dossier identifiers in Telegram alerts and Telegraph pages.
+- **PNSD, Gobid, Troostwijk, Surplex, Industrial Discount & Shared HTTP Pool Hardening**:
+  - **PNSD (`src/ingestion/connectors/pnsd.py`, `src/utils/http_client.py`)**: Replaced naive string concatenation with `urljoin` (fixing invalid `https://pnsd.sanidad.gob.es../../../...` URLs), added case-insensitive matching for `SubElec`/`fondoBienesDecomisados`, and excluded suspended PDFs/real estate/artwork.
+  - **Gobid (`src/ingestion/connectors/gobid.py`)**: Filtered out language-switcher and category navigation links (`Español`, `Македонски`, `Русский`, `/es/subastas/`) that produced 46 fake `HTTP 403` auctions.
+  - **Troostwijk (`src/ingestion/connectors/troostwijk.py`)**: Switched directly to `/en/auctions` (avoiding `/es/subastas` 404) and parsed individual `/en/a/...` anchor cards instead of date section `<article>` headers (`Today 25 Nov 26`).
+  - **Surplex & Industrial Discount (`src/ingestion/connectors/surplex.py`, `src/ingestion/connectors/industrial_discount.py`)**: Stripped glued lot-count prefixes (`211...`), trailing CTA suffixes (`Learn more`), and normalized URLs with `urljoin`.
+  - **Shared HTTP Pool Lifecycle (`src/utils/http_client.py`)**: Added `is_shared_client()` guard across all 10 connector `.close()` methods so closing one connector never closes the shared pool for others.
+- **Unit Test Suite (`tests/test_alert_engine.py`, `tests/test_expansion_portals.py`, `tests/test_new_connectors.py`, `tests/test_spain_connectors.py`)**: Added coverage for PNSD relative URLs, Surplex/Industrial Discount title cleanup, Trademat `/producto/` & `/pack/` URLs, TGSS stateless search links, detail-page parsing, `source_title`/`source_details` rendering, and `resolve_portal_url` normalization.
+
 ## [3.36.0] - 2026-11-02
 ### Release Summary
 Feature Release `v3.36.0` implementing **Google Cloud Platform Serverless Production Architecture**. Introduces native bi-directional synchronization with Google Cloud Storage (`gs://.../auctions_tracker.db`), automated SQLite WAL journal checkpoint flushing, Gemini 2.0 Flash configuration, and a minimal production `Dockerfile` for execution via Cloud Run Jobs and Cloud Scheduler at 0,00 € infrastructure cost.
