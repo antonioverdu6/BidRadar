@@ -4,6 +4,7 @@ import logging
 from typing import Optional, List
 from src.core.models import Auction, OpportunityTier, ItemDetails
 from src.core.config import config
+from src.utils.http_client import TGSS_GUIDED_SEARCH_URL, is_tgss_auction, resolve_portal_url
 
 logger = logging.getLogger(__name__)
 
@@ -35,20 +36,23 @@ class AlertEngine:
         instant_view_url = TelegraphPublisher.create_auction_page(auction)
 
         portal_short = auction.portal_name.split(" ")[0] if auction.portal_name else "BOE"
-        clean_url = auction.url.replace("boe.es.", "boe.es").replace("/./", "/")
+        official_portal_url = resolve_portal_url(auction.url, auction.portal_id)
+        is_tgss = is_tgss_auction(official_portal_url, auction.portal_id)
 
-        official_portal_url = clean_url
-        official_button_text = f"🌐 Ficha Oficial del Producto ({portal_short})"
+        official_button_text = (
+            "🔍 Buscar Lote en TGSS (Búsqueda Avanzada)"
+            if is_tgss
+            else f"🌐 Ficha Oficial del Producto ({portal_short})"
+        )
 
         keyboard_buttons = []
         if instant_view_url:
             keyboard_buttons.append([{"text": "⚡ Instant View Desplegable (Mercado & PDF)", "url": instant_view_url}])
-        
+
         keyboard_buttons.append([{"text": official_button_text, "url": official_portal_url}])
 
-        is_tgss = (auction.portal_id or "").lower() == "tgss" or "seg-social.es" in clean_url
         if is_tgss:
-            keyboard_buttons.append([{"text": "🏛️ Activar Sesión (Bienes Embargados)", "url": "https://w6.seg-social.es/subastas/SubaSeControladorInter?opcion=5"}])
+            keyboard_buttons.append([{"text": "🏛️ Búsqueda Guiada TGSS (Tipo y Provincia)", "url": TGSS_GUIDED_SEARCH_URL}])
 
         sent_count = 0
         try:
@@ -121,7 +125,7 @@ class AlertEngine:
                 roi_val = opp.valuation.roi if opp.valuation else 0
                 enp_val = opp.valuation.expected_net_profit if opp.valuation else 0
                 title = opp.items[0].description if opp.items else opp.portal_name
-                clean_url = opp.url.replace("boe.es.", "boe.es").replace("/./", "/")
+                clean_url = resolve_portal_url(opp.url, opp.portal_id)
                 opp_lines.append(f"• <a href='{clean_url}'><b>{opp.auction_id}</b></a> ({roi_val:.0f}% ROI | +{enp_val:,.0f}€)\n  <i>{title[:50]}</i>")
 
         if silver_opps:
@@ -132,7 +136,7 @@ class AlertEngine:
                 roi_val = opp.valuation.roi if opp.valuation else 0
                 enp_val = opp.valuation.expected_net_profit if opp.valuation else 0
                 title = opp.items[0].description if opp.items else opp.portal_name
-                clean_url = opp.url.replace("boe.es.", "boe.es").replace("/./", "/")
+                clean_url = resolve_portal_url(opp.url, opp.portal_id)
                 opp_lines.append(f"• <a href='{clean_url}'><b>{opp.auction_id}</b></a> ({roi_val:.0f}% ROI | +{enp_val:,.0f}€)\n  <i>{title[:50]}</i>")
 
         opp_section = "\n".join(opp_lines) if opp_lines else "<i>No hay oportunidades activas en cartera.</i>"
@@ -192,6 +196,40 @@ class AlertEngine:
             return f"⏳ <b>Cierre de Pujas:</b> ¡ÚLTIMOS {minutes} MINUTOS! ({date_str})"
 
     @staticmethod
+    def _format_origin_block(auction: Auction) -> str:
+        """Builds the portal origin header, exact lot identifiers, and safe direct link block for Telegram alerts."""
+        import html
+        from src.utils.text_cleaner import clean_html_text
+
+        resolved_url = resolve_portal_url(auction.url, auction.portal_id)
+        is_tgss = is_tgss_auction(resolved_url, auction.portal_id)
+        link_label = "PORTAL TGSS (BÚSQUEDA)" if is_tgss else "FICHA DIRECTA DEL PRODUCTO"
+
+        lines = [
+            f"🏛️ <b>PORTAL DE ORIGEN:</b> {html.escape(auction.portal_name)}",
+            f"📍 <b>{link_label}:</b> <a href=\"{resolved_url}\">{html.escape(auction.auction_id)}</a>",
+        ]
+        if auction.location:
+            lines.append(f"🗺️ <b>Provincia / Ubicación:</b> {html.escape(auction.location)}")
+        if auction.source_title:
+            lines.append(f"🏷️ <b>Referencia Portal:</b> <code>{html.escape(clean_html_text(auction.source_title, max_length=140))}</code>")
+
+        if is_tgss:
+            location_label = html.escape(auction.location or "España")
+            date_label = auction.end_date.strftime("%d/%m/%Y %H:%M") if auction.end_date else "No especificada"
+            tasacion_label = f"{auction.valuation_amount:,.2f} €" if auction.valuation_amount else "N/D"
+            lines.append(
+                f"💡 <i>Para localizar este lote exacto en TGSS (Búsqueda Avanzada): "
+                f"filtra por Provincia (<b>{location_label}</b>), Fecha (<b>{date_label}</b>) "
+                f"y Tasación (<b>{tasacion_label}</b>).</i>"
+            )
+            if auction.source_details:
+                compact_details = clean_html_text(auction.source_details, max_length=260)
+                lines.append(f"🆔 <i>Identificadores TGSS:</i> {html.escape(compact_details)}")
+
+        return "\n".join(lines) + "\n\n"
+
+    @staticmethod
     def format_product_message(auction: Auction, item: ItemDetails, idx: int = 1, total_items: int = 1) -> str:
         """Formats a single product/item from an auction into an elegant, semantically structured HTML message for Telegram."""
         tier = auction.valuation.tier if auction.valuation else OpportunityTier.TRASH
@@ -235,6 +273,11 @@ class AlertEngine:
             )
 
         cleaned_desc = clean_html_text(item.description, max_length=180)
+        source_detail_line = ""
+        if auction.source_details:
+            cleaned_source = clean_html_text(auction.source_details, max_length=320)
+            if cleaned_source and cleaned_source.lower() != cleaned_desc.lower():
+                source_detail_line = f"\n  ▫️ <b>Detalle Portal:</b> {html.escape(cleaned_source)}"
         item_block = (
             f"📦 <b>PRODUCTO: {brand_model}</b>\n"
             f"  ▫️ <b>Categoría:</b> {category}\n"
@@ -244,6 +287,7 @@ class AlertEngine:
             f"{market_info}"
             f"{specs}\n"
             f"  ▫️ <b>Descripción:</b> {html.escape(cleaned_desc)}"
+            f"{source_detail_line}"
         )
 
         pdf_info = ""
@@ -256,20 +300,7 @@ class AlertEngine:
         elif auction.has_pdf_attachments:
             pdf_info = f"\n📄 <b>DOCUMENTOS PDF:</b> {auction.pdf_attachments_count} archivo(s) adjunto(s)\n"
 
-        is_tgss = (auction.portal_id or "").lower() == "tgss" or "seg-social.es" in (auction.url or "")
-        tgss_instruction = ""
-        if is_tgss:
-            bienes_url = "https://w6.seg-social.es/subastas/SubaSeControladorInter?opcion=5"
-            tgss_instruction = (
-                f"💡 <i>Instrucción acceso TGSS: Si al pulsar la ficha te sale 'Se ha perdido la sesión', "
-                f"pulsa en <a href=\"{bienes_url}\"><b>Bienes Embargados</b></a> (o el botón inferior) para inicializar la sesión y vuelve a pulsar el enlace de la ficha.</i>\n\n"
-            )
-
-        origin_line = (
-            f"🏛️ <b>PORTAL DE ORIGEN:</b> {auction.portal_name}\n"
-            f"📍 <b>FICHA DIRECTA DEL PRODUCTO:</b> <a href=\"{auction.url}\">{auction.auction_id}</a>\n"
-            f"{tgss_instruction}"
-        )
+        origin_line = AlertEngine._format_origin_block(auction)
 
         message = (
             f"{tier_header}{vip_badge}{local_badge}\n"
@@ -351,20 +382,7 @@ class AlertEngine:
         elif auction.has_pdf_attachments:
             pdf_info = f"\n📄 <b>DOCUMENTOS PDF:</b> {auction.pdf_attachments_count} archivo(s) adjunto(s)\n"
 
-        is_tgss = (auction.portal_id or "").lower() == "tgss" or "seg-social.es" in (auction.url or "")
-        tgss_instruction = ""
-        if is_tgss:
-            bienes_url = "https://w6.seg-social.es/subastas/SubaSeControladorInter?opcion=5"
-            tgss_instruction = (
-                f"💡 <i>Instrucción acceso TGSS: Si al pulsar la ficha te sale 'Se ha perdido la sesión', "
-                f"pulsa en <a href=\"{bienes_url}\"><b>Bienes Embargados</b></a> (o el botón inferior) para inicializar la sesión y vuelve a pulsar el enlace de la ficha.</i>\n\n"
-            )
-
-        origin_line = (
-            f"🏛️ <b>PORTAL DE ORIGEN:</b> {auction.portal_name}\n"
-            f"📍 <b>FICHA DIRECTA DEL PRODUCTO:</b> <a href=\"{auction.url}\">{auction.auction_id}</a>\n"
-            f"{tgss_instruction}"
-        )
+        origin_line = AlertEngine._format_origin_block(auction)
 
         message = (
             f"{tier_header}{vip_badge}{local_badge}\n"

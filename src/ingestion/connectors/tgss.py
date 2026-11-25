@@ -1,12 +1,13 @@
+import asyncio
 import logging
 import re
-from typing import List, Optional
+from typing import Dict, List, Optional
 from datetime import datetime
 import httpx
 from selectolax.lexbor import LexborHTMLParser as HTMLParser
 from src.ingestion.base_client import BaseAuctionClient
 from src.core.models import RawAuction
-from src.utils.http_client import get_async_client, build_url
+from src.utils.http_client import TGSS_SEARCH_URL, get_async_client, build_url, is_shared_client
 
 logger = logging.getLogger(__name__)
 
@@ -57,6 +58,8 @@ class TgssClient(BaseAuctionClient):
                 page_auctions = self.parse_auction_list(response.text)
                 if not page_auctions:
                     break
+
+                await self._enrich_page_details(page_auctions)
 
                 new_count = 0
                 for auc in page_auctions:
@@ -129,7 +132,7 @@ class TgssClient(BaseAuctionClient):
                 if any(kw in lower_title for kw in ["finca", "vivienda", "piso", "local", "chalet", "parcela", "garaje", "nave", "suelo", "trastero", "aparcamiento"]):
                     continue
 
-                full_url = href if href.startswith("http") else f"{self.BASE_URL}{href}"
+                detail_url = href if href.startswith("http") else f"{self.BASE_URL}{href}"
 
                 model = cells[1].text(strip=True) if len(cells) > 1 else ""
                 tasacion_str = cells[2].text(strip=True) if len(cells) > 2 else ""
@@ -169,10 +172,11 @@ class TgssClient(BaseAuctionClient):
                 description = ". ".join(desc_parts)
 
                 seen_ids.add(source_id)
+                # Store the stateless advanced search URL because opcion=13&EMB_ID=... is session-bound and fails in external browsers
                 results.append(RawAuction(
                     portal_id=self.portal_id,
                     source_auction_id=source_id,
-                    url=full_url,
+                    url=TGSS_SEARCH_URL,
                     title=title,
                     description=description,
                     category_hint=category_hint,
@@ -182,7 +186,8 @@ class TgssClient(BaseAuctionClient):
                     location=location,
                     raw_payload={
                         "title": title,
-                        "url": full_url,
+                        "url": TGSS_SEARCH_URL,
+                        "detail_url": detail_url,
                         "model": model,
                         "tasacion": valuation_amount,
                         "cargas": cargas_str,
@@ -216,7 +221,7 @@ class TgssClient(BaseAuctionClient):
                         continue
 
                     href = link.attributes.get("href", "")
-                    full_url = href if href.startswith("http") else f"{self.BASE_URL}{href}"
+                    detail_url = href if href.startswith("http") else f"{self.BASE_URL}{href}"
 
                     source_id = f"TGSS-{idx}"
                     if href and "EMB_ID=" in href:
@@ -243,7 +248,7 @@ class TgssClient(BaseAuctionClient):
                     raw_auction = RawAuction(
                         portal_id=self.portal_id,
                         source_auction_id=source_id,
-                        url=full_url,
+                        url=TGSS_SEARCH_URL,
                         title=title,
                         description=description,
                         category_hint="TGSS Embargos",
@@ -251,7 +256,7 @@ class TgssClient(BaseAuctionClient):
                         starting_bid=starting_bid,
                         valuation_amount=starting_bid,
                         location=location,
-                        raw_payload={"title": title, "url": full_url}
+                        raw_payload={"title": title, "url": TGSS_SEARCH_URL, "detail_url": detail_url}
                     )
                     results.append(raw_auction)
                 except Exception as e:
@@ -260,6 +265,53 @@ class TgssClient(BaseAuctionClient):
 
         return results
 
+    @staticmethod
+    def parse_auction_detail(html: str) -> Dict[str, str]:
+        """Extracts identifying dossier fields from a TGSS lot detail page (opcion=13)."""
+        tree = HTMLParser(html)
+        details: Dict[str, str] = {}
+        for dt_node in tree.css("dl dt"):
+            dd_node = dt_node.next
+            while dd_node is not None and dd_node.tag != "dd":
+                dd_node = dd_node.next
+            if dd_node is None:
+                continue
+            key = re.sub(r"\s+", " ", dt_node.text(strip=True)).rstrip(":").strip()
+            val = re.sub(r"\s+", " ", dd_node.text(strip=True)).strip()
+            if key and val:
+                details[key] = val
+        return details
+
+    async def _enrich_page_details(self, page_auctions: List[RawAuction]) -> None:
+        """Fetches detail pages while the active session holds the current result page's EMB_IDs."""
+        sem = asyncio.Semaphore(6)
+
+        async def _enrich_one(auc: RawAuction) -> None:
+            detail_url = auc.raw_payload.get("detail_url")
+            if not detail_url or "EMB_ID=" not in detail_url:
+                return
+            async with sem:
+                try:
+                    resp = await self.client.get(detail_url)
+                    if resp.status_code != 200 or "Se ha perdido la sesi" in resp.text or "Error al abrir" in resp.text:
+                        return
+                    parsed = self.parse_auction_detail(resp.text)
+                    if not parsed:
+                        return
+                    auc.raw_payload["details"] = parsed
+                    extra_parts = []
+                    for field in ("Expediente", "Unidad de Recaudación Ejecutiva", "Lugar", "Matrícula", "Bastidor", "Descripción Detallada"):
+                        val = parsed.get(field)
+                        if val and val not in auc.description:
+                            label = "URE" if field == "Unidad de Recaudación Ejecutiva" else field
+                            extra_parts.append(f"{label}: {val}")
+                    if extra_parts:
+                        auc.description = f"{auc.description}. " + ". ".join(extra_parts)
+                except Exception as e:
+                    logger.debug(f"TGSS detail enrichment skipped for {auc.source_auction_id}: {e}")
+
+        await asyncio.gather(*(_enrich_one(a) for a in page_auctions))
+
     async def close(self) -> None:
-        if not self.is_external_client:
+        if not self.is_external_client and not is_shared_client(self.client):
             await self.client.aclose()

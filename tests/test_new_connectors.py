@@ -2,6 +2,7 @@ import asyncio
 import pytest
 from src.ingestion.connectors.tgss import TgssClient
 from src.ingestion.connectors.troostwijk import TroostwijkClient
+from src.utils.http_client import TGSS_SEARCH_URL
 
 def test_tgss_client_parse():
     async def run_test():
@@ -78,6 +79,8 @@ def test_tgss_table_parser():
         raw = results[0]
         assert raw.portal_id == "tgss"
         assert raw.source_auction_id == "TGSS-17"
+        assert raw.url == TGSS_SEARCH_URL
+        assert "EMB_ID=17" in raw.raw_payload.get("detail_url", "")
         assert "RECTIFICADORA" in raw.title
         assert raw.location == "ALICANTE"
         assert raw.category_hint == "Resto de Bienes Muebles"
@@ -88,6 +91,21 @@ def test_tgss_table_parser():
         assert raw.end_date.day == 18
         assert "KAIR T650" in raw.description
         assert "Sin Carga" in raw.description
+
+        detail_html = """
+        <html><body>
+        <dl class="datos">
+            <dt><strong>Matrícula:</strong></dt><dd>1854LRF</dd>
+            <dt><strong>Lugar:</strong></dt><dd>CL MAYOR 3 ALICANTE/ALACANT</dd>
+            <dt><strong>Unidad de Recaudación Ejecutiva:</strong></dt><dd>01</dd>
+            <dt><strong>Expediente:</strong></dt><dd>03 01 22 001748</dd>
+        </dl>
+        </body></html>
+        """
+        details = TgssClient.parse_auction_detail(detail_html)
+        assert details["Expediente"] == "03 01 22 001748"
+        assert details["Lugar"] == "CL MAYOR 3 ALICANTE/ALACANT"
+        assert details["Unidad de Recaudación Ejecutiva"] == "01"
         await client.close()
 
     asyncio.run(run_test())

@@ -51,6 +51,11 @@ class BatchProcessor:
                     except Exception:
                         end_date = None
 
+                raw_desc = item.get("raw_description", "")
+                source_title = basic_info.get("title") or basic_info.get("raw_title")
+                if not source_title and raw_desc:
+                    source_title = raw_desc.splitlines()[0].strip()[:140]
+
                 auc = Auction(
                     auction_id=auction_id,
                     portal_id=item["portal_id"],
@@ -63,6 +68,8 @@ class BatchProcessor:
                     minimum_bid=float(basic_info.get("minimum_bid") or basic_info.get("starting_bid") or 0.0),
                     deposit_amount=float(basic_info.get("deposit_amount") or 0.0),
                     location=str(basic_info.get("location") or basic_info.get("location_province") or ""),
+                    source_title=source_title,
+                    source_details=raw_desc[:600] if raw_desc else None,
                     has_pdf_attachments=len(item.get("pdf_text_blocks", [])) > 0,
                     pdf_attachments_count=len(item.get("pdf_text_blocks", []))
                 )
@@ -73,7 +80,6 @@ class BatchProcessor:
                     auc.pdf_analysis = extractor.analyze_pdf_report(combined_pdf_text)
 
                 # 2. Extract structured items from raw description
-                raw_desc = item.get("raw_description", "")
                 auc.items = extractor.extract_items_from_text(raw_desc) if extractor else []
 
                 # Title & Description Anti-Garbage Enrichment

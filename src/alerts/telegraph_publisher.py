@@ -3,6 +3,7 @@ import logging
 import httpx
 from typing import Optional, List, Dict, Any
 from src.core.models import Auction, HandlingCategory
+from src.utils.http_client import resolve_portal_url
 
 logger = logging.getLogger(__name__)
 
@@ -46,13 +47,18 @@ class TelegraphPublisher:
                 "tag": "p",
                 "children": [
                     {"tag": "b", "children": ["Portal de Origen: "]}, f"{portal_name} | ",
+                    {"tag": "b", "children": ["Ubicación: "]}, f"{auction.location or 'España'} | ",
                     {"tag": "b", "children": ["Estado: "]}, f"{auction.status}"
                 ]
             },
             {"tag": "p", "children": [time_text.replace("<b>", "").replace("</b>", "")]},
-            {"tag": "p", "children": [{"tag": "a", "attrs": {"href": auction.url}, "children": ["🔗 Enlace Directo a la Subasta / Puja Oficial"]}]},
-            {"tag": "hr"}
+            {"tag": "p", "children": [{"tag": "a", "attrs": {"href": resolve_portal_url(auction.url, auction.portal_id)}, "children": ["🔗 Enlace Directo a la Subasta / Puja Oficial"]}]},
         ])
+        if auction.source_title:
+            content_nodes.append({"tag": "p", "children": [{"tag": "b", "children": ["Referencia Portal: "]}, auction.source_title]})
+        if auction.source_details:
+            content_nodes.append({"tag": "p", "children": [{"tag": "b", "children": ["Detalle Oficial del Portal: "]}, auction.source_details]})
+        content_nodes.append({"tag": "hr"})
 
         # 2. Financial Valuation Block & Costs Breakdown
         if auction.valuation:

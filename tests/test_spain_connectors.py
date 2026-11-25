@@ -74,3 +74,18 @@ def test_pnsd_parser():
     assert results[0].source_auction_id == "PNSD-550"
     assert "Sonido" in results[0].title
     assert results[0].starting_bid == 300.0
+
+
+def test_pnsd_relative_url_resolution():
+    client = PnsdClient()
+    sample_html = """
+    <html><body>
+        <a href="../../../delegacionGobiernoPNSD/fondoBienesDecomisados/proximas/2026_SubElec7(vehic)/home.htm">Subasta pública electrónica 7/2026 (Vehículos)</a>
+        <a href="../../../delegacionGobiernoPNSD/fondoBienesDecomisados/proximas/2025_SubInmuebles_Segipsa/Subasta_Suspendida_.pdf">SUSPENDIDA</a>
+        <a href="../../../delegacionGobiernoPNSD/fondoBienesDecomisados/proximas/2026_SubElec4_(cuadros)/home.htm">Subasta pública electrónica 4/2026 (Cuadros)</a>
+    </body></html>
+    """
+    results = client.parse_auction_list(sample_html)
+    assert len(results) == 1
+    assert results[0].url == "https://pnsd.sanidad.gob.es/delegacionGobiernoPNSD/fondoBienesDecomisados/proximas/2026_SubElec7(vehic)/home.htm"
+    assert results[0].source_auction_id == "PNSD-2026_SubElec7(vehic)"
